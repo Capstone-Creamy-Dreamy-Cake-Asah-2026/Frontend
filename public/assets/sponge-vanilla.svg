@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260">
+  <rect width="320" height="260" fill="#FFF5F6"/>
+  <ellipse cx="160" cy="210" rx="125" ry="26" fill="#FFFFFF" stroke="#E5C8CD" stroke-width="2"/>
+  <!-- Golden Vanilla Sponge Slices -->
+  <g transform="translate(55, 65)">
+    <rect x="0" y="45" width="120" height="75" rx="18" fill="#F8DB9B" stroke="#DFB565" stroke-width="3"/>
+    <rect x="42" y="25" width="120" height="75" rx="18" fill="#FCE5B0" stroke="#DFB565" stroke-width="3"/>
+    <rect x="84" y="8" width="120" height="75" rx="18" fill="#FFF0C8" stroke="#DFB565" stroke-width="3"/>
+  </g>
+</svg>

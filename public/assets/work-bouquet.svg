@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#FFF3F5"/>
+  <!-- Gift Box -->
+  <rect x="65" y="85" width="270" height="240" rx="22" fill="#F9C6D1" stroke="#D97A8E" stroke-width="3"/>
+  <!-- Clear Window -->
+  <rect x="88" y="112" width="224" height="168" rx="16" fill="#FFFFFF" stroke="#E9A3B3" stroke-width="2.5"/>
+  <!-- Bouquet Inside Box -->
+  <path d="M135 235 L200 272 L265 235 L245 160 L155 160 Z" fill="#FFF8F9" stroke="#F0D3D9" stroke-width="2"/>
+  <circle cx="168" cy="175" r="28" fill="#F7A8BA"/>
+  <circle cx="232" cy="175" r="28" fill="#FAD2C8"/>
+  <circle cx="200" cy="152" r="30" fill="#FFF0D9"/>
+  <circle cx="200" cy="204" r="30" fill="#F493AA"/>
+  <!-- Satin Ribbon on Box -->
+  <rect x="65" y="288" width="270" height="18" fill="#D94F5C"/>
+  <circle cx="200" cy="297" r="14" fill="#B53844"/>
+</svg>

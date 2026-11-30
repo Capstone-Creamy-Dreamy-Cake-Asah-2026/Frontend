@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#F9EFEA"/>
+  <!-- Wooden Cake Stand -->
+  <ellipse cx="200" cy="348" rx="74" ry="12" fill="#8C5A3C"/>
+  <rect x="184" y="286" width="32" height="60" rx="6" fill="#A06B49"/>
+  <ellipse cx="200" cy="284" rx="126" ry="20" fill="#B67D58"/>
+  <!-- Rich Chocolate Cake -->
+  <rect x="106" y="146" width="188" height="132" rx="14" fill="#4E2A23"/>
+  <!-- Glossy Chocolate Drip -->
+  <path d="M106 146 H294 V182 C282 198 268 178 256 208 C246 226 234 185 218 188 C202 192 194 222 180 198 C166 176 154 205 140 195 C126 184 116 196 106 178 Z" fill="#321814"/>
+  <!-- Top Ganache Swirls & Cherries -->
+  <g fill="#6B3D34">
+    <circle cx="132" cy="142" r="16"/>
+    <circle cx="166" cy="138" r="17"/>
+    <circle cx="200" cy="136" r="18"/>
+    <circle cx="234" cy="138" r="17"/>
+    <circle cx="268" cy="142" r="16"/>
+  </g>
+  <circle cx="166" cy="120" r="14" fill="#A61C2E"/>
+  <circle cx="200" cy="116" r="15" fill="#B82236"/>
+  <circle cx="234" cy="120" r="14" fill="#A61C2E"/>
+  <path d="M200 102 Q208 82 222 76" fill="none" stroke="#5E8B4F" stroke-width="3" stroke-linecap="round"/>
+  <!-- Chocolate Shavings -->
+  <rect x="148" y="198" width="22" height="8" rx="3" fill="#2A1310" transform="rotate(-20 148 198)"/>
+  <rect x="215" y="216" width="24" height="8" rx="3" fill="#2A1310" transform="rotate(15 215 216)"/>
+</svg>

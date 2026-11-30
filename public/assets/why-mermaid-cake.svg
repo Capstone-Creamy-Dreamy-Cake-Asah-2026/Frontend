@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 620">
+  <rect width="560" height="620" fill="#FCEEEF"/>
+  <!-- Cake Board -->
+  <ellipse cx="280" cy="515" rx="210" ry="38" fill="#FFFFFF" stroke="#E8C9CE" stroke-width="3"/>
+  <!-- Two-tone Pink Ombre Cake -->
+  <path d="M125 270 H435 V475 C435 502 125 502 125 475 Z" fill="#F9B4C4"/>
+  <path d="M125 385 H435 V475 C435 502 125 502 125 475 Z" fill="#E96D84"/>
+  <ellipse cx="280" cy="270" rx="155" ry="36" fill="#FFD1DC" stroke="#F39BB0" stroke-width="3"/>
+  <!-- Mermaid Tail & Character Topper -->
+  <g transform="translate(280, 175)">
+    <path d="M-24 90 C-26 42 -12 10 0 0 C12 10 26 42 24 90 Z" fill="#46B8A6" stroke="#2D8B7B" stroke-width="3"/>
+    <circle cx="0" cy="-22" r="24" fill="#FFE0C8"/>
+    <path d="M-26 -24 C-26 -54 26 -54 26 -24 C32 4 22 18 14 20 C14 -6 -14 -6 -14 20 C-22 18 -32 4 -26 -24 Z" fill="#C9414C"/>
+  </g>
+  <!-- Seashell Topper -->
+  <g transform="translate(362, 222) rotate(12)">
+    <path d="M-42 35 C-48 -20 48 -20 42 35 Z" fill="#FBD0DB" stroke="#E07D95" stroke-width="3"/>
+    <text x="0" y="18" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="16" fill="#7E2F36">CREAMY</text>
+  </g>
+  <!-- Pearl & Starfish Accents -->
+  <g fill="#FFF5F7" stroke="#E8A2B2" stroke-width="2">
+    <circle cx="170" cy="340" r="14"/><circle cx="240" cy="405" r="16"/><circle cx="345" cy="360" r="15"/>
+    <circle cx="145" cy="465" r="12"/><circle cx="178" cy="478" r="12"/><circle cx="212" cy="485" r="12"/>
+    <circle cx="246" cy="488" r="12"/><circle cx="280" cy="490" r="12"/><circle cx="314" cy="488" r="12"/>
+    <circle cx="348" cy="485" r="12"/><circle cx="382" cy="478" r="12"/><circle cx="415" cy="465" r="12"/>
+  </g>
+</svg>

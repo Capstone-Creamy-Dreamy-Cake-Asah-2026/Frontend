@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <rect width="320" height="320" fill="#FFF7F8"/>
+  <!-- Eco Bento Box -->
+  <rect x="44" y="64" width="232" height="200" rx="28" fill="#FAF0E6" stroke="#DEC5B0" stroke-width="3"/>
+  <rect x="64" y="84" width="192" height="160" rx="20" fill="#FFFFFF" stroke="#EADAD0" stroke-width="2"/>
+  <!-- Mini Bento Cake -->
+  <circle cx="160" cy="164" r="64" fill="#FFE3EA" stroke="#F49DB0" stroke-width="4"/>
+  <!-- Cute Piping Heart & Dots -->
+  <path d="M160 184 C160 184 134 166 134 150 C134 140 144 134 153 140 C157 143 160 148 160 148 C160 148 163 143 167 140 C176 134 186 140 186 150 C186 166 160 184 160 184 Z" fill="#D94F5C"/>
+  <circle cx="116" cy="134" r="5" fill="#FFFFFF"/>
+  <circle cx="204" cy="134" r="5" fill="#FFFFFF"/>
+  <circle cx="116" cy="194" r="5" fill="#FFFFFF"/>
+  <circle cx="204" cy="194" r="5" fill="#FFFFFF"/>
+</svg>
