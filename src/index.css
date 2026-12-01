@@ -1,97 +1,199 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  /* Palette from DESIGN.md */
-  --color-primary: #7E2F36;
-  --color-primary-hover: #9B3842;
-  --color-accent: #D94F5C;
-  --color-surface: #FFE9E9;
-  --color-white: #FFFFFF;
-
-  /* Typography */
-  --font-display: "Caveat Brush", cursive;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-
-  /* Shadows */
-  --shadow-header: 0 4px 16px rgba(89, 64, 69, 0.1);
+  --color-primary: #7e2f36;
+  --color-primary-hover: #9b3842;
+  --color-accent: #d94f5c;
+  --color-surface: #ffe9e9;
+  --color-soft: #fff1ed;
+  --color-blush: #f7cbcd;
+  --font-display: 'Caveat Brush', cursive;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-:root {
-  --color-primary: #7E2F36;
-  --color-primary-hover: #9B3842;
-  --color-accent: #D94F5C;
-  --color-surface: #FFE9E9;
-  --color-white: #FFFFFF;
+html { scroll-behavior: smooth; }
+body { @apply bg-surface font-sans text-sm text-primary antialiased; }
+
+/* Decorative ribbons move continuously, but slowly and gently. */
+@keyframes ribbon-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    font-family: var(--font-body);
-    background-color: var(--color-surface);
-    color: var(--color-primary);
-    font-size: 14px;
-    line-height: 20px;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
+@keyframes ribbon-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.wavy-underline-light {
-  text-decoration: underline wavy #FFE9E9 2px;
-  text-underline-offset: 8px;
-}
-
-/* Hide scrollbars cleanly for carousels */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Running marquee animations for DottedRibbon */
-@keyframes ribbon-marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes ribbon-marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.animate-ribbon-left {
-  animation: ribbon-marquee-left 22s linear infinite;
-  will-change: transform;
-}
-
+.animate-ribbon-left,
 .animate-ribbon-right {
-  animation: ribbon-marquee-right 22s linear infinite;
   will-change: transform;
+  animation-duration: 80s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.animate-ribbon-left { animation-name: ribbon-left; }
+.animate-ribbon-right { animation-name: ribbon-right; }
+
+/* Cards lift and grow slightly without moving the surrounding layout. */
+.card-hover {
+  transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+  will-change: transform;
+}
+
+.card-hover:hover,
+.card-hover:focus-within {
+  transform: scale(1.035) translateY(-2px);
+  box-shadow: 0 14px 30px rgba(126, 47, 54, 0.14);
+  position: relative;
+  z-index: 10;
+}
+
+.nav-active-indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 40px;
+  border-radius: 9999px;
+  background: #d94f5c;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.nav-active-indicator-visible { opacity: 1; }
+
+.photo-hover {
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.photo-hover img {
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.photo-hover:hover img {
+  transform: scale(1.08);
+}
+
+.pop-reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(0.92);
+  transition:
+    opacity 500ms ease,
+    transform 600ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition-delay: var(--pop-delay, 0ms);
+}
+
+.pop-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Horizontal story rail; JavaScript-free and pauseable on hover. */
+.story-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (min-width: 768px) {
+  .story-marquee-track {
+    animation: story-marquee 90s linear infinite;
+  }
+
+  .story-marquee:hover .story-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes story-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes pearl-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-264.4px); }
+}
+
+@keyframes pearl-right {
+  from { transform: translateX(-264.4px); }
+  to { transform: translateX(0); }
+}
+
+.pearl-run {
+  will-change: transform;
+  animation: pearl-left 80s linear infinite;
+}
+
+.pearl-run-right {
+  animation-name: pearl-right;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ribbon-left,
-  .animate-ribbon-right {
-    animation: none;
+  .animate-ribbon-right,
+  .story-marquee-track,
+  .pearl-run {
+    animation-play-state: paused;
   }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .pop-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .card-hover:hover,
+  .card-hover:focus-within {
+    transform: none;
+  }
+
+  .photo-hover img {
+    transition: none;
+  }
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-[0.14px] transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  /* Padding kiri-kanan: 120px di lebar Figma (1440), mengecil di layar kecil */
+  .container-page { @apply mx-auto w-full max-w-[1440px] px-5 md:px-10 lg:px-16 xl:px-[120px]; }
+  .btn-primary { @apply btn bg-primary text-white hover:bg-primary-hover; }
+  .btn-secondary { @apply btn border border-primary bg-white text-primary hover:bg-surface; }
+  .panel { @apply rounded-2xl border border-primary bg-white p-4 md:p-6; }
+  .title-page { @apply font-display text-[40px] leading-tight md:text-5xl; }
+  .title-panel { @apply font-display text-2xl md:text-[28px]; }
+  .field { @apply w-full rounded-xl border border-primary bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-accent; }
+  .wavy { text-decoration: underline wavy var(--color-surface) 2px; text-underline-offset: 8px; }
 }

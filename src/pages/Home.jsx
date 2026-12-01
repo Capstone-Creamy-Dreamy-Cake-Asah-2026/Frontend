@@ -1,0 +1,163 @@
+import { Link } from 'react-router-dom'
+import DotBand from '../components/DotBand.jsx'
+import Faq from '../components/Faq.jsx'
+import PriceCarousel from '../components/PriceCarousel.jsx'
+import WorkCard from '../components/WorkCard.jsx'
+import { flavours, sponges } from '../data/products.js'
+import { works } from '../data/works.js'
+
+const steps = ['Pilih Jenis Cake dan Ukuran', 'Kirim Desain Referensi', 'Tunggu Admin Konfirmasi Harga', 'Bayar dan Tunggu Kue Selesai']
+const reasons = [
+  'Dibuat khusus untukmu, setiap kue dikerjakan by request sesuai ceritamu.',
+  'Dibuat fresh setelah pesanan dikonfirmasi.',
+  'Aman sampai tujuan, gratis perbaikan jika kue rusak saat dikirim driver kami.',
+  'Gratis lilin spiral dan pisau kecil.',
+]
+// Path lengkungan diambil langsung dari Vector 2 di Figma
+const wavePath = 'M0 23C0 23 52.1-12.4 106.8 4.6C140.1 14.9 173.4 51.2 200.5 106.4C248.9 205 351.7 182.3 393 146.9C427 117.7 471.7 63.7 521.8 42.8C585.9 15.9 673.1 18.3 734.3 73.4C768.1 103.9 807.7 143.7 838 167.1C875.3 195.9 942 204.3 1007.4 179.9C1045.3 165.8 1067.1 146.9 1107.7 117.7C1141.6 93.3 1194.6 101.8 1225 129.9C1265.1 167.1 1256.6 195.9 1313.7 206.7C1370.8 217.6 1440 195.9 1440 195.9V218H0Z'
+
+function Hero() {
+  return (
+    <section className="relative px-5 pt-20 lg:h-[clamp(620px,61vw,878px)] lg:overflow-hidden lg:p-0">
+      <img src="/img/hero-mobile.webp" alt="Korean cake bunga dengan pita pink" className="mx-auto aspect-[350/330] w-full max-w-lg rounded-2xl object-cover lg:hidden" />
+      {/* Foto bertepi gelombang (Vector 1) */}
+      <img src="/img/hero-wave.webp" alt="Korean cake bunga dengan pita pink" className="absolute -top-[1.25%] right-0 hidden h-[103%] w-[45.3%] object-cover object-left lg:block" />
+      <div className="container-page relative flex h-full flex-col justify-center px-0! pt-5 lg:px-16! xl:px-[120px]!">
+        <div className="text-center lg:max-w-[44%] lg:text-left xl:max-w-[564px]">
+          <p className="font-bold lg:text-xl lg:leading-8">Rayakan Momen Spesial dengan</p>
+          <h1 className="mt-1 font-display text-[44px] leading-tight sm:text-[50px] lg:mt-3 lg:text-5xl xl:text-[64px] xl:leading-[72px]">Creamy Dreamy Cake</h1>
+          <p className="mt-3 lg:mt-6 lg:text-lg lg:font-medium xl:text-xl xl:leading-8">
+            Custom Korean cake, bento cake, dan cupcake dengan bahan premium pilihan. Dibuat fresh setiap hari dengan penuh cinta untuk menyempurnakan hari bahagiamu.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 lg:mt-7 lg:flex-row lg:gap-6">
+            <Link to="/pesan" className="btn-primary">Custom Kue Sekarang</Link>
+            <Link to="/galeri" className="btn-secondary">Lihat Karya Kami</Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <DotBand className="z-10 mt-2 lg:-mt-[6.2vw] 2xl:-mt-[89px]" />
+
+      <section id="galeri" className="scroll-mt-24 pt-2 pb-8 text-center" data-reveal>
+        <div className="container-page">
+          <h2 className="font-display text-[40px] leading-tight md:text-5xl">Setiap Kue Punya Cerita</h2>
+          <p className="mx-auto max-w-[699px] md:text-xl md:leading-8 md:font-medium">Dibuat khusus sesuai momen dan keinginan pemesannya. Lihat sebagian karya kami dan temukan inspirasi untuk perayaanmu.</p>
+        </div>
+        <div className="story-marquee relative left-1/2 -my-4 mt-8 w-screen max-w-none -translate-x-1/2 overflow-hidden py-4 md:mt-10">
+          <div className="story-marquee-track grid grid-cols-2 gap-3 md:flex md:gap-4 md:overflow-visible">
+            {[0, 1].map((copy) => (
+              <ul
+                key={copy}
+                aria-hidden={copy === 1 ? 'true' : undefined}
+                className={`${copy === 1 ? 'hidden md:flex' : 'contents md:flex'} shrink-0 gap-4 md:pr-4`}
+              >
+                {works.slice(0, 6).map((work, i) => (
+                  <li key={`${copy}-${work.id}`} data-pop style={{ '--pop-delay': `${i * 80}ms` }} className={`md:w-[calc((100vw-3rem)/2)] md:max-w-[288px] md:shrink-0 ${i > 3 ? 'hidden md:block' : ''}`}>
+                    <WorkCard work={work} className="h-full" />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <Link to="/galeri" className="btn-primary mt-8 w-full md:w-auto">Lihat Semua Karya <span aria-hidden="true">→</span></Link>
+      </section>
+
+      <section id="harga" className="text-white" data-reveal>
+        <svg viewBox="0 0 1440 218" preserveAspectRatio="none" className="-mb-px block h-16 w-full fill-accent md:h-[15vw] md:max-h-[218px]" aria-hidden="true">
+          <path d={wavePath} />
+        </svg>
+        <div className="bg-accent">
+          <div className="container-page">
+            <h2 className="mb-6 text-center font-display text-[40px] leading-tight md:mb-9 md:text-5xl">Mulai dari Harga</h2>
+            <PriceCarousel />
+            <p className="pt-6 text-center text-xs font-medium md:pt-8 md:text-[15px]">Harga menyesuaikan ukuran dan detail desain custom. Harga final dikonfirmasi admin sebelum pembayaran.</p>
+          </div>
+        </div>
+        <DotBand down topColor="#d94f5c" />
+      </section>
+
+      <section className="container-page py-6" data-reveal>
+        <h2 className="mb-8 text-center font-display text-[40px] md:text-left md:text-5xl">Pilih Rasa Favoritmu</h2>
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-6 xl:gap-0">
+          <div className="lg:w-[24.5%] lg:shrink-0">
+            <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Base Sponge Cake</h3>
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+              {sponges.map((s) => (
+                <li key={s.name} className="text-center">
+                  <div className="photo-hover mx-auto aspect-[222/164] w-full max-w-[222px] overflow-hidden rounded-xl">
+                    <img src={s.image} alt={`Sponge ${s.name}`} data-pop className="size-full object-contain" />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex-1">
+            <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Cake Flavour</h3>
+            <ul className="flex flex-wrap justify-center gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-9">
+              {flavours.map((f) => (
+                <li key={f.name} data-pop style={{ '--pop-delay': `${flavours.indexOf(f) * 65}ms` }} className="w-[calc((100%-1.5rem)/3)] text-center text-accent md:w-[calc((100%-4rem)/5)] md:max-w-[167px]">
+                  <div className="photo-hover mx-auto w-full max-w-[130px]">
+                    <img src="/img/flavour.webp" alt="" className="w-full" />
+                  </div>
+                  <p className="mt-2 text-xs font-bold md:mt-4 md:text-base">{f.name}</p>
+                  <p className="text-[10px] md:text-xs">{f.desc}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="cara-pesan" className="mt-8 scroll-mt-20 rounded-t-[32px] bg-primary py-10 md:rounded-t-[64px] md:py-[60px]" data-reveal>
+        <div className="mx-auto max-w-[1104px] px-5">
+          <h2 className="mb-6 text-center font-display text-[40px] text-white md:mb-4 md:text-[44px]"><span className="wavy">Cara Pesan</span></h2>
+          <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((label, i) => (
+              <li key={label} data-pop style={{ '--pop-delay': `${i * 90}ms` }} className="card-hover relative flex md:flex-col md:items-center">
+                <span className="hidden size-20 place-items-center rounded-full bg-accent font-display text-[40px] text-white md:relative md:z-10 md:grid">{i + 1}.</span>
+                <p className="flex w-full items-center gap-4 rounded-full bg-white p-3 font-bold md:-mt-10 md:min-h-[116px] md:flex-1 md:justify-center md:rounded-2xl md:px-8 md:pt-10 md:pb-4 md:text-center md:text-xl">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent font-display text-2xl text-white md:hidden">{i + 1}.</span>
+                  {label}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="flex w-full flex-col lg:flex-row lg:items-stretch" data-reveal>
+        <img src="/img/why-choose.webp" alt="Kue ulang tahun tema putri duyung" loading="lazy" className="aspect-[551/733] max-h-[560px] w-full object-cover lg:max-h-none lg:w-[38.3%]" />
+        <div className="flex flex-1 flex-col justify-center px-5 py-10 md:px-10 xl:pr-[120px] xl:pl-[88px]">
+          <h2 className="mb-6 text-center font-display text-3xl md:text-5xl lg:text-left">Kenapa Pilih Creamy Dreamy?</h2>
+          <ol className="space-y-4">
+            {reasons.map((r, i) => (
+              <li key={r} data-pop style={{ '--pop-delay': `${i * 90}ms` }} className="flex items-center gap-4 rounded-full bg-primary p-3 text-white md:min-h-28 md:p-4 md:pr-8">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface font-display text-2xl text-primary md:size-20 md:text-[40px]">{i + 1}.</span>
+                <p className="text-sm font-semibold md:text-base md:font-bold">{r}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="faq" className="scroll-mt-16 bg-primary" data-reveal>
+        <div className="container-page flex flex-col gap-6 py-10 lg:flex-row-reverse lg:gap-[68px] lg:py-[120px]">
+          <div className="text-center text-surface lg:w-[296px] lg:shrink-0 lg:text-left">
+            <h2 className="font-display text-[40px] leading-none md:text-[52px]">Masih ada pertanyaan?</h2>
+            <p className="mt-4 md:text-[17px] md:leading-6">Beberapa hal yang sering ditanyakan sebelum memesan kue custom.</p>
+          </div>
+          <div className="flex-1"><Faq /></div>
+        </div>
+      </section>
+    </>
+  )
+}

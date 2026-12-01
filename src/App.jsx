@@ -1,60 +1,75 @@
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import { DottedRibbon } from './components/DecorativeOrnaments';
-import Gallery from './components/Gallery';
-import PriceMenu from './components/PriceMenu';
-import Flavours from './components/Flavours';
-import HowToOrder from './components/HowToOrder';
-import WhyChooseUs from './components/WhyChooseUs';
-import FaqSection from './components/FaqSection';
-import Footer from './components/Footer';
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Header from './components/Header.jsx'
+import Footer from './components/Footer.jsx'
+import ChatWidget from './components/ChatWidget.jsx'
+import Home from './pages/Home.jsx'
+import Gallery from './pages/Gallery.jsx'
+import WorkDetail from './pages/WorkDetail.jsx'
+import ChooseCake from './pages/ChooseCake.jsx'
+import OrderForm from './pages/OrderForm.jsx'
+import Confirmation from './pages/Confirmation.jsx'
+import Payment from './pages/Payment.jsx'
+import Track from './pages/Track.jsx'
 
-function App() {
-  return (
-    <div className="min-h-screen bg-[#FFE9E9] text-[#7E2F36] overflow-x-clip">
-      <Navbar />
-
-      <main>
-        <Hero />
-
-        {/* Divider 1: Pita pearl miring naik ke kanan (-5.644deg), berjalan ke kiri */}
-        <DottedRibbon
-          angle={-5.644}
-          direction="left"
-          bottomBg="#FFE9E9"
-          className="-mt-12 md:-mt-[96px] z-20"
-        />
-
-        {/* Section 2: Setiap Kue Punya Cerita */}
-        <Gallery />
-
-        {/* Section 3: Mulai dari Harga (menggunakan src/assets/cream.svg di desktop) */}
-        <PriceMenu />
-
-        {/* Divider 2: Pita pearl miring turun ke kanan (+5.644deg) mengikuti tepi bawah cream.svg */}
-        <DottedRibbon
-          angle={5.644}
-          direction="right"
-          bottomBg="#FFE9E9"
-          className="bg-[#D94F5C] lg:bg-transparent -mt-2 lg:-mt-[180px] z-20"
-        />
-
-        {/* Section 4: Pilih Rasa Favoritmu */}
-        <Flavours />
-
-        {/* Section 5: Cara Pesan */}
-        <HowToOrder />
-
-        {/* Section 6: Kenapa Pilih Creamy Dreamy? */}
-        <WhyChooseUs />
-
-        {/* Section 7: FAQ */}
-        <FaqSection />
-      </main>
-
-      <Footer />
-    </div>
-  );
+function ScrollManager() {
+  const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash, key])
+  return null
 }
 
-export default App;
+export default function App() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const elements = document.querySelectorAll('[data-reveal], [data-pop]')
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => {
+        if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+        element.classList.add('is-visible')
+      })
+      return undefined
+    }
+
+    elements.forEach((element) => {
+      if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+    })
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
+
+    elements.forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [pathname])
+
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip">
+      <ScrollManager />
+      <Header />
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/galeri" element={<Gallery />} />
+          <Route path="/galeri/:id" element={<WorkDetail />} />
+          <Route path="/pesan" element={<ChooseCake />} />
+          <Route path="/pesan/form" element={<OrderForm />} />
+          <Route path="/pesan/konfirmasi" element={<Confirmation />} />
+          <Route path="/pesan/pembayaran" element={<Payment />} />
+          <Route path="/lacak" element={<Track />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <Footer />
+      <ChatWidget />
+    </div>
+  )
+}

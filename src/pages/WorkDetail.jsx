@@ -1,0 +1,63 @@
+import { Link, useParams } from 'react-router-dom'
+import DotBand from '../components/DotBand.jsx'
+import PageShell from '../components/PageShell.jsx'
+import WorkCard from '../components/WorkCard.jsx'
+import { works } from '../data/works.js'
+import { rupiah } from '../data/format.js'
+
+export default function WorkDetail() {
+  const { id } = useParams()
+  const work = works.find((w) => w.id === id) ?? works[0]
+  const others = works.filter((w) => w.name !== work.name).slice(0, 4)
+  const date = new Date(`${work.date}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  const details = [['Dibuat', date], ['Jenis kue', work.type], ['Ukuran', work.size], ['Base cake', work.base], ['Rasa', work.flavour]]
+
+  return (
+    <>
+      <PageShell crumbs={[['Galeri Karya', '/galeri'], [work.name]]}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,450px)_1fr] lg:gap-14">
+          <div className="mx-auto w-full max-w-md lg:max-w-none">
+            <div className="relative">
+              <img src={work.image} alt={work.name} className="aspect-square w-full rounded-2xl border-2 border-accent object-cover" />
+              <span className="absolute top-4 left-4 rounded-full bg-white px-4 py-2 text-xs font-semibold">{work.type}</span>
+            </div>
+            {/* Data contoh hanya punya satu foto per karya */}
+            <div className="mt-4 grid grid-cols-4 gap-3">
+              {[1, 2, 3, 4].map((n) => <img key={n} src={work.image} alt="" className="aspect-square rounded-xl border-2 border-accent object-cover" />)}
+            </div>
+          </div>
+          <div>
+            <h1 className="title-page">{work.name}</h1>
+            <p className="mt-3">Harga realisasi</p>
+            <p className="border-b border-blush pb-3 text-3xl font-extrabold text-accent md:text-[40px]">{rupiah(work.price)}</p>
+            <h2 className="my-3 text-base font-bold">Detail kue</h2>
+            <dl className="space-y-1 rounded-2xl border border-accent bg-white p-5">
+              {details.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[8rem_1fr] text-accent"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+            <ul className="my-4 space-y-1"><li>✓ Gratis lilin spiral & pisau kecil</li><li>✓ Kue difotokan dulu sebelum dikirim</li></ul>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link to={`/pesan?jenis=${work.productId}&ref=${encodeURIComponent(work.name)}`} className="btn-primary">Pesan Desain Serupa</Link>
+              <button type="button" className="btn-secondary" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Tanya Creemy</button>
+            </div>
+            <div className="mt-4 rounded-lg border-l-4 border-accent bg-soft p-4">
+              <p className="text-accent">Catatan: Tulisan, warna, dan ukuran bisa dikustom ulang.</p>
+              <p className="mt-1">Ini adalah galeri karya, bukan produk siap beli. Harga pesanan baru perlu ditinjau admin sesuai ukuran dan detail desain.</p>
+            </div>
+          </div>
+        </div>
+      </PageShell>
+      <DotBand down />
+      <section className="container-page pb-12">
+        <h2 className="title-page mb-5">Inspirasi kue lainnya</h2>
+        <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {others.map((w) => <li key={w.id}><WorkCard work={w} className="h-full" /></li>)}
+        </ul>
+        <div className="mt-6 text-center">
+          <Link to="/galeri" className="btn-primary w-full md:w-auto">Lihat Semua Karya <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+    </>
+  )
+}

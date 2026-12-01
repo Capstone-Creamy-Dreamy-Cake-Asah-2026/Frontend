@@ -1,8 +1,24 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { GALLERY_WORKS } from '../data/bakeryData';
 
 export default function Gallery() {
   const sliderRef = useRef(null);
+
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return undefined;
+
+    const timer = window.setInterval(() => {
+      if (el.matches(':hover')) return;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      el.scrollTo({
+        left: atEnd ? 0 : el.scrollLeft + 304,
+        behavior: 'smooth',
+      });
+    }, 2800);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleNextScroll = () => {
     const el = sliderRef.current;
@@ -35,7 +51,7 @@ export default function Gallery() {
         {GALLERY_WORKS.map((work) => (
           <article
             key={work.id}
-            className="md:flex-none md:w-[288px] md:h-[358px] bg-white border border-[#7E2F36] rounded-[16px] p-[8px] md:p-[12px] text-center md:snap-start flex flex-col"
+            className="card-hover md:flex-none md:w-[288px] md:h-[358px] bg-white border border-[#7E2F36] rounded-[16px] p-[8px] md:p-[12px] text-center md:snap-start flex flex-col"
           >
             <div className="aspect-square md:h-[260px] md:aspect-auto border border-[#7E2F36] rounded-[12px] overflow-hidden mb-2.5 md:mb-3 bg-[#FFE9E9] shrink-0">
               <img
