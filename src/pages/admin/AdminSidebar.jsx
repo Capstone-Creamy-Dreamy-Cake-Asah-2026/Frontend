@@ -1,0 +1,63 @@
+import logoObject from '../../assets/admin/logo-object.png';
+import ikonDashboard from '../../assets/admin/ikon-dashboard.svg';
+import ikonPesanan from '../../assets/admin/ikon-pesanan.svg';
+import ikonGaleri from '../../assets/admin/ikon-galeri.svg';
+import ikonPengingat from '../../assets/admin/ikon-pengingat.svg';
+import { navItems } from '../../data/adminDashboard';
+
+// Ikon aktif (warna burgundy) hanya tersedia untuk Dashboard di node ini.
+// Ikon aktif menu lain ditambahkan saat halamannya diimplementasikan.
+const icons = {
+    dashboard: { idle: ikonDashboard, active: ikonDashboard },
+    pesanan: { idle: ikonPesanan },
+    galeri: { idle: ikonGaleri },
+    pengingat: { idle: ikonPengingat },
+};
+
+export default function AdminSidebar({ activeKey, onNavigate }) {
+    return (
+        <aside className="fixed inset-y-0 left-0 hidden w-60 overflow-y-auto bg-primary lg:block">
+            <div className="relative h-36">
+                <div className="absolute left-[18px] top-[31px] h-[42px] w-[34px]">
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                        <img
+                            alt=""
+                            src={logoObject}
+                            className="absolute left-[0.19%] top-[0.15%] h-[99.79%] w-[99.62%] max-w-none"
+                        />
+                    </div>
+                </div>
+                <p className="absolute left-16 top-5 w-40 font-display text-[28px] leading-[1.45] text-white">
+                    Creamy Dreamy
+                </p>
+                <p className="absolute left-16 top-[61px] w-[152px] text-[11px] font-bold leading-[1.45] text-surface">
+                    ADMIN STUDIO
+                </p>
+            </div>
+
+            <nav aria-label="Navigasi admin">
+                <ul className="flex flex-col gap-4 px-4">
+                    {navItems.map(({ key, label }) => {
+                        const isActive = key === activeKey;
+                        const icon = isActive ? icons[key].active ?? icons[key].idle : icons[key].idle;
+
+                        return (
+                            <li key={key}>
+                                <button
+                                    type="button"
+                                    onClick={() => onNavigate?.(key)}
+                                    aria-current={isActive ? 'page' : undefined}
+                                    className={`flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface ${isActive ? 'bg-surface text-primary' : 'text-white'
+                                        }`}
+                                >
+                                    <img alt="" src={icon} className="size-5 shrink-0" />
+                                    <span className="whitespace-nowrap">{label}</span>
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+        </aside>
+    );
+}

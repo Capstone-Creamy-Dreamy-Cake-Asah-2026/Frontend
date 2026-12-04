@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -11,6 +11,7 @@ import OrderForm from './pages/OrderForm.jsx'
 import Confirmation from './pages/Confirmation.jsx'
 import Payment from './pages/Payment.jsx'
 import Track from './pages/Track.jsx'
+import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
@@ -21,8 +22,20 @@ function ScrollManager() {
   return null
 }
 
+const pages = {
+  dashboard: AdminDashboard,
+};
+
+function AdminApp() {
+  const [page, setPage] = useState('dashboard');
+  const Page = pages[page] ?? AdminDashboard;
+
+  return <Page onNavigate={setPage} />
+}
+
 export default function App() {
   const { pathname } = useLocation()
+  const isAdminRoute = pathname.startsWith('/admin')
 
   useEffect(() => {
     const elements = document.querySelectorAll('[data-reveal], [data-pop]')
@@ -50,6 +63,17 @@ export default function App() {
     elements.forEach((element) => observer.observe(element))
     return () => observer.disconnect()
   }, [pathname])
+
+  if (isAdminRoute) {
+    return (
+      <>
+        <ScrollManager />
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      </>
+    )
+  }
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
