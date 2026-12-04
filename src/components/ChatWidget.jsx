@@ -21,14 +21,17 @@ export default function ChatWidget() {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} aria-label="Buka chat Creemy"
-        className="fixed right-4 bottom-4 z-50 grid size-14 cursor-pointer place-items-center rounded-full border-2 border-white bg-accent shadow-lg transition hover:scale-110">
-        <img src="/img/logo.webp" alt="" className="h-10 w-8" />
+        className="group fixed right-4 bottom-4 z-50 grid size-[60px] cursor-pointer place-items-center rounded-t-[32px] rounded-b-none border-2 border-white bg-primary p-1.5 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        <img src="/img/logo.webp" alt="" className="size-full rounded-t-[24px] rounded-b-none border border-white/80 bg-surface object-contain" />
+        <span aria-hidden="true" className="chat-launcher-label pointer-events-none absolute right-[calc(100%+0.75rem)] top-1/2 translate-x-2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-xs font-bold text-white opacity-0 shadow-lg transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
+          Tanya Creemy
+        </span>
       </button>
     )
   }
 
   return (
-    <section aria-label="Chat Creemy" className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white md:inset-auto md:right-4 md:bottom-4 md:h-[min(780px,calc(100dvh-2rem))] md:w-[360px] md:rounded-3xl md:border md:border-blush md:shadow-2xl">
+    <section aria-label="Chat Creemy" className="chat-panel-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-white md:inset-auto md:right-4 md:bottom-4 md:h-[min(780px,calc(100dvh-2rem))] md:w-[360px] md:rounded-3xl md:border md:border-blush md:shadow-2xl">
       <header className="flex items-center gap-4 bg-accent px-6 py-4 text-white">
         <img src="/img/logo.webp" alt="" className="h-10 w-8" />
         <div className="flex-1">

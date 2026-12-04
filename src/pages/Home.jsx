@@ -5,8 +5,24 @@ import PriceCarousel from '../components/PriceCarousel.jsx'
 import WorkCard from '../components/WorkCard.jsx'
 import { flavours, sponges } from '../data/products.js'
 import { works } from '../data/works.js'
+import heroPhoto from '../assets/hero-photo.jpg'
 
 const steps = ['Pilih Jenis Cake dan Ukuran', 'Kirim Desain Referensi', 'Tunggu Admin Konfirmasi Harga', 'Bayar dan Tunggu Kue Selesai']
+const storyWorks = [...works.slice(1), ...works.slice(0, 1)]
+const flavourShapePath =
+  "M 0.015 0.50 " +
+  "C 0.015 0.20, 0.09 0.02, 0.22 0.02 " +
+  "C 0.275 0.02, 0.305 0.095, 0.36 0.095 " +
+  "C 0.415 0.095, 0.445 0.02, 0.50 0.02 " +
+  "C 0.555 0.02, 0.585 0.095, 0.64 0.095 " +
+  "C 0.695 0.095, 0.725 0.02, 0.78 0.02 " +
+  "C 0.91 0.02, 0.985 0.20, 0.985 0.50 " +
+  "C 0.985 0.80, 0.91 0.98, 0.78 0.98 " +
+  "C 0.725 0.98, 0.695 0.905, 0.64 0.905 " +
+  "C 0.585 0.905, 0.555 0.98, 0.50 0.98 " +
+  "C 0.445 0.98, 0.415 0.905, 0.36 0.905 " +
+  "C 0.305 0.905, 0.275 0.98, 0.22 0.98 " +
+  "C 0.09 0.98, 0.015 0.80, 0.015 0.50 Z";
 const reasons = [
   'Dibuat khusus untukmu, setiap kue dikerjakan by request sesuai ceritamu.',
   'Dibuat fresh setelah pesanan dikonfirmasi.',
@@ -16,16 +32,70 @@ const reasons = [
 // Path lengkungan diambil langsung dari Vector 2 di Figma
 const wavePath = 'M0 23C0 23 52.1-12.4 106.8 4.6C140.1 14.9 173.4 51.2 200.5 106.4C248.9 205 351.7 182.3 393 146.9C427 117.7 471.7 63.7 521.8 42.8C585.9 15.9 673.1 18.3 734.3 73.4C768.1 103.9 807.7 143.7 838 167.1C875.3 195.9 942 204.3 1007.4 179.9C1045.3 165.8 1067.1 146.9 1107.7 117.7C1141.6 93.3 1194.6 101.8 1225 129.9C1265.1 167.1 1256.6 195.9 1313.7 206.7C1370.8 217.6 1440 195.9 1440 195.9V218H0Z'
 
+const heroWaveEdge =
+  // Mulai di y = -30 (di atas layar) supaya tidak terpotong patah di tepi atas
+  "M 92 -30 " +
+  "C 75 40, 48 105, 20 140 " +
+  // Lengkungan awan 1
+  "C 175 210, 175 460, 20 530 " +
+  // Lengkungan awan 2
+  "C 175 600, 175 850, 20 920 " +
+  // Keluar ke bawah di balik DotBand
+  "C 45 945, 65 975, 78 1020";
+
+// Bagian bawah dipotong miring (y = 985 di kiri naik ke y = 910 di kanan) agar sembunyi di balik DotBand
+const heroWaveClip = `${heroWaveEdge} L 78 985 L 1000 910 L 1000 -30 Z`;
+
 function Hero() {
   return (
     <section className="relative px-5 pt-20 lg:h-[clamp(620px,61vw,878px)] lg:overflow-hidden lg:p-0">
-      <img src="/img/hero-mobile.webp" alt="Korean cake bunga dengan pita pink" className="mx-auto aspect-[350/330] w-full max-w-lg rounded-2xl object-cover lg:hidden" />
-      {/* Foto bertepi gelombang (Vector 1) */}
-      <img src="/img/hero-wave.webp" alt="Korean cake bunga dengan pita pink" className="absolute -top-[1.25%] right-0 hidden h-[103%] w-[45.3%] object-cover object-left lg:block" />
-      <div className="container-page relative flex h-full flex-col justify-center px-0! pt-5 lg:px-16! xl:px-[120px]!">
+      {/* Versi Mobile */}
+      <div className="mx-auto aspect-[350/330] w-full max-w-lg overflow-hidden rounded-2xl border-2 border-primary lg:hidden">
+        <img
+          src={heroPhoto}
+          alt="Korean cake bunga dengan pita pink"
+          className="size-full object-cover"
+        />
+      </div>
+
+{/* Versi Desktop: Foto bertepi awan + outline halus */}
+      <div className="absolute inset-y-0 right-0 hidden w-[45.3%] lg:block">
+        <img
+          src={heroPhoto}
+          alt="Korean cake bunga dengan pita pink"
+          className="size-full object-cover object-center"
+          style={{ clipPath: "url(#hero-wave-shape)" }}
+        />
+        <svg
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          viewBox="0 0 1000 1000"
+          preserveAspectRatio="none"
+          shapeRendering="geometricPrecision"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="hero-wave-shape" clipPathUnits="objectBoundingBox">
+              <path d={heroWaveClip} transform="scale(0.001)" />
+            </clipPath>
+          </defs>
+          <path
+            d={heroWaveEdge}
+            fill="none"
+            stroke="#7e2f36"
+            strokeWidth="11"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </div>
+
+      <div className="container-page relative flex h-full flex-col justify-center px-0! pt-5 lg:px-16! lg:pb-12! xl:px-[120px]!">
         <div className="text-center lg:max-w-[44%] lg:text-left xl:max-w-[564px]">
           <p className="font-bold lg:text-xl lg:leading-8">Rayakan Momen Spesial dengan</p>
-          <h1 className="mt-1 font-display text-[44px] leading-tight sm:text-[50px] lg:mt-3 lg:text-5xl xl:text-[64px] xl:leading-[72px]">Creamy Dreamy Cake</h1>
+          <h1 className="mt-1 font-display text-[44px] leading-tight sm:text-[50px] lg:mt-3 lg:text-5xl xl:text-[64px] xl:leading-[72px]">
+            Creamy Dreamy Cake
+          </h1>
           <p className="mt-3 lg:mt-6 lg:text-lg lg:font-medium xl:text-xl xl:leading-8">
             Custom Korean cake, bento cake, dan cupcake dengan bahan premium pilihan. Dibuat fresh setiap hari dengan penuh cinta untuk menyempurnakan hari bahagiamu.
           </p>
@@ -36,14 +106,14 @@ function Hero() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <DotBand className="z-10 mt-2 lg:-mt-[6.2vw] 2xl:-mt-[89px]" />
+      <DotBand className="relative z-10 mt-2 lg:-mt-[6.2vw] 2xl:-mt-[89px]" />
 
       <section id="galeri" className="scroll-mt-24 pt-2 pb-8 text-center" data-reveal>
         <div className="container-page">
@@ -51,15 +121,16 @@ export default function Home() {
           <p className="mx-auto max-w-[699px] md:text-xl md:leading-8 md:font-medium">Dibuat khusus sesuai momen dan keinginan pemesannya. Lihat sebagian karya kami dan temukan inspirasi untuk perayaanmu.</p>
         </div>
         <div className="story-marquee relative left-1/2 -my-4 mt-8 w-screen max-w-none -translate-x-1/2 overflow-hidden py-4 md:mt-10">
-          <div className="story-marquee-track grid grid-cols-2 gap-3 md:flex md:gap-4 md:overflow-visible">
+          <div className="story-marquee-track">
             {[0, 1].map((copy) => (
               <ul
                 key={copy}
                 aria-hidden={copy === 1 ? 'true' : undefined}
-                className={`${copy === 1 ? 'hidden md:flex' : 'contents md:flex'} shrink-0 gap-4 md:pr-4`}
+                inert={copy === 1}
+                className="flex shrink-0 gap-3 pr-3 md:gap-4 md:pr-4"
               >
-                {works.slice(0, 6).map((work, i) => (
-                  <li key={`${copy}-${work.id}`} data-pop style={{ '--pop-delay': `${i * 80}ms` }} className={`md:w-[calc((100vw-3rem)/2)] md:max-w-[288px] md:shrink-0 ${i > 3 ? 'hidden md:block' : ''}`}>
+                {storyWorks.map((work, i) => (
+                  <li key={`${copy}-${work.id}`} data-pop style={{ '--pop-delay': `${i * 80}ms` }} className="w-[calc((100vw-3rem)/2)] max-w-[288px] shrink-0">
                     <WorkCard work={work} className="h-full" />
                   </li>
                 ))}
@@ -67,7 +138,9 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <Link to="/galeri" className="btn-primary mt-8 w-full md:w-auto">Lihat Semua Karya <span aria-hidden="true">→</span></Link>
+        <div className="container-page mt-8">
+          <Link to="/galeri" className="btn-primary max-w-full">Lihat Semua Karya <span aria-hidden="true">→</span></Link>
+        </div>
       </section>
 
       <section id="harga" className="text-white" data-reveal>
@@ -86,27 +159,65 @@ export default function Home() {
 
       <section className="container-page py-6" data-reveal>
         <h2 className="mb-8 text-center font-display text-[40px] md:text-left md:text-5xl">Pilih Rasa Favoritmu</h2>
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-6 xl:gap-0">
-          <div className="lg:w-[24.5%] lg:shrink-0">
-            <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Base Sponge Cake</h3>
-            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-              {sponges.map((s) => (
-                <li key={s.name} className="text-center">
-                  <div className="photo-hover mx-auto aspect-[222/164] w-full max-w-[222px] overflow-hidden rounded-xl">
-                    <img src={s.image} alt={`Sponge ${s.name}`} data-pop className="size-full object-contain" />
-                  </div>
-                  <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <div className="flex flex-col gap-8 lg:flex-row lg:gap-6 xl:gap-0">
+            <div className="lg:w-[24.5%] lg:shrink-0">
+              <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Base Sponge Cake</h3>
+              <ul className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+                {sponges.map((s, index) => (
+                  <li
+                    key={s.name}
+                    data-pop
+                    style={{ '--pop-delay': `${index * 65}ms` }}
+                    className="group cursor-pointer text-center"
+                  >
+                    <div className="photo-hover mx-auto aspect-[222/164] w-full max-w-[222px] overflow-hidden rounded-xl border border-primary bg-white transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-md">
+                      <img
+                        src={s.image}
+                        alt={`Sponge ${s.name}`}
+                        className="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                      />
+                    </div>
+                    <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           <div className="flex-1">
             <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Cake Flavour</h3>
             <ul className="flex flex-wrap justify-center gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-9">
-              {flavours.map((f) => (
-                <li key={f.name} data-pop style={{ '--pop-delay': `${flavours.indexOf(f) * 65}ms` }} className="w-[calc((100%-1.5rem)/3)] text-center text-accent md:w-[calc((100%-4rem)/5)] md:max-w-[167px]">
-                  <div className="photo-hover mx-auto w-full max-w-[130px]">
-                    <img src="/img/flavour.webp" alt="" className="w-full" />
+              {flavours.map((f, index) => (
+                <li
+                  key={f.name}
+                  data-pop
+                  style={{ '--pop-delay': `${index * 65}ms` }}
+                  className="flavour-card relative w-[calc((100%-1.5rem)/3)] text-center text-accent md:w-[calc((100%-4rem)/5)] md:max-w-[167px]"
+                >
+                  <div className="flavour-photo relative mx-auto aspect-[130/88] w-full max-w-[130px]">
+                    <img
+                      src="/img/flavour.webp"
+                      alt=""
+                      className="absolute inset-0 size-full object-cover"
+                      style={{ clipPath: `url(#flavour-shape-${index})` }}
+                    />
+                    <svg
+                      className="pointer-events-none absolute inset-0 size-full"
+                      viewBox="0 0 1 1"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <clipPath id={`flavour-shape-${index}`} clipPathUnits="objectBoundingBox">
+                          <path d={flavourShapePath} />
+                        </clipPath>
+                      </defs>
+                      <path
+                        d={flavourShapePath}
+                        fill="none"
+                        stroke="#7e2f36"
+                        strokeWidth="1.5"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
                   </div>
                   <p className="mt-2 text-xs font-bold md:mt-4 md:text-base">{f.name}</p>
                   <p className="text-[10px] md:text-xs">{f.desc}</p>

@@ -4,7 +4,7 @@ import { rupiah } from '../data/format.js'
 // Komponen kartu karya: varian default & hover (harga + tombol), sesuai Figma
 export default function WorkCard({ work, className = '' }) {
   return (
-    <article className={`card-hover group relative flex flex-col rounded-2xl border border-primary bg-white p-2 text-center focus-within:bg-surface hover:bg-surface xl:p-3.5 ${className}`}>
+    <article className={`card-hover group relative flex flex-col rounded-2xl border border-primary bg-white p-2 text-center xl:p-3.5 ${className}`}>
       <div className="relative aspect-square overflow-hidden rounded-xl border border-primary">
         <img src={work.image} alt={work.name} loading="lazy" className="size-full object-cover" />
         <div className="absolute inset-0 hidden bg-black/25 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:block">

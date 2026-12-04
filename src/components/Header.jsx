@@ -111,7 +111,7 @@ export default function Header() {
         </button>
       </nav>
       {open && (
-        <div className="pointer-events-auto fixed inset-0 -z-10 overflow-y-auto bg-surface px-5 pt-24 lg:hidden">
+        <div className="mobile-menu-enter pointer-events-auto absolute inset-x-5 top-[calc(100%+0.75rem)] max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border border-primary/15 bg-accent p-4 shadow-[0_12px_32px_rgba(89,64,69,0.2)] lg:hidden">
           <ul className="mx-auto flex max-w-md flex-col gap-3">
             {menu.map(([label, to]) => {
               const key = to.includes('galeri') ? 'galeri'
