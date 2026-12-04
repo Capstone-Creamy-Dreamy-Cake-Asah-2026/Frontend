@@ -22,10 +22,10 @@ export default function OrderSummary({ totalLabel, total, extra = 0 }) {
 
   return (
     <>
-      <p className="flex justify-between rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
+      <p data-pop style={{ '--pop-delay': '140ms' }} className="flex justify-between rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
         <span>ID Pesanan</span><span>#{order.id || 'C-12345'}</span>
       </p>
-      <section className="rounded-2xl border border-primary bg-white p-4">
+      <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-white p-4">
         <h2 className="mb-3 font-bold">RINCIAN PESANAN</h2>
         <dl className="space-y-2">
           {rows.map(([label, value, price]) => (

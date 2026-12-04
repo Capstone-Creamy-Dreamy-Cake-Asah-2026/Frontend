@@ -12,6 +12,10 @@
 }
 
 html { scroll-behavior: smooth; }
+@media (min-width: 768px) {
+  html { zoom: 0.9; }
+  .min-h-screen { min-height: calc(100vh / 0.9); }
+}
 body { @apply bg-surface font-sans text-sm text-primary antialiased; }
 
 /* Decorative ribbons move continuously, but slowly and gently. */

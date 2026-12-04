@@ -48,7 +48,7 @@ const heroWaveClip = `${heroWaveEdge} L 78 985 L 1000 910 L 1000 -30 Z`;
 
 function Hero() {
   return (
-    <section className="relative px-5 pt-20 lg:h-[clamp(620px,61vw,878px)] lg:overflow-hidden lg:p-0">
+    <section className="relative px-5 pt-20 lg:h-[clamp(620px,67.78vw,878px)] lg:overflow-hidden lg:p-0">
       {/* Versi Mobile */}
       <div className="mx-auto aspect-[350/330] w-full max-w-lg overflow-hidden rounded-2xl border-2 border-primary lg:hidden">
         <img
@@ -113,14 +113,14 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <DotBand className="relative z-10 mt-2 lg:-mt-[6.2vw] 2xl:-mt-[89px]" />
+      <DotBand className="relative z-10 mt-2 lg:-mt-[6.89vw] 2xl:-mt-[89px]" />
 
       <section id="galeri" className="scroll-mt-24 pt-2 pb-8 text-center" data-reveal>
         <div className="container-page">
           <h2 className="font-display text-[40px] leading-tight md:text-5xl">Setiap Kue Punya Cerita</h2>
           <p className="mx-auto max-w-[699px] md:text-xl md:leading-8 md:font-medium">Dibuat khusus sesuai momen dan keinginan pemesannya. Lihat sebagian karya kami dan temukan inspirasi untuk perayaanmu.</p>
         </div>
-        <div className="story-marquee relative left-1/2 -my-4 mt-8 w-screen max-w-none -translate-x-1/2 overflow-hidden py-4 md:mt-10">
+        <div className="story-marquee relative -my-4 mt-8 w-full overflow-hidden py-4 md:mt-10">
           <div className="story-marquee-track">
             {[0, 1].map((copy) => (
               <ul
@@ -144,7 +144,7 @@ export default function Home() {
       </section>
 
       <section id="harga" className="text-white" data-reveal>
-        <svg viewBox="0 0 1440 218" preserveAspectRatio="none" className="-mb-px block h-16 w-full fill-accent md:h-[15vw] md:max-h-[218px]" aria-hidden="true">
+        <svg viewBox="0 0 1440 218" preserveAspectRatio="none" className="-mb-px block h-16 w-full fill-accent md:h-[16.67vw] md:max-h-[218px]" aria-hidden="true">
           <path d={wavePath} />
         </svg>
         <div className="bg-accent">

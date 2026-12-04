@@ -23,7 +23,7 @@ export default function Track() {
     <PageShell crumbs={[['Lacak Pesanan']]} title={found && order.status === 'paid' ? 'Kue manismu sedang disiapkan' : 'Lacak pesananmu'}>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
-          <form className="panel" onSubmit={(e) => { e.preventDefault(); setSearched(input) }}>
+          <form data-pop style={{ '--pop-delay': '90ms' }} className="panel" onSubmit={(e) => { e.preventDefault(); setSearched(input) }}>
             <h2 className="title-panel">Lacak dengan ID Pesanan</h2>
             <p className="my-2">Masukkan nomor pesanan yang kami kirim lewat email atau WhatsApp. Kamu tidak perlu login.</p>
             <label htmlFor="order-id" className="font-bold">Nomor pesanan</label>
@@ -34,7 +34,7 @@ export default function Track() {
           </form>
           {found && state ? (
             <>
-              <div className="rounded-2xl border border-primary bg-blush p-4">
+              <div data-pop style={{ '--pop-delay': '120ms' }} className="rounded-2xl border border-primary bg-blush p-4">
                 <h2 className="text-lg font-bold">{state.title}</h2>
                 <p>{state.note}</p>
                 {order.status === 'confirmed' && <Link to="/pesan/pembayaran" className="btn-primary mt-3">Bayar sekarang</Link>}
@@ -46,12 +46,12 @@ export default function Track() {
               />
             </>
           ) : (
-            searched && <p className="panel" role="status">Pesanan dengan nomor itu belum ditemukan.</p>
+            searched && <p data-pop style={{ '--pop-delay': '120ms' }} className="panel" role="status">Pesanan dengan nomor itu belum ditemukan.</p>
           )}
         </div>
-        <aside className="space-y-4">
-          {found && state && <OrderSteps current={state.step} />}
-          <section className="rounded-2xl border border-primary bg-blush p-5">
+        <aside className="space-y-4 lg:sticky lg:top-28 lg:max-h-[calc(100dvh/0.9-7.5rem)] lg:overflow-y-auto scrollbar-hide lg:pb-1">
+          {found && state && <div data-pop style={{ '--pop-delay': '120ms' }}><OrderSteps current={state.step} /></div>}
+          <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-blush p-5">
             <h2 className="text-base font-bold">Butuh bantuan dengan pesananmu?</h2>
             <p className="my-2">Sampaikan ID Pesanan agar admin mudah membantu.</p>
             <div className="text-right"><a href="https://wa.me/6281234567890" target="_blank" rel="noreferrer" className="btn-primary">Hubungi admin</a></div>

@@ -37,11 +37,10 @@ export default function Header() {
     ]
 
     const updateActive = () => {
-      const marker = window.scrollY + 180
       let current = ''
       for (const [id, menuKey] of sectionMap) {
         const element = document.getElementById(id)
-        if (element && element.offsetTop <= marker) current = menuKey
+        if (element && element.getBoundingClientRect().top <= 180) current = menuKey
       }
       setSectionActive(current)
     }

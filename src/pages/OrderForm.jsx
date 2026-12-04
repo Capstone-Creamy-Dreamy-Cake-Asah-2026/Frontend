@@ -34,7 +34,11 @@ export default function OrderForm() {
 
   const submit = (e) => {
     e.preventDefault()
-    update({ status: 'waiting', id: `C-${Math.floor(10000 + Math.random() * 90000)}` })
+    update({
+      status: 'waiting',
+      id: `C-${Math.floor(10000 + Math.random() * 90000)}`,
+      submittedAt: new Date().toISOString(),
+    })
     navigate('/pesan/konfirmasi')
   }
 
@@ -42,71 +46,86 @@ export default function OrderForm() {
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
       <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="panel space-y-5">
-          <h2 className="title-panel">1. Rasa kuemu</h2>
-          <div className="flex items-center gap-3 rounded-xl border border-primary p-3">
-            <PriceRowContent product={{ name: product.name, size: size.label, price: size.price }} />
-          </div>
-          <fieldset>
-            <legend className="mb-2 font-bold">Base sponge · Pilih satu</legend>
-            <div className="grid gap-2 md:grid-cols-2">
-              {sponges.map((s) => <Radio key={s.name} name="sponge" label={s.name} extra={s.extra} checked={order.sponge === s.name} onChange={() => update({ sponge: s.name })} />)}
+          <div data-pop style={{ '--pop-delay': '80ms' }} className="space-y-5">
+            <h2 className="title-panel">1. Rasa kuemu</h2>
+            <div className="flex items-center gap-3 rounded-xl border border-primary p-3">
+              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price }} />
             </div>
-          </fieldset>
-          <fieldset>
-            <legend className="mb-2 font-bold">Rasa kue / Cake Flavour · Pilih satu</legend>
-            <div className="grid gap-2 md:grid-cols-2">
-              {flavours.map((f) => <Radio key={f.name} name="flavour" label={f.name} extra={f.extra} checked={order.flavour === f.name} onChange={() => update({ flavour: f.name })} />)}
-            </div>
-            <p className="mt-2 text-xs">Bila ada tambahan harga, akan dikonfirmasi oleh admin.</p>
-          </fieldset>
-
-          <hr className="border-blush" />
-          <h2 className="title-panel">2. Desain & personalisasi</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Tema" placeholder="Vintage Retro" {...bind('theme')} />
             <fieldset>
-              <legend className="mb-2 font-bold">Warna</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {['Cerah', 'Gelap'].map((c) => <Radio key={c} name="color" label={c} checked={order.color === c} onChange={() => update({ color: c })} />)}
+              <legend className="mb-2 font-bold">Base sponge · Pilih satu</legend>
+              <div className="grid gap-2 md:grid-cols-2">
+                {sponges.map((s) => <Radio key={s.name} name="sponge" label={s.name} extra={s.extra} checked={order.sponge === s.name} onChange={() => update({ sponge: s.name })} />)}
               </div>
             </fieldset>
-          </div>
-          <Field label="Tulisan di Kue" placeholder="HBD Sayang <3" {...bind('text')} />
-          <div>
-            <p className="mb-2 font-bold">Referensi Desain</p>
-            {order.reference && <p className="mb-2 text-xs">Terinspirasi dari karya: <b>{order.reference}</b></p>}
-            <input type="file" accept="image/*" multiple aria-label="Unggah referensi desain"
-              onChange={(e) => update({ files: [...e.target.files].map((f) => f.name) })}
-              className="w-full rounded-xl border border-primary bg-surface p-3 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-primary file:bg-white file:px-4 file:py-2 file:font-bold file:text-primary" />
+            <fieldset>
+              <legend className="mb-2 font-bold">Rasa kue / Cake Flavour · Pilih satu</legend>
+              <div className="grid gap-2 md:grid-cols-2">
+                {flavours.map((f) => <Radio key={f.name} name="flavour" label={f.name} extra={f.extra} checked={order.flavour === f.name} onChange={() => update({ flavour: f.name })} />)}
+              </div>
+              <p className="mt-2 text-xs">Bila ada tambahan harga, akan dikonfirmasi oleh admin.</p>
+            </fieldset>
           </div>
 
           <hr className="border-blush" />
-          <h2 className="title-panel">3. Waktu & pengambilan</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Tanggal pengambilan" type="date" min={today} required {...bind('date')} />
-            <Field label="Jam pengambilan" type="time" required {...bind('time')} />
-          </div>
-          <fieldset>
-            <legend className="mb-2 font-bold">Metode penerimaan · Pilih satu</legend>
-            <div className="grid gap-2 md:grid-cols-2">
-              {['Ambil Sendiri', 'Kurir'].map((m) => <Radio key={m} name="method" label={m} checked={order.method === m} onChange={() => update({ method: m, address: m === 'Kurir' ? order.address : '' })} />)}
+          <div data-pop style={{ '--pop-delay': '140ms' }} className="space-y-5">
+            <h2 className="title-panel">2. Desain & personalisasi</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Tema" placeholder="Vintage Retro" {...bind('theme')} />
+              <fieldset>
+                <legend className="mb-2 font-bold">Warna</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {['Cerah', 'Gelap'].map((c) => <Radio key={c} name="color" label={c} checked={order.color === c} onChange={() => update({ color: c })} />)}
+                </div>
+              </fieldset>
             </div>
-            <p className="mt-2 text-xs">Biaya pengantaran dikonfirmasi sesuai alamat tujuan.</p>
-          </fieldset>
-          <Field label="Alamat Pengantaran (jika memilih Kurir)" as="textarea" rows="3" disabled={order.method !== 'Kurir'} required={order.method === 'Kurir'} {...bind('address')} />
-          <Field label="Catatan tambahan" as="textarea" rows="3" placeholder="Warna pastel lembut, tanpa lilin angka." {...bind('note')} />
+            <Field label="Tulisan di Kue" placeholder="HBD Sayang <3" {...bind('text')} />
+            <div>
+              <p className="mb-2 font-bold">Referensi Desain</p>
+              {order.reference && <p className="mb-2 text-xs">Terinspirasi dari karya: <b>{order.reference}</b></p>}
+              <input type="file" accept="image/*" multiple aria-label="Unggah referensi desain"
+                onChange={(e) => update({ files: [...e.target.files].map((f) => f.name) })}
+                className="w-full rounded-xl border border-primary bg-surface p-3 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-primary file:bg-white file:px-4 file:py-2 file:font-bold file:text-primary" />
+            </div>
+          </div>
+
+          <hr className="border-blush" />
+          <div data-pop style={{ '--pop-delay': '180ms' }} className="space-y-5">
+            <h2 className="title-panel">3. Waktu & pengambilan</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Tanggal pengambilan" type="date" min={today} required {...bind('date')} />
+              <Field label="Jam pengambilan" type="time" required {...bind('time')} />
+            </div>
+            <fieldset>
+              <legend className="mb-2 font-bold">Metode penerimaan · Pilih satu</legend>
+              <div className="grid gap-2 md:grid-cols-2">
+                {['Ambil Sendiri', 'Kurir'].map((m) => <Radio key={m} name="method" label={m} checked={order.method === m} onChange={() => update({ method: m, address: m === 'Kurir' ? order.address : '' })} />)}
+              </div>
+              <p className="mt-2 text-xs">Biaya pengantaran dikonfirmasi sesuai alamat tujuan.</p>
+            </fieldset>
+            <Field label="Alamat Pengantaran (jika memilih Kurir)" as="textarea" rows="3" disabled={order.method !== 'Kurir'} required={order.method === 'Kurir'} {...bind('address')} />
+            <Field label="Catatan tambahan" as="textarea" rows="3" placeholder="Warna pastel lembut, tanpa lilin angka." {...bind('note')} />
+          </div>
+
+          <hr className="border-blush" />
+          <div data-pop style={{ '--pop-delay': '220ms' }} className="space-y-5">
+            <h2 className="title-panel">4. Kontak pemesan</h2>
+            <Field label="Nama lengkap" required autoComplete="name" {...bind('name')} />
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="No. WhatsApp" type="tel" required pattern="[0-9+ ]{9,16}" autoComplete="tel" {...bind('whatsapp')} />
+              <Field label="Email" type="email" required autoComplete="email" {...bind('email')} />
+            </div>
+          </div>
         </div>
 
-        <aside className="space-y-4">
-          <div className="hidden lg:block"><OrderSteps current={2} /></div>
-          <section className="panel space-y-4">
-            <h2 className="title-panel">Kontak pemesan</h2>
-            <Field label="Nama lengkap" required autoComplete="name" {...bind('name')} />
-            <Field label="No. WhatsApp" type="tel" required pattern="[0-9+ ]{9,16}" autoComplete="tel" {...bind('whatsapp')} />
-            <Field label="Email" type="email" required autoComplete="email" {...bind('email')} />
-          </section>
-          <label className="flex items-center gap-2 text-xs"><input type="checkbox" required className="size-5 accent-primary" />Dengan mengirim, saya menyetujui syarat pemesanan.</label>
-          <button type="submit" className="btn-primary w-full">Kirim Permintaan Pesanan</button>
+        <aside className="space-y-4 lg:sticky lg:top-28">
+          <div data-pop style={{ '--pop-delay': '100ms' }} className="hidden lg:block"><OrderSteps current={2} /></div>
+          <div data-pop style={{ '--pop-delay': '250ms' }} className="panel space-y-4">
+            <label className="flex cursor-pointer items-center gap-2 text-xs">
+              <input type="checkbox" required className="size-5 shrink-0 accent-primary" />
+              <span>Dengan mengirim, saya menyetujui syarat pemesanan.</span>
+            </label>
+            <button type="submit" className="btn-primary w-full">Kirim Permintaan Pesanan</button>
+          </div>
         </aside>
       </form>
     </PageShell>
