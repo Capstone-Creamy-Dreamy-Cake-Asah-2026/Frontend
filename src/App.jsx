@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
@@ -12,6 +12,7 @@ import Confirmation from './pages/Confirmation.jsx'
 import Payment from './pages/Payment.jsx'
 import Track from './pages/Track.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
+import AdminPesanan from './pages/admin/AdminPesanan.jsx'
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
@@ -22,15 +23,25 @@ function ScrollManager() {
   return null
 }
 
-const pages = {
-  dashboard: AdminDashboard,
-};
+const adminPaths = {
+  dashboard: '/admin',
+  pesanan: '/admin/pesanan',
+}
 
 function AdminApp() {
-  const [page, setPage] = useState('dashboard');
-  const Page = pages[page] ?? AdminDashboard;
+  const navigate = useNavigate()
+  const handleNavigate = (key) => {
+    const path = adminPaths[key]
+    if (path) navigate(path)
+  }
 
-  return <Page onNavigate={setPage} />
+  return (
+    <Routes>
+      <Route index element={<AdminDashboard onNavigate={handleNavigate} />} />
+      <Route path="pesanan" element={<AdminPesanan onNavigate={handleNavigate} />} />
+      <Route path="*" element={<Navigate to="/admin" replace />} />
+    </Routes>
+  )
 }
 
 export default function App() {

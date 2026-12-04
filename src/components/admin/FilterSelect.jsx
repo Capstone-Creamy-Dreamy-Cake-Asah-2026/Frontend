@@ -1,8 +1,8 @@
 import downArrow from '../../assets/admin/down-arrow.svg';
 
-export default function FilterSelect({ label, value, options, onChange }) {
+export default function FilterSelect({ label, value, options, onChange, className = 'w-full sm:w-[250px]' }) {
     return (
-        <label className="relative block w-full sm:w-[250px]">
+        <label className={`relative block ${className}`}>
             <span className="sr-only">{label}</span>
             <select
                 value={value}

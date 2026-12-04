@@ -1,15 +1,16 @@
 import logoObject from '../../assets/admin/logo-object.png';
-import ikonDashboard from '../../assets/admin/ikon-dashboard.svg';
-import ikonPesanan from '../../assets/admin/ikon-pesanan.svg';
+import ikonDashboardActive from '../../assets/admin/ikon-dashboard.svg';
+import ikonDashboardIdle from '../../assets/admin/ikon-dashboard-idle.svg';
+import ikonPesananIdle from '../../assets/admin/ikon-pesanan.svg';
+import ikonPesananActive from '../../assets/admin/ikon-pesanan-active.svg';
 import ikonGaleri from '../../assets/admin/ikon-galeri.svg';
 import ikonPengingat from '../../assets/admin/ikon-pengingat.svg';
 import { navItems } from '../../data/adminDashboard';
 
-// Ikon aktif (warna burgundy) hanya tersedia untuk Dashboard di node ini.
-// Ikon aktif menu lain ditambahkan saat halamannya diimplementasikan.
+// Versi aktif (burgundy) ditambahkan per menu saat halamannya diimplementasikan.
 const icons = {
-    dashboard: { idle: ikonDashboard, active: ikonDashboard },
-    pesanan: { idle: ikonPesanan },
+    dashboard: { idle: ikonDashboardIdle, active: ikonDashboardActive },
+    pesanan: { idle: ikonPesananIdle, active: ikonPesananActive },
     galeri: { idle: ikonGaleri },
     pengingat: { idle: ikonPengingat },
 };
