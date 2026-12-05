@@ -36,7 +36,7 @@ export default function AdminDetailPesanan({ onNavigate }) {
           <p>{orderDetail.id}</p>
         </div>
 
-        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-4">
             <OrderInvoice
               rows={invoiceRows}

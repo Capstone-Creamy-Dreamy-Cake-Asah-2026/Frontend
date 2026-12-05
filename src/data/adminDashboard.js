@@ -36,9 +36,9 @@ export const favoriteCakes = [
 ];
 
 export const recentOrders = [
-  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'konfirmasi' },
-  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'bayar' },
-  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'produksi' },
+  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'konfirmasi', mobile: { id: 'C-12345', summary: 'Amba · Midi 15 cm' } },
+  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'bayar', mobile: { id: 'C-12346', summary: 'Budi · Whole 20 cm' } },
+  { id: 'C-12456', name: 'Amba', cake: 'Midi 15cm', pickup: '20 Desember 2026', status: 'produksi', mobile: { id: 'C-12347', summary: 'Siti · Boucake 15 cm' } },
 ];
 
 export const reminders = [
@@ -46,14 +46,14 @@ export const reminders = [
     id: 'harga',
     title: '3 harga belum dikonfirmasi',
     description: 'Tinjau desain sebelum mengirim tagihan ke pelanggan.',
-    titleClass: 'text-base',
-    descriptionClass: 'text-sm',
+    titleClass: 'lg:text-base',
+    descriptionClass: 'lg:text-sm',
   },
   {
     id: 'momen',
     title: '4 pengingat momen spesial',
     description: 'Dijadwalkan terkirim besok melalui email dan aplikasi.',
-    titleClass: 'text-[15px]',
-    descriptionClass: 'text-[13px]',
+    titleClass: 'lg:text-[15px]',
+    descriptionClass: 'lg:text-[13px]',
   },
 ];

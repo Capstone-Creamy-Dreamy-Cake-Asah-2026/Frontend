@@ -17,7 +17,7 @@ export default function Pagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-[18px] gap-y-3">
-      <p className="text-sm font-bold leading-[1.45] text-white">
+      <p className="text-xs font-bold leading-[1.45] text-white sm:text-sm">
         Menampilkan {from}–{to} dari {total} {itemLabel}
       </p>
       <nav aria-label={`Paginasi ${itemLabel}`} className="flex items-center gap-2">
@@ -30,7 +30,7 @@ export default function Pagination({
         >
           <img alt="" src={pagerPrev} className="size-4" />
         </button>
-        <p className="whitespace-nowrap text-sm font-semibold text-white" aria-live="polite">
+        <p className="whitespace-nowrap text-xs font-semibold text-white sm:text-sm" aria-live="polite">
           {page} / {pageCount}
         </p>
         <button

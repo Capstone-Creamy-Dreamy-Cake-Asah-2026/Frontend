@@ -1,6 +1,8 @@
 import { useId } from 'react';
+import downArrow from '../../assets/admin/down-arrow.svg';
 import ikonSave from '../../assets/admin/ikon-save.svg';
 import { automationOptions } from '../../data/adminPengingat';
+import DropdownSelect from '../DropdownSelect';
 
 function PillSelect({ label, value, options, onChange }) {
   const id = useId();
@@ -10,18 +12,21 @@ function PillSelect({ label, value, options, onChange }) {
       <label htmlFor={id} className="text-sm font-bold leading-[1.45] text-primary">
         {label}
       </label>
-      <select
+      <DropdownSelect
         id={id}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-[50px] w-full cursor-pointer appearance-none rounded-full border border-surface bg-surface px-[15px] text-sm leading-[1.45] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        options={options}
+        onChange={onChange}
+        wrapperClassName="w-full"
+        buttonClassName="flex h-[50px] w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-full border border-surface bg-surface px-[15px] text-sm leading-[1.45] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        renderIcon={(open) => (
+          <img
+            alt=""
+            src={downArrow}
+            className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        )}
+      />
     </div>
   );
 }

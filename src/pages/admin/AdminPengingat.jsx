@@ -36,7 +36,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
           Pengingat otomatis untuk pelanggan yang telah memberi persetujuan.
         </p>
 
-        <div className="mt-[31px] grid items-start gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_382px]">
+        <div className="mt-[31px] grid grid-cols-1 items-start gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_382px]">
           <div className="flex min-w-0 flex-col gap-7">
             <section aria-label="Ringkasan pengingat" className="grid gap-4 sm:grid-cols-3">
               {reminderStats.map(({ id, ...stat }) => (
@@ -44,10 +44,10 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
               ))}
             </section>
 
-            <section className="flex flex-col gap-4 rounded-2xl bg-accent p-4">
+            <section className="flex min-w-0 flex-col gap-4 rounded-2xl bg-accent p-4">
               <h2 className="text-xl font-bold leading-[1.45] text-white">Momen yang akan datang</h2>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FilterSelect
                   label="Rentang waktu"
                   value={range}

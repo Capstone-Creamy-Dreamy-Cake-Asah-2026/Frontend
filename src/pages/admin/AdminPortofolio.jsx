@@ -41,7 +41,7 @@ export default function AdminPortofolio({ onNavigate }) {
           Dokumentasikan pesanan custom yang sudah selesai beserta harga realisasinya untuk inspirasi pelanggan.
         </p>
 
-        <div className="mt-[27px] grid items-start gap-x-[23px] gap-y-5 lg:grid-cols-[minmax(0,1fr)_416px]">
+        <div className="mt-[27px] grid grid-cols-1 items-start gap-x-[23px] gap-y-5 lg:grid-cols-[minmax(0,1fr)_416px]">
           <section className="flex min-w-0 flex-col gap-4 rounded-2xl bg-accent p-4">
             <SearchInput
               label="Cari karya"
@@ -49,7 +49,7 @@ export default function AdminPortofolio({ onNavigate }) {
               value={query}
               onChange={setQuery}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FilterSelect label="Urutkan karya" value={sort} options={sortOptions} onChange={setSort} className="w-full" />
               <FilterSelect
                 label="Jenis kue"
