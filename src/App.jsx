@@ -14,6 +14,7 @@ import Track from './pages/Track.jsx'
 import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import AdminPesanan from './pages/admin/AdminPesanan.jsx'
 import AdminDetailPesanan from './pages/admin/AdminDetailPesanan.jsx'
+import AdminPortofolio from './pages/admin/AdminPortofolio.jsx'
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
@@ -28,6 +29,7 @@ const adminPaths = {
   dashboard: '/admin',
   pesanan: '/admin/pesanan',
   'detail-pesanan': '/admin/pesanan/detail',
+  galeri: '/admin/galeri',
 }
 
 function AdminApp() {
@@ -42,6 +44,7 @@ function AdminApp() {
       <Route index element={<AdminDashboard onNavigate={handleNavigate} />} />
       <Route path="pesanan" element={<AdminPesanan onNavigate={handleNavigate} />} />
       <Route path="pesanan/detail" element={<AdminDetailPesanan onNavigate={handleNavigate} />} />
+      <Route path="galeri" element={<AdminPortofolio onNavigate={handleNavigate} />} />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
   )

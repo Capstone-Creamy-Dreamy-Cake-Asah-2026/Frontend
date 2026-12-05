@@ -3,15 +3,15 @@ import ikonDashboardActive from '../../assets/admin/ikon-dashboard.svg';
 import ikonDashboardIdle from '../../assets/admin/ikon-dashboard-idle.svg';
 import ikonPesananIdle from '../../assets/admin/ikon-pesanan.svg';
 import ikonPesananActive from '../../assets/admin/ikon-pesanan-active.svg';
-import ikonGaleri from '../../assets/admin/ikon-galeri.svg';
+import ikonGaleriIdle from '../../assets/admin/ikon-galeri.svg';
+import ikonGaleriActive from '../../assets/admin/ikon-galeri-active.svg';
 import ikonPengingat from '../../assets/admin/ikon-pengingat.svg';
 import { navItems } from '../../data/adminDashboard';
 
-// Versi aktif (burgundy) ditambahkan per menu saat halamannya diimplementasikan.
 const icons = {
     dashboard: { idle: ikonDashboardIdle, active: ikonDashboardActive },
     pesanan: { idle: ikonPesananIdle, active: ikonPesananActive },
-    galeri: { idle: ikonGaleri },
+    galeri: { idle: ikonGaleriIdle, active: ikonGaleriActive },
     pengingat: { idle: ikonPengingat },
 };
 

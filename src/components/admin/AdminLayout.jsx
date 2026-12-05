@@ -1,6 +1,8 @@
-import AdminSidebar from '../../pages/admin/AdminSidebar.jsx'
+import AdminSidebar from '../../pages/admin/AdminSidebar';
 
-export default function AdminLayout({ activeKey, onNavigate, children }) {
+const DEFAULT_FOOTER = 'Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace';
+
+export default function AdminLayout({ activeKey, onNavigate, footerText = DEFAULT_FOOTER, children }) {
     return (
         <div className="min-h-screen bg-surface font-body text-primary">
             <AdminSidebar activeKey={activeKey} onNavigate={onNavigate} />
@@ -12,7 +14,7 @@ export default function AdminLayout({ activeKey, onNavigate, children }) {
 
                 <footer className="px-4 pb-10 pt-9 sm:px-10">
                     <p className="text-xs leading-[1.45] sm:pl-[19px]">
-                        Creamy Dreamy Cake&nbsp;&nbsp;•&nbsp;&nbsp;Admin workspace
+                        {footerText}
                     </p>
                 </footer>
             </div>
