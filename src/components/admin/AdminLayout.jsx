@@ -2,10 +2,22 @@ import AdminSidebar from '../../pages/admin/AdminSidebar';
 
 const DEFAULT_FOOTER = 'Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace';
 
-export default function AdminLayout({ activeKey, onNavigate, footerText = DEFAULT_FOOTER, children }) {
+export default function AdminLayout({
+    activeKey,
+    onNavigate,
+    footerText = DEFAULT_FOOTER,
+    showAccountFooter = false,
+    onLogout,
+    children,
+}) {
     return (
         <div className="min-h-screen bg-surface font-body text-primary">
-            <AdminSidebar activeKey={activeKey} onNavigate={onNavigate} />
+            <AdminSidebar
+                activeKey={activeKey}
+                onNavigate={onNavigate}
+                showAccountFooter={showAccountFooter}
+                onLogout={onLogout}
+            />
 
             <div className="flex min-h-screen flex-col lg:pl-60">
                 <div className="h-20 shrink-0 bg-accent" aria-hidden="true" />
