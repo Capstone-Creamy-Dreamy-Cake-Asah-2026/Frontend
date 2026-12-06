@@ -1,8 +1,8 @@
 import OrderSteps from '../components/OrderSteps.jsx'
+import { PaidPaymentCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { useOrder } from '../context/order.js'
-import { rupiah } from '../data/format.js'
 
 const EXTRA = 25000
 
@@ -12,7 +12,6 @@ export default function OrderReady() {
 
   const isCourier = order.method === 'Kurir'
   const finalTotal = estimate + EXTRA
-  const methodLabel = order.payment === 'qris' ? 'QRIS' : 'Virtual Account'
   const pickupDate = order.date
     ? new Date(`${order.date}T00:00`).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -28,6 +27,9 @@ export default function OrderReady() {
       title={received ? 'Terima kasih sudah memesan!' : 'Kue manismu sudah siap diterima!'}
     >
 
+      <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
+        <OrderSteps current={6} variant="mobile" />
+      </div>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         {/* Kolom Kiri: Banner Status + Rincian Pesanan */}
         <div className="space-y-4">
@@ -84,24 +86,11 @@ export default function OrderReady() {
 
         {/* Kolom Kanan: Stepper + Konfirmasi Penerimaan + Bantuan */}
         <aside className="space-y-4 lg:sticky lg:top-28">
-          <div data-pop style={{ '--pop-delay': '120ms' }}>
+          <div data-pop style={{ '--pop-delay': '120ms' }} className="hidden lg:block">
             <OrderSteps current={6} />
           </div>
 
-          <section data-pop style={{ '--pop-delay': '200ms' }} className="panel space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold tracking-wide text-accent uppercase">
-                Status Pembayaran
-              </span>
-              <span className="rounded-full bg-blush px-3 py-1 text-xs font-bold text-primary">
-                Sudah dibayar · Lunas
-              </span>
-            </div>
-            <div className="rounded-xl border border-blush bg-soft p-3 text-xs text-accent space-y-1">
-              <p><b>Metode:</b> {methodLabel}</p>
-              <p><b>Total dibayar:</b> {rupiah(finalTotal)}</p>
-            </div>
-          </section>
+          <PaidPaymentCard total={finalTotal} />
 
           <section data-pop style={{ '--pop-delay': '260ms' }} className="panel space-y-3">
             <h2 className="title-panel">Butuh bantuan dengan pesananmu?</h2>

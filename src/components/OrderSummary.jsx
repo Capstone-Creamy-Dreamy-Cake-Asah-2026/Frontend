@@ -1,7 +1,33 @@
+import { useEffect, useRef, useState } from 'react'
 import { useOrder } from '../context/order.js'
 import { rupiah } from '../data/format.js'
 
 const dateText = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-')
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // Fallback jika Clipboard API diblokir
+    }
+  }
+  try {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(area)
+    return ok
+  } catch {
+    return false
+  }
+}
 
 export default function OrderSummary({
   totalLabel,
@@ -9,9 +35,17 @@ export default function OrderSummary({
   extra = 0,
   showOrderId = true,
   orderIdOverride,
+  orderIdNotice = null,
   summaryRows,
 }) {
   const { order, size, spongeExtra, flavourExtra } = useOrder()
+  const [copied, setCopied] = useState(false)
+  const timerRef = useRef(null)
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+  }, [])
+
   const rows = summaryRows
     ? [...summaryRows]
     : [
@@ -30,12 +64,50 @@ export default function OrderSummary({
   if (extra) rows.push(['Tambahan lain', 'Kesulitan desain, warna, dekorasi', rupiah(extra)])
   const displayOrderId = orderIdOverride ?? (order.id || 'C-12345')
 
+  const handleCopy = async () => {
+    const ok = await copyText(displayOrderId)
+    if (!ok) return
+    setCopied(true)
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
     <>
       {showOrderId && (
-        <p data-pop style={{ '--pop-delay': '140ms' }} className="flex justify-between rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
-          <span>ID Pesanan</span><span>#{displayOrderId}</span>
-        </p>
+        <div className="space-y-2">
+          <div data-pop style={{ '--pop-delay': '140ms' }} className="flex items-center justify-between gap-3 rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
+            <span>ID Pesanan</span>
+            <div className="flex items-center gap-2">
+              <span>#{displayOrderId}</span>
+              <button
+                type="button"
+                onClick={handleCopy}
+                aria-label={copied ? `ID ${displayOrderId} tersalin` : `Salin ID Pesanan ${displayOrderId}`}
+                title={copied ? 'Tersalin!' : 'Salin ID Pesanan'}
+                className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full bg-white/15 px-2.5 text-xs font-semibold text-white transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {copied ? (
+                  <>
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-4 shrink-0">
+                      <path
+                        fillRule="evenodd"
+                        d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </>
+                ) : (
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" className="size-4 shrink-0">
+                    <rect x="7" y="7" width="9" height="10" rx="2" />
+                    <path d="M5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
+          {orderIdNotice}
+        </div>
       )}
       <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-white p-4">
         <h2 className="mb-3 font-bold">RINCIAN PESANAN</h2>

@@ -17,6 +17,12 @@ import AdminDetailPesanan from './pages/admin/AdminDetailPesanan.jsx'
 import AdminPortofolio from './pages/admin/AdminPortofolio.jsx'
 import AdminPengingat from './pages/admin/AdminPengingat.jsx'
 import OrderReady from './pages/OrderReady.jsx'
+import { useOrder } from './context/order.js'
+
+function ConfirmationRedirect() {
+  const { order } = useOrder()
+  return <Navigate to={order.id ? `/pesan/${encodeURIComponent(order.id)}` : '/pesan'} replace />
+}
 
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
@@ -107,9 +113,10 @@ export default function App() {
           <Route path="/galeri/:id" element={<WorkDetail />} />
           <Route path="/pesan" element={<ChooseCake />} />
           <Route path="/pesan/form" element={<OrderForm />} />
-          <Route path="/pesan/konfirmasi" element={<Confirmation />} />
+          <Route path="/pesan/konfirmasi" element={<ConfirmationRedirect />} />
           <Route path="/pesan/pembayaran" element={<Payment />} />
           <Route path="/pesan/siap" element={<OrderReady />} />
+          <Route path="/pesan/:id" element={<Confirmation />} />
           <Route path="/lacak" element={<Track />} />
           <Route path="/lacak/:id" element={<Track />} />
           <Route path="*" element={<Home />} />

@@ -34,16 +34,20 @@ export default function OrderForm() {
 
   const submit = (e) => {
     e.preventDefault()
+    const orderId = `C-${Math.floor(10000 + Math.random() * 90000)}`
     update({
       status: 'waiting',
-      id: `C-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: orderId,
       submittedAt: new Date().toISOString(),
     })
-    navigate('/pesan/konfirmasi')
+    navigate(`/pesan/${encodeURIComponent(orderId)}`)
   }
 
   return (
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
+      <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
+        <OrderSteps current={2} variant="mobile" />
+      </div>
       <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="panel space-y-5">
           <div data-pop style={{ '--pop-delay': '80ms' }} className="space-y-5">
