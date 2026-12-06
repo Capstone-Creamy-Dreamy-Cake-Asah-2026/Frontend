@@ -28,7 +28,7 @@ export default function Payment() {
             <h2 className="font-bold text-accent">TOTAL PEMBAYARAN</h2>
             <p className="my-2 text-3xl font-extrabold">{rupiah(total)}</p>
             <p className="mb-3 rounded-lg border-l-4 border-accent bg-soft p-3 text-xs text-accent">Harga sudah ditambah kesulitan desain, warna, dan dekorasi.</p>
-            <button type="button" className="btn-primary w-full" onClick={() => { update({ status: 'paid' }); navigate('/lacak') }}>Lanjutkan pembayaran</button>
+            <button type="button" className="btn-primary w-full" onClick={() => { update({ status: 'paid' }); navigate(order.id ? `/lacak/${encodeURIComponent(order.id)}` : '/lacak') }}>Lanjutkan pembayaran</button>
           </section>
         </aside>
       </div>

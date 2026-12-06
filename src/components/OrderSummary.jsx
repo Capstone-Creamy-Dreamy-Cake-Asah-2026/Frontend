@@ -3,28 +3,40 @@ import { rupiah } from '../data/format.js'
 
 const dateText = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-')
 
-export default function OrderSummary({ totalLabel, total, extra = 0 }) {
+export default function OrderSummary({
+  totalLabel,
+  total,
+  extra = 0,
+  showOrderId = true,
+  orderIdOverride,
+  summaryRows,
+}) {
   const { order, size, spongeExtra, flavourExtra } = useOrder()
-  const rows = [
-    ['Jenis kue', size.label, rupiah(size.price)],
-    ['Kue dasar', order.sponge, spongeExtra ? rupiah(spongeExtra) : '0'],
-    ['Rasa kue', order.flavour, flavourExtra ? rupiah(flavourExtra) : '0'],
-    ['Tema/warna', [order.theme, order.color].filter(Boolean).join('/'), '0'],
-    ['Tulisan di kue', order.text || '-'],
-    ['Referensi desain', order.files.join(', ') || order.reference || '-'],
-    ['Tanggal penerimaan', dateText(order.date)],
-    ['Jam', order.time ? `${order.time.replace(':', '.')} WIB` : '-'],
-    ['Jenis penerimaan', order.method],
-    ['Alamat', order.address || '-'],
-    ['Catatan tambahan', order.note || '-'],
-  ]
+  const rows = summaryRows
+    ? [...summaryRows]
+    : [
+        ['Jenis kue', size.label, rupiah(size.price)],
+        ['Kue dasar', order.sponge, spongeExtra ? rupiah(spongeExtra) : '0'],
+        ['Rasa kue', order.flavour, flavourExtra ? rupiah(flavourExtra) : '0'],
+        ['Tema/warna', [order.theme, order.color].filter(Boolean).join('/'), '0'],
+        ['Tulisan di kue', order.text || '-'],
+        ['Referensi desain', order.files.join(', ') || order.reference || '-'],
+        ['Tanggal penerimaan', dateText(order.date)],
+        ['Jam', order.time ? `${order.time.replace(':', '.')} WIB` : '-'],
+        ['Jenis penerimaan', order.method],
+        ['Alamat', order.address || '-'],
+        ['Catatan tambahan', order.note || '-'],
+      ]
   if (extra) rows.push(['Tambahan lain', 'Kesulitan desain, warna, dekorasi', rupiah(extra)])
+  const displayOrderId = orderIdOverride ?? (order.id || 'C-12345')
 
   return (
     <>
-      <p data-pop style={{ '--pop-delay': '140ms' }} className="flex justify-between rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
-        <span>ID Pesanan</span><span>#{order.id || 'C-12345'}</span>
-      </p>
+      {showOrderId && (
+        <p data-pop style={{ '--pop-delay': '140ms' }} className="flex justify-between rounded-2xl bg-primary p-4 text-base font-bold text-white md:text-xl">
+          <span>ID Pesanan</span><span>#{displayOrderId}</span>
+        </p>
+      )}
       <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-white p-4">
         <h2 className="mb-3 font-bold">RINCIAN PESANAN</h2>
         <dl className="space-y-2">

@@ -21,7 +21,7 @@ function Chevron({ open, className = '' }) {
   )
 }
 
-export default function OrderSteps({ current }) {
+export default function OrderSteps({ current, stepsOverride }) {
   const { order, product, size, estimate } = useOrder()
   const [openSteps, setOpenSteps] = useState([])
 
@@ -36,7 +36,7 @@ export default function OrderSteps({ current }) {
   const methodLabel = order.payment === 'qris' ? 'QRIS' : 'Virtual Account'
   const finalTotal = rupiah(estimate + EXTRA)
 
-  const steps = [
+  const defaultSteps = [
     {
       label: 'Pilih jenis cake dan ukuran',
       meta: current > 1 ? (stampText || 'Tahap selesai') : 'Sedang dipilih',
@@ -86,6 +86,7 @@ export default function OrderSteps({ current }) {
         : `Ambil pesananmu di studio${pickupTime ? ` sebelum jam ${pickupTime}` : ''}`,
     },
   ]
+  const steps = stepsOverride ?? defaultSteps
 
   const allOpen = openSteps.length === steps.length
   const toggleStep = (n) => {
