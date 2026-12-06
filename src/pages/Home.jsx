@@ -58,7 +58,7 @@ function Hero() {
         />
       </div>
 
-{/* Versi Desktop: Foto bertepi awan + outline halus */}
+      {/* Versi Desktop: Foto bertepi awan + outline halus */}
       <div className="absolute inset-y-0 right-0 hidden w-[45.3%] lg:block">
         <img
           src={heroPhoto}
@@ -97,7 +97,7 @@ function Hero() {
             Creamy Dreamy Cake
           </h1>
           <p className="mt-3 lg:mt-6 lg:text-lg lg:font-medium xl:text-xl xl:leading-8">
-            Custom Korean cake, bento cake, dan cupcake dengan bahan premium pilihan. Dibuat fresh setiap hari dengan penuh cinta untuk menyempurnakan hari bahagiamu.
+            Custom Korean Cake, Bento Cake, dan Cupcake dengan bahan premium pilihan. Dibuat fresh setiap hari dengan penuh cinta untuk menyempurnakan hari bahagiamu.
           </p>
           <div className="mt-6 flex flex-col gap-3 lg:mt-7 lg:flex-row lg:gap-6">
             <Link to="/pesan" className="btn-primary">Custom Kue Sekarang</Link>
@@ -159,29 +159,29 @@ export default function Home() {
 
       <section className="container-page py-6" data-reveal>
         <h2 className="mb-8 text-center font-display text-[40px] md:text-left md:text-5xl">Pilih Rasa Favoritmu</h2>
-          <div className="flex flex-col gap-8 lg:flex-row lg:gap-6 xl:gap-0">
-            <div className="lg:w-[24.5%] lg:shrink-0">
-              <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Base Sponge Cake</h3>
-              <ul className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-                {sponges.map((s, index) => (
-                  <li
-                    key={s.name}
-                    data-pop
-                    style={{ '--pop-delay': `${index * 65}ms` }}
-                    className="group cursor-pointer text-center"
-                  >
-                    <div className="photo-hover mx-auto aspect-[222/164] w-full max-w-[222px] overflow-hidden rounded-xl border border-primary bg-white transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-md">
-                      <img
-                        src={s.image}
-                        alt={`Sponge ${s.name}`}
-                        className="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
-                      />
-                    </div>
-                    <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-6 xl:gap-0">
+          <div className="lg:w-[24.5%] lg:shrink-0">
+            <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Base Sponge Cake</h3>
+            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+              {sponges.map((s, index) => (
+                <li
+                  key={s.name}
+                  data-pop
+                  style={{ '--pop-delay': `${index * 65}ms` }}
+                  className="group cursor-pointer text-center"
+                >
+                  <div className="photo-hover mx-auto aspect-[222/164] w-full max-w-[222px] overflow-hidden rounded-xl border border-primary bg-white transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-md">
+                    <img
+                      src={s.image}
+                      alt={`Sponge ${s.name}`}
+                      className="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="flex-1">
             <h3 className="mb-6 text-center text-base font-bold md:text-2xl">Cake Flavour</h3>
             <ul className="flex flex-wrap justify-center gap-x-3 gap-y-6 md:gap-x-4 md:gap-y-9">

@@ -1,13 +1,23 @@
 import { useState } from 'react'
+import DropdownSelect from '../components/DropdownSelect.jsx'
 import PageShell from '../components/PageShell.jsx'
 import WorkCard from '../components/WorkCard.jsx'
 import { works } from '../data/works.js'
 
 const types = [...new Set(works.map((w) => w.type))]
-const selectWrap = 'relative min-w-0 flex-1 lg:w-[172px] lg:flex-none xl:w-[228px]'
-const select = 'w-full cursor-pointer appearance-none rounded-full bg-white py-3 pl-4 pr-10 text-accent outline-none focus:ring-2 focus:ring-accent'
+const sortOptions = [
+  { value: '', label: 'Urutkan berdasarkan' },
+  { value: 'newest', label: 'Tanggal terbaru' },
+  { value: 'oldest', label: 'Tanggal terlama' },
+]
+const typeOptions = [
+  { value: '', label: 'Semua jenis kue' },
+  ...types.map((t) => ({ value: t, label: t })),
+]
+const selectWrap = 'min-w-0 flex-1 lg:w-[172px] lg:flex-none xl:w-[228px]'
+const selectButton = 'flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-full bg-white py-3 pl-4 pr-3.5 text-xs text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm'
 
-function ChevronDown() {
+function ChevronDown({ open }) {
   return (
     <svg
       aria-hidden="true"
@@ -17,7 +27,7 @@ function ChevronDown() {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-accent"
+      className={`size-4 shrink-0 text-accent transition-transform ${open ? 'rotate-180' : ''}`}
     >
       <path d="M5 7.5L10 12.5L15 7.5" />
     </svg>
@@ -45,22 +55,27 @@ export default function Gallery() {
           aria-label="Cari karya"
           className="min-w-0 flex-1 rounded-full bg-white px-5 py-3 outline-none placeholder:text-accent focus:ring-2 focus:ring-accent"
         />
-        <div className="flex gap-3">
-          <div className={selectWrap}>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Urutkan" className={select}>
-              <option value="">Urutkan berdasarkan</option>
-              <option value="newest">Tanggal terbaru</option>
-              <option value="oldest">Tanggal terlama</option>
-            </select>
-            <ChevronDown />
-          </div>
-          <div className={selectWrap}>
-            <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter jenis kue" className={select}>
-              <option value="">Semua jenis kue</option>
-              {types.map((t) => <option key={t}>{t}</option>)}
-            </select>
-            <ChevronDown />
-          </div>
+        <div className="flex min-w-0 flex-col gap-2.5 min-[380px]:flex-row sm:gap-3">
+          <DropdownSelect
+            label="Urutkan"
+            value={sort}
+            options={sortOptions}
+            onChange={setSort}
+            wrapperClassName={selectWrap}
+            buttonClassName={selectButton}
+            menuClassName="border-accent/40"
+            renderIcon={(open) => <ChevronDown open={open} />}
+          />
+          <DropdownSelect
+            label="Filter jenis kue"
+            value={type}
+            options={typeOptions}
+            onChange={setType}
+            wrapperClassName={selectWrap}
+            buttonClassName={selectButton}
+            menuClassName="border-accent/40"
+            renderIcon={(open) => <ChevronDown open={open} />}
+          />
         </div>
       </div>
       <p className="my-3 text-right text-xs text-accent md:text-sm">{shown.length} dari {works.length} kue ditampilkan</p>

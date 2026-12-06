@@ -1,15 +1,14 @@
-import { STATUS_LABELS } from './statusLabels';
+import { STATUS_CLASS, STATUS_LABELS } from './statusLabels';
 
-const STATUS_CLASS = {
-  konfirmasi: 'bg-[rgba(66,98,75,0.5)]',
-  bayar: 'bg-[rgba(217,79,92,0.5)]',
-  produksi: 'bg-[rgba(126,47,54,0.5)]',
+const SIZE = {
+  sm: 'px-3 py-[5px] text-xs leading-[normal] text-white lg:px-4 lg:pb-[5px] lg:pt-1.5 lg:leading-[1.45]',
+  lg: 'px-4 pb-[5px] pt-1.5 text-base leading-[1.45] text-primary',
 };
 
-export default function StatusChip({ status }) {
+export default function StatusChip({ status, size = 'sm' }) {
   return (
     <span
-      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary px-4 pb-[5px] pt-1.5 text-xs font-bold leading-[1.45] text-white ${STATUS_CLASS[status]}`}
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary font-bold ${SIZE[size]} ${STATUS_CLASS[status]}`}
     >
       {STATUS_LABELS[status]}
     </span>

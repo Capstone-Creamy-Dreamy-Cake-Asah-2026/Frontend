@@ -10,12 +10,41 @@ const columns = [
   { label: 'AKSI', width: 'w-[8.33%]', center: true },
 ];
 
+// Desktop: tabel di dalam panel burgundy. Mobile: kartu pesanan di kartu putih.
 export default function RecentOrdersTable({ title, orders, onViewOrder }) {
   return (
-    <section className="min-w-0 flex-1 rounded-xl bg-primary">
-      <h2 className="p-4 text-xl font-bold leading-[1.45] text-white">{title}</h2>
+    <section className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 lg:block lg:rounded-xl lg:border-0 lg:bg-primary lg:p-0">
+      <h2 className="text-lg font-bold leading-[normal] text-primary lg:p-4 lg:text-xl lg:leading-[1.45] lg:text-white">
+        {title}
+      </h2>
 
-      <div className="overflow-x-auto rounded-xl border border-primary bg-white">
+      <ul className="flex flex-col gap-2.5 lg:hidden">
+        {orders.map((order, index) => (
+          <li
+            key={`${order.id}-${index}`}
+            className="flex flex-col gap-1.5 rounded-xl border border-primary bg-white px-3.5 py-3 leading-[normal]"
+          >
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 text-sm font-bold text-primary">{order.mobile.id}</p>
+              <StatusChip status={order.status} />
+            </div>
+            <p className="text-sm font-medium text-primary">{order.mobile.summary}</p>
+            <p className="text-xs text-accent">{order.pickup}</p>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => onViewOrder?.(order.id)}
+                aria-label={`Lihat detail pesanan ${order.mobile.id}`}
+                className="cursor-pointer text-xs font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Lihat detail&nbsp;&nbsp;›
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-xl border border-primary bg-white lg:block">
         <table className="w-full min-w-[720px] table-fixed border-separate border-spacing-4 text-sm leading-[1.45] text-primary">
           <caption className="sr-only">{title}</caption>
           <colgroup>

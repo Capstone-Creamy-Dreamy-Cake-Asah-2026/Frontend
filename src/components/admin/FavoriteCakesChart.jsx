@@ -4,26 +4,26 @@ export default function FavoriteCakesChart({ title, items }) {
   const summary = items.map(({ name, percent }) => `${name} ${percent}%`).join(', ');
 
   return (
-    <section className="flex min-w-0 rounded-xl border border-primary bg-white p-4">
-      <div className="flex min-w-0 flex-1 flex-col gap-[5px] px-4">
-        <h2 className="text-xl font-bold leading-[1.45] text-primary">{title}</h2>
+    <section className="flex min-w-0 rounded-2xl border border-primary bg-white px-[15px] py-4 lg:rounded-xl lg:p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5 lg:gap-[5px] lg:px-4">
+        <h2 className="text-lg font-bold leading-[normal] text-primary lg:text-xl lg:leading-[1.45]">{title}</h2>
 
-        <div className="flex flex-wrap items-center gap-x-[29px] gap-y-4">
+        <div className="flex flex-col items-center gap-y-2.5 lg:flex-row lg:flex-wrap lg:gap-x-[29px] lg:gap-y-4">
           <img
             src={pieCustomFavorit}
             alt={`Diagram lingkaran custom favorit: ${summary}`}
-            className="size-[199px] shrink-0"
+            className="size-40 shrink-0 lg:size-[199px]"
           />
 
-          <ul className="flex min-w-[220px] flex-1 flex-col justify-center gap-4">
+          <ul className="flex w-full flex-col justify-center gap-2.5 lg:w-auto lg:min-w-[220px] lg:flex-1 lg:gap-4">
             {items.map(({ name, orders, percent, chipClass }) => (
-              <li key={name} className="flex items-center justify-between gap-4">
-                <div className="min-w-0 leading-[1.45] text-primary">
-                  <p className="text-base font-bold">{name}</p>
-                  <p className="text-sm">{orders} pesanan</p>
+              <li key={name} className="flex items-center justify-between gap-2.5 lg:gap-4">
+                <div className="min-w-0 leading-[normal] text-primary lg:leading-[1.45]">
+                  <p className="text-sm font-bold lg:text-base">{name}</p>
+                  <p className="text-xs lg:text-sm">{orders} pesanan</p>
                 </div>
                 <span
-                  className={`flex h-[30px] shrink-0 items-center justify-center rounded-2xl px-3 text-sm font-bold ${chipClass}`}
+                  className={`inline-flex shrink-0 items-center justify-center rounded-full px-2.5 py-[5px] text-xs font-bold leading-[normal] lg:h-[30px] lg:rounded-2xl lg:px-3 lg:py-0 lg:text-sm ${chipClass}`}
                 >
                   {percent}%
                 </span>
