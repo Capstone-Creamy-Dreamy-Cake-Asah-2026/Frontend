@@ -95,16 +95,16 @@ export default function Confirmation() {
       data-pop
       style={{ '--pop-delay': '170ms' }}
       role="note"
-      className="flex items-center gap-2.5 rounded-xl border border-accent/40 border-l-4 border-l-accent bg-white px-4 py-2.5 text-xs font-medium text-primary"
+      className="flex items-start gap-2.5 rounded-xl border border-accent/40 border-l-4 border-l-accent bg-white px-4 py-2.5 text-xs leading-relaxed font-medium text-primary sm:items-center"
     >
-      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="size-4 shrink-0 text-accent">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent sm:mt-0">
         <path
           fillRule="evenodd"
           d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
           clipRule="evenodd"
         />
       </svg>
-      <p className="truncate">
+      <p className="min-w-0">
         Simpan ID <b>#{record.id}</b> untuk melacak pesanan di{' '}
         <Link to={`/lacak/${encodeURIComponent(record.id)}`} className="font-bold text-accent underline hover:text-primary">
           Lacak Pesanan
@@ -118,6 +118,13 @@ export default function Confirmation() {
       crumbs={[['Pesanan saya', '/lacak'], [`#${record.id}`]]}
       title={status.confirmPageTitle}
     >
+      <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
+        <OrderSteps
+          current={status.step}
+          stepsOverride={getOrderSteps(record, status.step)}
+          variant="mobile"
+        />
+      </div>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           <OrderStatusBanner record={record} status={status} />
@@ -132,7 +139,7 @@ export default function Confirmation() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-28">
-          <div data-pop style={{ '--pop-delay': '120ms' }}>
+          <div data-pop style={{ '--pop-delay': '120ms' }} className="hidden lg:block">
             <OrderSteps
               current={status.step}
               stepsOverride={getOrderSteps(record, status.step)}

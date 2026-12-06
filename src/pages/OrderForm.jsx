@@ -16,7 +16,7 @@ function Radio({ name, label, extra, checked, onChange }) {
   )
 }
 
-function Field({ label, as: Tag = 'input', className = '', ...props }) {
+function Field({ label, className = '', ...props }) {
   return (
     <label className={`block ${className}`}>
       <span className="mb-2 block font-bold">{label}</span>
@@ -53,7 +53,7 @@ export default function OrderForm() {
           <div data-pop style={{ '--pop-delay': '80ms' }} className="space-y-5">
             <h2 className="title-panel">1. Rasa kuemu</h2>
             <div className="flex items-center gap-3 rounded-xl border border-primary p-3">
-              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price }} />
+              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price, image: product.image }} />
             </div>
             <fieldset>
               <legend className="mb-2 font-bold">Base sponge · Pilih satu</legend>

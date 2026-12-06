@@ -29,21 +29,14 @@ const reasons = [
   'Aman sampai tujuan, gratis perbaikan jika kue rusak saat dikirim driver kami.',
   'Gratis lilin spiral dan pisau kecil.',
 ]
-// Path lengkungan diambil langsung dari Vector 2 di Figma
 const wavePath = 'M0 23C0 23 52.1-12.4 106.8 4.6C140.1 14.9 173.4 51.2 200.5 106.4C248.9 205 351.7 182.3 393 146.9C427 117.7 471.7 63.7 521.8 42.8C585.9 15.9 673.1 18.3 734.3 73.4C768.1 103.9 807.7 143.7 838 167.1C875.3 195.9 942 204.3 1007.4 179.9C1045.3 165.8 1067.1 146.9 1107.7 117.7C1141.6 93.3 1194.6 101.8 1225 129.9C1265.1 167.1 1256.6 195.9 1313.7 206.7C1370.8 217.6 1440 195.9 1440 195.9V218H0Z'
 
 const heroWaveEdge =
-  // Mulai di y = -30 (di atas layar) supaya tidak terpotong patah di tepi atas
   "M 92 -30 " +
   "C 75 40, 48 105, 20 140 " +
-  // Lengkungan awan 1
   "C 175 210, 175 460, 20 530 " +
-  // Lengkungan awan 2
   "C 175 600, 175 850, 20 920 " +
-  // Keluar ke bawah di balik DotBand
   "C 45 945, 65 975, 78 1020";
-
-// Bagian bawah dipotong miring (y = 985 di kiri naik ke y = 910 di kanan) agar sembunyi di balik DotBand
 const heroWaveClip = `${heroWaveEdge} L 78 985 L 1000 910 L 1000 -30 Z`;
 
 function Hero() {
@@ -174,7 +167,7 @@ export default function Home() {
                     <img
                       src={s.image}
                       alt={`Sponge ${s.name}`}
-                      className="size-full object-contain transition-transform duration-300 ease-out group-hover:scale-105"
+                      className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                     />
                   </div>
                   <p className="mt-3 text-sm font-bold text-accent md:text-xl">{s.name}</p>
@@ -194,8 +187,12 @@ export default function Home() {
                 >
                   <div className="flavour-photo relative mx-auto aspect-[130/88] w-full max-w-[130px]">
                     <img
-                      src="/img/flavour.webp"
+                      src={f.image}
                       alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = '/img/flavour.webp'
+                      }}
                       className="absolute inset-0 size-full object-cover"
                       style={{ clipPath: `url(#flavour-shape-${index})` }}
                     />

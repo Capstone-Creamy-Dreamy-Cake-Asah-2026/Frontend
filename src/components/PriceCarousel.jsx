@@ -53,7 +53,15 @@ export default function PriceCarousel() {
                       className={`card-hover flex h-full items-center gap-3 rounded-xl border border-primary p-3 text-primary md:rounded-2xl md:p-3.5 xl:gap-4 ${n % 2 ? 'bg-surface' : 'bg-white'}`}>
                       <span className="contents md:hidden"><PriceRowContent product={product} /></span>
                       <span className="hidden w-full items-center gap-3 md:flex xl:gap-4">
-                        <img src="/img/harga-cake.webp" alt="" className="size-20 shrink-0 rounded-xl object-cover xl:size-[120px]" />
+                        <img
+                          src={product.image ?? '/img/harga-cake.webp'}
+                          alt=""
+                          onError={(e) => {
+                            e.currentTarget.onerror = null
+                            e.currentTarget.src = '/img/harga-cake.webp'
+                          }}
+                          className="size-20 shrink-0 rounded-xl object-cover xl:size-[120px]"
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="block text-base leading-6 font-semibold text-accent xl:text-xl">{product.name}</span>
                           <span className="block">{product.size}</span>
