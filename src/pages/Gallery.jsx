@@ -65,8 +65,12 @@ export default function Gallery() {
       </div>
       <p className="my-3 text-right text-xs text-accent md:text-sm">{shown.length} dari {works.length} kue ditampilkan</p>
       {shown.length ? (
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {shown.map((w) => <li key={w.id}><WorkCard work={w} className="h-full" /></li>)}
+        <ul data-reveal className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+          {shown.map((w, i) => (
+            <li key={w.id} data-pop style={{ '--pop-delay': `${(i % 8) * 65}ms` }}>
+              <WorkCard work={w} className="h-full" />
+            </li>
+          ))}
         </ul>
       ) : (
         <p className="panel text-center">Belum ada kue yang cocok. Coba kata kunci lain.</p>
