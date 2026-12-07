@@ -1,8 +1,9 @@
 import pagerNext from '../../assets/admin/pager-next.svg';
 import pagerPrev from '../../assets/admin/pager-prev.svg';
 
-const buttonClass =
-  'flex size-8 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-accent bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed';
+// Mobile: teks tengah dengan tanda ‹ › . Desktop: baris dengan tombol bulat berikon.
+const navButtonClass =
+  'flex cursor-pointer items-center justify-center text-base leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed lg:size-8 lg:overflow-hidden lg:rounded-2xl lg:border lg:border-accent lg:bg-white';
 
 export default function Pagination({
   page,
@@ -16,21 +17,27 @@ export default function Pagination({
   const to = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-[18px] gap-y-3">
-      <p className="text-xs font-bold leading-[1.45] text-white sm:text-sm">
+    <div className="flex flex-col items-center gap-1.5 text-center lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-[18px] lg:gap-y-3 lg:text-left">
+      <p className="text-xs leading-[normal] text-white lg:text-sm lg:font-bold lg:leading-[1.45]">
         Menampilkan {from}–{to} dari {total} {itemLabel}
       </p>
-      <nav aria-label={`Paginasi ${itemLabel}`} className="flex items-center gap-2">
+      <nav aria-label={`Paginasi ${itemLabel}`} className="flex items-center gap-4 lg:gap-2">
         <button
           type="button"
           aria-label="Halaman sebelumnya"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className={buttonClass}
+          className={navButtonClass}
         >
-          <img alt="" src={pagerPrev} className="size-4" />
+          <span aria-hidden="true" className="lg:hidden">
+            ‹
+          </span>
+          <img alt="" src={pagerPrev} className="hidden size-4 lg:block" />
         </button>
-        <p className="whitespace-nowrap text-xs font-semibold text-white sm:text-sm" aria-live="polite">
+        <p
+          className="whitespace-nowrap text-base leading-[normal] text-white lg:text-sm lg:font-semibold"
+          aria-live="polite"
+        >
           {page} / {pageCount}
         </p>
         <button
@@ -38,9 +45,12 @@ export default function Pagination({
           aria-label="Halaman berikutnya"
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
-          className={buttonClass}
+          className={navButtonClass}
         >
-          <img alt="" src={pagerNext} className="size-4" />
+          <span aria-hidden="true" className="lg:hidden">
+            ›
+          </span>
+          <img alt="" src={pagerNext} className="hidden size-4 lg:block" />
         </button>
       </nav>
     </div>

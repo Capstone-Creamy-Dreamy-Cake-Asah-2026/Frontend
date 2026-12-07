@@ -1,15 +1,19 @@
 import ikonSearch from '../../assets/admin/ikon-search.svg';
+import { useIsDesktop } from '../../hooks/useMediaQuery';
 
-export default function SearchInput({ label, placeholder, value, onChange }) {
+// Mobile: tanpa ikon, teks 12px, dan placeholder bisa berbeda dari desktop.
+export default function SearchInput({ label, placeholder, mobilePlaceholder = placeholder, value, onChange }) {
+  const isDesktop = useIsDesktop();
+
   return (
-    <label className="flex min-w-0 items-center gap-2 overflow-hidden rounded-full border border-primary bg-white px-3.5 py-[11px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-surface lg:gap-2.5 lg:px-[18px] lg:py-[13px]">
+    <label className="flex min-w-0 items-center gap-2.5 overflow-hidden rounded-full border border-primary bg-white px-3.5 py-[11px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-surface lg:px-[18px] lg:py-[13px]">
       <span className="sr-only">{label}</span>
-      <img alt="" src={ikonSearch} className="size-4 shrink-0 lg:size-5" />
+      <img alt="" src={ikonSearch} className="hidden size-5 shrink-0 lg:block" />
       <input
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
+        placeholder={isDesktop ? placeholder : mobilePlaceholder}
         className="min-w-0 flex-1 bg-transparent text-xs leading-[normal] text-primary outline-none placeholder:text-primary lg:text-sm lg:leading-[1.45]"
       />
     </label>
