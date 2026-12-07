@@ -60,6 +60,14 @@ export default function ChatWidget() {
           <svg width="18" height="18" viewBox="0 0 20 20" fill="#fff"><path d="M1 1l18 9-18 9 3-8 8-1-8-1Z" /></svg>
         </button>
       </form>
+      <a
+        href={`https://wa.me/6281234567890?text=${encodeURIComponent('Halo, saya sudah mencoba bantuan dari chatbot tetapi masalah saya belum terselesaikan.')}`}
+        target="_blank"
+        rel="noreferrer"
+        className="mb-4 text-center text-xs font-bold text-primary underline"
+      >
+        Masalah belum terselesaikan? Hubungi via WhatsApp
+      </a>
     </section>
   )
 }

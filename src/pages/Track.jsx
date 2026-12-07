@@ -1,61 +1,161 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
+import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { useOrder } from '../context/order.js'
-
-const EXTRA = 25000
-const states = {
-  waiting: { step: 3, title: 'Menunggu konfirmasi harga', note: 'Admin sedang meninjau pesananmu.' },
-  confirmed: { step: 4, title: 'Menunggu pembayaran', note: 'Harga final sudah dikonfirmasi.' },
-  paid: { step: 5, title: 'Pesananmu sedang disiapkan', note: 'Kami kabari lewat email dan WhatsApp saat kue siap.' },
-}
+import { demoTrackOrders } from '../data/trackOrders.js'
+import {
+  getCurrentOrderRecord,
+  getOrderSteps,
+  getSummaryRows,
+  normalizeOrderId,
+  resolveOrderRecord,
+  statusDetails,
+} from '../utils/orderStatus.js'
 
 export default function Track() {
-  const { order, estimate } = useOrder()
-  const [input, setInput] = useState(order.id)
-  const [searched, setSearched] = useState(order.id)
-  const found = order.id && searched.replace('#', '').trim().toUpperCase() === order.id
-  const state = states[order.status]
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
+  const [demoOverrides, setDemoOverrides] = useState({})
+  const normalizedId = normalizeOrderId(id ?? '')
+
+  const currentOrder = getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra)
+  const { record, isContextOrder } = resolveOrderRecord(
+    normalizedId,
+    currentOrder,
+    demoTrackOrders,
+    demoOverrides[normalizedId],
+  )
+
+  const status = record ? statusDetails[record.status] : null
+  const hasRecord = Boolean(record && status)
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const rawId = new FormData(event.currentTarget).get('order-id')
+    if (typeof rawId !== 'string') return
+
+    const orderId = normalizeOrderId(rawId)
+    if (orderId) navigate(`/lacak/${encodeURIComponent(orderId)}`)
+  }
+
+  const handlePay = () => {
+    if (isContextOrder) {
+      update({ status: 'paid' })
+      return
+    }
+    setDemoOverrides((prev) => ({
+      ...prev,
+      [normalizedId]: { ...prev[normalizedId], status: 'paid' },
+    }))
+  }
 
   return (
-    <PageShell crumbs={[['Lacak Pesanan']]} title={found && order.status === 'paid' ? 'Kue manismu sedang disiapkan' : 'Lacak pesananmu'}>
+    <PageShell
+      crumbs={id ? [['Lacak Pesanan', '/lacak'], [id]] : [['Lacak Pesanan']]}
+      title={status?.pageTitle ?? 'Lacak pesananmu'}
+    >
+      <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
+        <OrderSteps
+          current={status?.step ?? 0}
+          stepsOverride={hasRecord ? getOrderSteps(record, status.step) : undefined}
+          variant="mobile"
+        />
+      </div>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
-          <form data-pop style={{ '--pop-delay': '90ms' }} className="panel" onSubmit={(e) => { e.preventDefault(); setSearched(input) }}>
-            <h2 className="title-panel">Lacak dengan ID Pesanan</h2>
-            <p className="my-2">Masukkan nomor pesanan yang kami kirim lewat email atau WhatsApp. Kamu tidak perlu login.</p>
+          <form
+            data-pop
+            style={{ '--pop-delay': '90ms' }}
+            className="panel"
+            onSubmit={handleSubmit}
+          >
+            <h2 className="title-panel">Lacak pesananmu</h2>
+            <p className="my-2">
+              Masukkan nomor pesanan yang kami kirim lewat email atau WhatsApp. Kamu tidak perlu login.
+            </p>
             <label htmlFor="order-id" className="font-bold">Nomor pesanan</label>
             <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-              <input id="order-id" value={input} onChange={(e) => setInput(e.target.value)} placeholder="C-12345" required className="min-w-0 flex-1 rounded-full bg-surface px-5 py-3 outline-none focus:ring-2 focus:ring-accent" />
+              <input
+                key={id ?? 'new'}
+                id="order-id"
+                name="order-id"
+                defaultValue={id ?? ''}
+                placeholder="C-12345"
+                required
+                className="min-w-0 flex-1 rounded-full bg-surface px-5 py-3 outline-none focus:ring-2 focus:ring-accent"
+              />
               <button type="submit" className="btn-primary sm:w-48">Lacak pesanan</button>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-accent">
+              <span>Demo:</span>
+              {[
+                ['C-12345', 'menunggu konfirmasi'],
+                ['C-WAITING-001', 'menunggu bayar'],
+                ['C-PROCESS-001', 'diproses'],
+                ['C-READY-001', 'siap'],
+                ['C-SHIPPED-001', 'dikirim'],
+                ['C-DONE-001', 'sudah diterima'],
+              ].map(([demoId, label]) => (
+                <Link
+                  key={demoId}
+                  to={`/lacak/${demoId}`}
+                  className={`rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
+                    normalizedId === demoId
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-blush bg-soft text-primary hover:border-primary'
+                  }`}
+                >
+                  {demoId} ({label})
+                </Link>
+              ))}
+            </div>
           </form>
-          {found && state ? (
+
+          {id && hasRecord && (
             <>
-              <div data-pop style={{ '--pop-delay': '120ms' }} className="rounded-2xl border border-primary bg-blush p-4">
-                <h2 className="text-lg font-bold">{state.title}</h2>
-                <p>{state.note}</p>
-                {order.status === 'confirmed' && <Link to="/pesan/pembayaran" className="btn-primary mt-3">Bayar sekarang</Link>}
-              </div>
+              <OrderStatusBanner record={record} status={status} />
               <OrderSummary
-                totalLabel={order.status === 'waiting' ? 'ESTIMASI SEMENTARA' : 'TOTAL'}
-                total={order.status === 'waiting' ? estimate : estimate + EXTRA}
-                extra={order.status === 'waiting' ? 0 : EXTRA}
+                totalLabel={record.status === 'waiting' ? 'ESTIMASI SEMENTARA' : 'TOTAL'}
+                total={record.total}
+                extra={record.extra}
+                orderIdOverride={record.id}
+                summaryRows={getSummaryRows(record)}
               />
             </>
-          ) : (
-            searched && <p data-pop style={{ '--pop-delay': '120ms' }} className="panel" role="status">Pesanan dengan nomor itu belum ditemukan.</p>
+          )}
+
+          {id && !hasRecord && (
+            <section
+              data-pop
+              style={{ '--pop-delay': '120ms' }}
+              className="panel"
+              role="status"
+            >
+              <h2 className="font-bold">Pesanan tidak ditemukan</h2>
+              <p className="mt-1 text-sm text-accent">
+                Kami tidak menemukan pesanan dengan ID #{normalizedId}. Periksa kembali ID pesananmu.
+              </p>
+            </section>
           )}
         </div>
-        <aside className="space-y-4 lg:sticky lg:top-28 lg:max-h-[calc(100dvh/0.9-7.5rem)] lg:overflow-y-auto scrollbar-hide lg:pb-1">
-          {found && state && <div data-pop style={{ '--pop-delay': '120ms' }}><OrderSteps current={state.step} /></div>}
-          <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-blush p-5">
-            <h2 className="text-base font-bold">Butuh bantuan dengan pesananmu?</h2>
-            <p className="my-2">Sampaikan ID Pesanan agar admin mudah membantu.</p>
-            <div className="text-right"><a href="https://wa.me/6281234567890" target="_blank" rel="noreferrer" className="btn-primary">Hubungi admin</a></div>
-          </section>
+
+        <aside className="space-y-4 lg:sticky lg:top-28">
+          <div data-pop style={{ '--pop-delay': '120ms' }} className="hidden lg:block">
+            <OrderSteps
+              current={status?.step ?? 0}
+              stepsOverride={hasRecord ? getOrderSteps(record, status.step) : undefined}
+            />
+          </div>
+
+          {id && hasRecord && (
+            <OrderStatusCard record={record} onPay={handlePay} />
+          )}
+
+          <OrderHelpCard />
         </aside>
       </div>
     </PageShell>

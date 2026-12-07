@@ -16,7 +16,7 @@ function Radio({ name, label, extra, checked, onChange }) {
   )
 }
 
-function Field({ label, as: Tag = 'input', className = '', ...props }) {
+function Field({ label, Tag = 'input', className = '', ...props }) {
   return (
     <label className={`block ${className}`}>
       <span className="mb-2 block font-bold">{label}</span>
@@ -34,22 +34,26 @@ export default function OrderForm() {
 
   const submit = (e) => {
     e.preventDefault()
+    const orderId = `C-${Math.floor(10000 + Math.random() * 90000)}`
     update({
       status: 'waiting',
-      id: `C-${Math.floor(10000 + Math.random() * 90000)}`,
+      id: orderId,
       submittedAt: new Date().toISOString(),
     })
-    navigate('/pesan/konfirmasi')
+    navigate(`/pesan/${encodeURIComponent(orderId)}`)
   }
 
   return (
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
+      <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
+        <OrderSteps current={2} variant="mobile" />
+      </div>
       <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="panel space-y-5">
           <div data-pop style={{ '--pop-delay': '80ms' }} className="space-y-5">
             <h2 className="title-panel">1. Rasa kuemu</h2>
             <div className="flex items-center gap-3 rounded-xl border border-primary p-3">
-              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price }} />
+              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price, image: product.image }} />
             </div>
             <fieldset>
               <legend className="mb-2 font-bold">Base sponge · Pilih satu</legend>
