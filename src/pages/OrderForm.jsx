@@ -16,7 +16,7 @@ function Radio({ name, label, extra, checked, onChange }) {
   )
 }
 
-function Field({ label, className = '', ...props }) {
+function Field({ label, Tag = 'input', className = '', ...props }) {
   return (
     <label className={`block ${className}`}>
       <span className="mb-2 block font-bold">{label}</span>

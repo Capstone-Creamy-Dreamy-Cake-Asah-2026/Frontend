@@ -1,18 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DropdownSelect from '../components/DropdownSelect.jsx'
 import PageShell from '../components/PageShell.jsx'
 import WorkCard from '../components/WorkCard.jsx'
-import { works } from '../data/works.js'
+import { fetchPortfolios } from '../services/portfolioService.js'
 
-const types = [...new Set(works.map((w) => w.type))]
 const sortOptions = [
   { value: '', label: 'Urutkan berdasarkan' },
   { value: 'newest', label: 'Tanggal terbaru' },
   { value: 'oldest', label: 'Tanggal terlama' },
-]
-const typeOptions = [
-  { value: '', label: 'Semua jenis kue' },
-  ...types.map((t) => ({ value: t, label: t })),
 ]
 const selectWrap = 'min-w-0 flex-1 lg:w-[172px] lg:flex-none xl:w-[228px]'
 const selectButton = 'flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-full bg-white py-3 pl-4 pr-3.5 text-xs text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm'
@@ -35,9 +30,44 @@ function ChevronDown({ open }) {
 }
 
 export default function Gallery() {
+  const [works, setWorks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState('')
   const [type, setType] = useState('')
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadPortfolios() {
+      try {
+        setLoading(true)
+        const data = await fetchPortfolios()
+        if (isMounted) {
+          setWorks(data)
+          setError('')
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.response?.data?.message || 'Gagal memuat galeri karya.')
+        }
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }
+
+    loadPortfolios()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const types = [...new Set(works.map((w) => w.type).filter(Boolean))]
+  const typeOptions = [
+    { value: '', label: 'Semua jenis kue' },
+    ...types.map((t) => ({ value: t, label: t })),
+  ]
 
   const shown = works
     .filter((w) => (!type || w.type === type) && `${w.name} ${w.meta}`.toLowerCase().includes(query.trim().toLowerCase()))
@@ -78,17 +108,26 @@ export default function Gallery() {
           />
         </div>
       </div>
-      <p className="my-3 text-right text-xs text-accent md:text-sm">{shown.length} dari {works.length} kue ditampilkan</p>
-      {shown.length ? (
-        <ul data-reveal className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-          {shown.map((w, i) => (
-            <li key={w.id} data-pop style={{ '--pop-delay': `${(i % 8) * 65}ms` }}>
-              <WorkCard work={w} className="h-full" />
-            </li>
-          ))}
-        </ul>
+
+      {loading ? (
+        <p className="panel mt-6 text-center">Memuat galeri karya...</p>
+      ) : error ? (
+        <p className="panel mt-6 text-center text-red-600">{error}</p>
       ) : (
-        <p className="panel text-center">Belum ada kue yang cocok. Coba kata kunci lain.</p>
+        <>
+          <p className="my-3 text-right text-xs text-accent md:text-sm">{shown.length} dari {works.length} kue ditampilkan</p>
+          {shown.length ? (
+            <ul data-reveal className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+              {shown.map((w, i) => (
+                <li key={w.id} data-pop style={{ '--pop-delay': `${(i % 8) * 65}ms` }}>
+                  <WorkCard work={w} className="h-full" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="panel text-center">Belum ada kue yang cocok. Coba kata kunci lain.</p>
+          )}
+        </>
       )}
     </PageShell>
   )

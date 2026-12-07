@@ -64,31 +64,59 @@ export default function App() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
 
-  useEffect(() => {
-    const elements = document.querySelectorAll('[data-reveal], [data-pop]')
-    if (!('IntersectionObserver' in window)) {
-      elements.forEach((element) => {
-        if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
-        element.classList.add('is-visible')
-      })
-      return undefined
+useEffect(() => {
+    const timers = []
+
+    const revealElement = (element) => {
+      if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+      element.classList.add('is-visible')
     }
 
-    elements.forEach((element) => {
-      if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
-    })
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealElement(entry.target)
+              observer.unobserve(entry.target)
+            }
+          })
+        }, { threshold: 0.01 })
+      : null
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          observer.unobserve(entry.target)
+    const scanElements = () => {
+      document.querySelectorAll('[data-reveal], [data-pop]').forEach((element) => {
+        if (element.classList.contains('is-visible')) return
+
+        if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+
+        if (!observer) {
+          revealElement(element)
+          return
         }
-      })
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
 
-    elements.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
+        observer.observe(element)
+
+        // Fallback pasti jalan meski StrictMode me-reset observer
+        const timerId = window.setTimeout(() => {
+          if (element.getBoundingClientRect().top < window.innerHeight + 100) {
+            revealElement(element)
+            observer.unobserve(element)
+          }
+        }, 200)
+        timers.push(timerId)
+      })
+    }
+
+    scanElements()
+
+    const mutationObserver = new MutationObserver(() => scanElements())
+    mutationObserver.observe(document.body, { childList: true, subtree: true })
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      observer?.disconnect()
+      mutationObserver.disconnect()
+    }
   }, [pathname])
 
   if (isAdminRoute) {

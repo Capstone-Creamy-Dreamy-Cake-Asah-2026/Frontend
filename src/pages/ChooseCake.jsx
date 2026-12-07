@@ -4,13 +4,12 @@ import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { PriceRowContent } from '../components/PriceCard.jsx'
 import { useOrder } from '../context/order.js'
-import { products } from '../data/products.js'
 import { rupiah } from '../data/format.js'
 
 const arrow = 'grid size-8 cursor-pointer place-items-center rounded-full border border-accent text-accent disabled:cursor-default disabled:opacity-40'
 
 export default function ChooseCake() {
-  const { order, update, product, size } = useOrder()
+  const { order, update, product, size, products } = useOrder()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [isMobile, setIsMobile] = useState(() => (
