@@ -16,6 +16,8 @@ import AdminPesanan from './pages/admin/AdminPesanan.jsx'
 import AdminDetailPesanan from './pages/admin/AdminDetailPesanan.jsx'
 import AdminPortofolio from './pages/admin/AdminPortofolio.jsx'
 import AdminPengingat from './pages/admin/AdminPengingat.jsx'
+import AdminMenu from './pages/admin/AdminMenu.jsx'
+import { useIsDesktop } from './hooks/useMediaQuery.js'
 import OrderReady from './pages/OrderReady.jsx'
 import { useOrder } from './context/order.js'
 
@@ -39,14 +41,28 @@ const adminPaths = {
   'detail-pesanan': '/admin/pesanan/detail',
   galeri: '/admin/galeri',
   pengingat: '/admin/pengingat',
+  menu: '/admin/menu',
 }
 
 function AdminApp() {
   const navigate = useNavigate()
+  const { pathname, state } = useLocation()
+  const isDesktop = useIsDesktop()
+
   const handleNavigate = (key) => {
+    if (key === 'menu') {
+      if (pathname === '/admin/menu') {
+        navigate(state?.from || '/admin')
+      } else {
+        navigate('/admin/menu', { state: { from: pathname } })
+      }
+      return
+    }
     const path = adminPaths[key]
     if (path) navigate(path)
   }
+
+  const handleLogout = () => navigate('/')
 
   return (
     <Routes>
@@ -54,7 +70,15 @@ function AdminApp() {
       <Route path="pesanan" element={<AdminPesanan onNavigate={handleNavigate} />} />
       <Route path="pesanan/detail" element={<AdminDetailPesanan onNavigate={handleNavigate} />} />
       <Route path="galeri" element={<AdminPortofolio onNavigate={handleNavigate} />} />
-      <Route path="pengingat" element={<AdminPengingat onNavigate={handleNavigate} />} />
+      <Route path="pengingat" element={<AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} />} />
+      <Route
+        path="menu"
+        element={
+          isDesktop
+            ? <Navigate to={state?.from || '/admin'} replace />
+            : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} />
+        }
+      />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
