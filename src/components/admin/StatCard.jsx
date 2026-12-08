@@ -1,6 +1,6 @@
 import clipboardTask from '../../assets/admin/clipboard-task.svg';
 
-const BORDER = { accent: 'border-accent', primary: 'border-primary' };
+const BORDER = { accent: 'border-accent', primary: 'border-accent lg:border-primary' };
 
 // Mobile: judul 12px tanpa ikon. Tanpa `caption`, angka ditampilkan di tengah.
 export default function StatCard({ title, value, caption, tone = 'accent' }) {
@@ -17,11 +17,11 @@ export default function StatCard({ title, value, caption, tone = 'accent' }) {
                 </div>
             </div>
             <div
-                className={`flex flex-1 flex-col gap-0.5 rounded-2xl bg-white p-2.5 lg:gap-0 lg:px-4 lg:pb-4 lg:pt-2.5 ${caption ? '' : 'justify-center'
+                className={`flex flex-1 flex-col gap-0.5 rounded-2xl bg-white p-2.5 lg:gap-0 lg:px-4 lg:pb-4 lg:pt-2.5 ${caption ? '' : 'lg:justify-center'
                     }`}
             >
                 <p
-                    className={`text-base font-bold leading-[normal] text-primary lg:text-2xl lg:font-extrabold lg:leading-[1.45] ${caption ? '' : 'text-center'
+                    className={`text-base font-bold leading-[normal] text-primary lg:text-2xl lg:font-extrabold lg:leading-[1.45] ${caption ? '' : 'lg:text-center'
                         }`}
                 >
                     {value}

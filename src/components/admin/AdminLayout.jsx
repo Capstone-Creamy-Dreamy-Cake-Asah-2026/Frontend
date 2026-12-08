@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import iconMenu from '../../assets/admin/icon-menu.svg';
 import AdminSidebar from '../../pages/admin/AdminSidebar';
 import MobileAdminHeader from './MobileAdminHeader';
@@ -17,25 +17,12 @@ export default function AdminLayout({
     activeKey,
     onNavigate,
     footerText = DEFAULT_FOOTER,
+    showFooter = true,
     showAccountFooter = false,
     onLogout,
     children,
 }) {
     const [desktopOpen, setDesktopOpen] = useState(readInitialDesktopOpen);
-    const [mobileOpen, setMobileOpen] = useState(false);
-
-    useEffect(() => {
-        if (!mobileOpen) return undefined;
-
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setMobileOpen(false);
-            }
-        };
-
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [mobileOpen]);
 
     const setDesktopSidebar = (next) => {
         setDesktopOpen(next);
@@ -46,43 +33,21 @@ export default function AdminLayout({
         }
     };
 
-    const handleCloseSidebar = () => {
-        if (window.matchMedia('(min-width: 64rem)').matches) {
-            setDesktopSidebar(false);
-        } else {
-            setMobileOpen(false);
-        }
-    };
-
-    const handleNavigate = (key) => {
-        setMobileOpen(false);
-        onNavigate?.(key);
-    };
-
     return (
         <div className="min-h-screen overflow-x-clip bg-surface font-body text-primary">
             <AdminSidebar
                 activeKey={activeKey}
-                onNavigate={handleNavigate}
+                onNavigate={onNavigate}
                 showAccountFooter={showAccountFooter}
                 onLogout={onLogout}
                 desktopOpen={desktopOpen}
-                mobileOpen={mobileOpen}
-                onClose={handleCloseSidebar}
+                onClose={() => setDesktopSidebar(false)}
             />
-
-            {mobileOpen && (
-                <div
-                    aria-hidden="true"
-                    onClick={() => setMobileOpen(false)}
-                    className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
-                />
-            )}
 
             <div className={`flex min-h-screen min-w-0 flex-col ${desktopOpen ? 'lg:pl-60' : 'lg:pl-0'}`}>
                 <MobileAdminHeader
-                    isMenuOpen={mobileOpen}
-                    onMenuClick={() => setMobileOpen((open) => !open)}
+                    isMenuOpen={activeKey === 'menu'}
+                    onMenuClick={() => onNavigate?.('menu')}
                 />
                 <div className="hidden h-20 shrink-0 items-center bg-accent px-6 lg:flex lg:px-10">
                     {!desktopOpen && (
@@ -102,9 +67,11 @@ export default function AdminLayout({
 
                 <main className="min-w-0 flex-1 px-5 pt-5 lg:px-10 lg:pt-8">{children}</main>
 
-                <footer className="px-5 pb-8 pt-4 lg:px-10 lg:pb-10 lg:pt-9">
-                    <p className="text-xs lg:leading-[1.45] lg:pl-[19px]">{footerText}</p>
-                </footer>
+                {showFooter && (
+                    <footer className="px-5 pb-8 pt-4 lg:px-10 lg:pb-10 lg:pt-9">
+                        <p className="text-xs lg:pl-[19px] lg:leading-[1.45]">{footerText}</p>
+                    </footer>
+                )}
             </div>
         </div>
     );

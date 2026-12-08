@@ -1,134 +1,575 @@
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { PriceRowContent } from '../components/PriceCard.jsx'
 import { useOrder } from '../context/order.js'
-import { flavours, sponges } from '../data/products.js'
 import { rupiah } from '../data/format.js'
-
+import { submitOrderToBackend } from '../services/orderService.js'
 function Radio({ name, label, extra, checked, onChange }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 ${checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
+    <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 transition-colors ${checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
       <input type="radio" name={name} checked={checked} onChange={onChange} className="size-[18px] accent-primary" />
       <span className="flex-1">{label}</span>
-      {extra ? <b className="text-xs">+{rupiah(extra)}</b> : null}
+      {extra ? <b className="text-xs text-accent">+{rupiah(extra)}</b> : null}
     </label>
   )
 }
 
-function Field({ label, className = '', ...props }) {
+function RequiredMark() {
+  return <span aria-hidden="true" className="ml-1 font-bold text-accent">*</span>
+}
+
+function OptionalTag() {
+  return <span className="ml-1.5 text-xs font-normal text-accent">(opsional)</span>
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      <path d="M3.5 5.5h13" />
+      <path d="M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5" />
+      <path d="M5.5 5.5l.7 10.2a1.5 1.5 0 0 0 1.5 1.3h4.6a1.5 1.5 0 0 0 1.5-1.3l.7-10.2" />
+      <path d="M8.5 9v4.5M11.5 9v4.5" />
+    </svg>
+  )
+}
+
+function Field({ label, Tag = 'input', className = '', required = false, optional = false, ...props }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-2 block font-bold">{label}</span>
-      <Tag className="field" {...props} />
+      <span className="mb-2 block font-bold">
+        {label}
+        {required && <RequiredMark />}
+        {optional && <OptionalTag />}
+      </span>
+      {createElement(Tag, {
+        className: 'field disabled:cursor-not-allowed disabled:bg-black/5',
+        ...props,
+      })}
     </label>
   )
 }
 
+function QuantityControl({ value, onDecrease, onIncrease }) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-primary bg-white px-2 py-1">
+      <button
+        type="button"
+        onClick={onDecrease}
+        disabled={value <= 1}
+        aria-label="Kurangi jumlah"
+        className="grid size-7 cursor-pointer place-items-center rounded-full bg-surface font-bold text-primary transition hover:bg-blush disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        −
+      </button>
+      <span className="min-w-[2ch] text-center font-extrabold">{value}</span>
+      <button
+        type="button"
+        onClick={onIncrease}
+        aria-label="Tambah jumlah"
+        className="grid size-7 cursor-pointer place-items-center rounded-full bg-surface font-bold text-primary transition hover:bg-blush"
+      >
+        +
+      </button>
+    </div>
+  )
+}
+
+function ImagePreviewGrid({ files, onRemove }) {
+  const previews = useMemo(
+    () => files.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [files]
+  )
+
+  useEffect(() => {
+    return () => {
+      previews.forEach((item) => URL.revokeObjectURL(item.url))
+    }
+  }, [previews])
+
+  if (!previews.length) return null
+
+  return (
+    <div className="mt-3 grid grid-cols-3 gap-3 border-t border-blush pt-3 sm:grid-cols-4">
+      {previews.map(({ file, url }, index) => (
+        <div key={`${file.name}-${file.lastModified}-${index}`} className="relative overflow-hidden rounded-xl border border-accent bg-white">
+          <img
+            src={url}
+            alt={`Referensi ${index + 1}`}
+            className="aspect-square w-full object-cover"
+          />
+          <button
+            type="button"
+            onClick={() => onRemove(index)}
+            aria-label={`Hapus gambar ${file.name}`}
+            className="absolute top-1.5 right-1.5 grid size-6 cursor-pointer place-items-center rounded-full bg-primary text-xs font-bold text-white shadow transition hover:bg-accent"
+          >
+            ✕
+          </button>
+          <p className="truncate px-2 py-1 text-[11px] text-primary">{file.name}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const MAX_FILES = 5
 const today = new Date().toLocaleDateString('en-CA')
 
 export default function OrderForm() {
-  const { order, update, product, size } = useOrder()
-  const navigate = useNavigate()
-  const bind = (key) => ({ value: order[key], onChange: (e) => update({ [key]: e.target.value }) })
+  const {
+    order,
+    update,
+    updateItemAt,
+    selectItemTab,
+    startAddNewItem,
+    removeItemAt,
+    resetOrder,
+    itemSummaries,
+    products,
+    product,
+    size,
+    sponges,
+    flavours,
+    estimate,
+  } = useOrder()
 
-  const submit = (e) => {
-    e.preventDefault()
-    const orderId = `C-${Math.floor(10000 + Math.random() * 90000)}`
-    update({
-      status: 'waiting',
-      id: orderId,
-      submittedAt: new Date().toISOString(),
-    })
-    navigate(`/pesan/${encodeURIComponent(orderId)}`)
+  const navigate = useNavigate()
+  const fileInputRef = useRef(null)
+  const [filesByUid, setFilesByUid] = useState({})
+  const [fileError, setFileError] = useState('')
+
+  const activeIndex = order.activeIndex
+  const activeUid = order.uid || String(activeIndex)
+  const selectedFiles = filesByUid[activeUid] || []
+
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
+  const bindOrder = (key) => ({
+    value: order[key] ?? '',
+    onChange: (e) => update({ [key]: e.target.value }),
+  })
+
+  const bindActiveItem = (key) => ({
+    value: order[key] ?? '',
+    onChange: (e) => updateItemAt(activeIndex, { [key]: e.target.value }),
+  })
+
+  const handleSelectTab = (idx) => {
+    setFileError('')
+    selectItemTab(idx)
   }
+
+  const handleAddNewCake = () => {
+    setFileError('')
+    startAddNewItem()
+    navigate('/pesan')
+  }
+
+  const handleRemoveCakeAt = (e, idx, targetUid) => {
+    e.stopPropagation()
+    if (itemSummaries.length <= 1) return
+    setFilesByUid((prev) => {
+      const next = { ...prev }
+      delete next[targetUid]
+      return next
+    })
+    setFileError('')
+    removeItemAt(idx)
+  }
+
+  const handleAddFiles = (e) => {
+    const incoming = Array.from(e.target.files || [])
+    if (!incoming.length) return
+
+    const combined = [...selectedFiles, ...incoming]
+    if (combined.length > MAX_FILES) {
+      setFileError(`Maksimal ${MAX_FILES} gambar referensi untuk kue ini.`)
+    } else {
+      setFileError('')
+    }
+
+    const sliced = combined.slice(0, MAX_FILES)
+    setFilesByUid((prev) => ({ ...prev, [activeUid]: sliced }))
+    updateItemAt(activeIndex, { files: sliced.map((f) => f.name) })
+    e.target.value = ''
+  }
+
+  const handleRemoveFile = (indexToRemove) => {
+    const next = selectedFiles.filter((_, idx) => idx !== indexToRemove)
+    setFilesByUid((prev) => ({ ...prev, [activeUid]: next }))
+    setFileError('')
+    updateItemAt(activeIndex, { files: next.map((f) => f.name) })
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const created = await submitOrderToBackend({
+        order,
+        itemSummaries,
+        products,
+        sponges,
+        flavours,
+        filesByUid,
+      })
+
+    const realOrderCode = created?.order_code || `CDC-${Math.floor(10000 + Math.random() * 90000)}`
+    resetOrder()
+    setFilesByUid({})
+    navigate(`/pesan/${encodeURIComponent(realOrderCode)}`)
+    } catch (err) {
+        console.error('Gagal membuat pesanan:', err)
+        const msg =
+          err.response?.data?.message ||
+          err.message ||
+          'Gagal mengirim pesanan. Pastikan semua data wajib & koneksi server sudah aktif.'
+        setSubmitError(msg)
+      } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const fileStatusText = selectedFiles.length === 0
+    ? 'Belum ada gambar referensi'
+    : selectedFiles.length === 1
+      ? selectedFiles[0].name
+      : `${selectedFiles.length} gambar referensi`
 
   return (
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
       <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
         <OrderSteps current={2} variant="mobile" />
       </div>
+
       <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="panel space-y-5">
-          <div data-pop style={{ '--pop-delay': '80ms' }} className="space-y-5">
-            <h2 className="title-panel">1. Rasa kuemu</h2>
-            <div className="flex items-center gap-3 rounded-xl border border-primary p-3">
-              <PriceRowContent product={{ name: product.name, size: size.label, price: size.price, image: product.image }} />
+        <div className="space-y-4">
+          {/* Bar Navigasi Tab Kue yang Dipesan */}
+          <div className="panel space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="title-panel">Kue dalam pesanan ini ({itemSummaries.length})</h2>
+              <span className="text-xs text-accent">Klik kartu untuk mengatur detail tiap kue</span>
             </div>
-            <fieldset>
-              <legend className="mb-2 font-bold">Base sponge · Pilih satu</legend>
-              <div className="grid gap-2 md:grid-cols-2">
-                {sponges.map((s) => <Radio key={s.name} name="sponge" label={s.name} extra={s.extra} checked={order.sponge === s.name} onChange={() => update({ sponge: s.name })} />)}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend className="mb-2 font-bold">Rasa kue / Cake Flavour · Pilih satu</legend>
-              <div className="grid gap-2 md:grid-cols-2">
-                {flavours.map((f) => <Radio key={f.name} name="flavour" label={f.name} extra={f.extra} checked={order.flavour === f.name} onChange={() => update({ flavour: f.name })} />)}
-              </div>
-              <p className="mt-2 text-xs">Bila ada tambahan harga, akan dikonfirmasi oleh admin.</p>
-            </fieldset>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              {itemSummaries.map(({ index, item, product: itemProd, size: itemSize, quantity, subtotal }) => {
+                const isActive = index === activeIndex
+                const itemUid = item.uid || String(index)
+                return (
+                  <div
+                    key={itemUid}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSelectTab(index)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        handleSelectTab(index)
+                      }
+                    }}
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition ${
+                      isActive
+                        ? 'border-2 border-accent bg-surface'
+                        : 'border-accent bg-white hover:bg-soft/50'
+                    }`}
+                  >
+                    <img
+                      src={itemProd.image ?? '/img/harga-cake.webp'}
+                      alt=""
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = '/img/harga-cake.webp'
+                      }}
+                      className="size-[52px] shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold text-accent">{itemProd.name}</p>
+                      <p className="truncate text-xs text-accent">
+                        {itemSize.label} · ×{quantity}
+                      </p>
+                      <p className="text-sm font-extrabold text-primary">{rupiah(subtotal)}</p>
+                    </div>
+
+                    {itemSummaries.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => handleRemoveCakeAt(e, index, itemUid)}
+                        aria-label={`Hapus ${itemProd.name}`}
+                        title={`Hapus ${itemProd.name}`}
+                        className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-accent bg-white text-accent transition hover:bg-accent hover:text-white"
+                      >
+                        <TrashIcon />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddNewCake}
+              className="btn-secondary w-full"
+            >
+              + Tambah Kue Lain
+            </button>
           </div>
 
-          <hr className="border-blush" />
-          <div data-pop style={{ '--pop-delay': '140ms' }} className="space-y-5">
-            <h2 className="title-panel">2. Desain & personalisasi</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Tema" placeholder="Vintage Retro" {...bind('theme')} />
+          {/* Card 1: Kustomisasi Kue yang Sedang Aktif */}
+          <div className="panel space-y-5">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="title-panel">1. Rasa &amp; jumlah kue</h2>
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-primary p-3">
+                <div className="flex items-center gap-3">
+                  <PriceRowContent product={{ name: product?.name, size: size?.label ?? '-', price: size?.price, image: product?.image }} />
+                </div>
+                <div className="flex items-center justify-between border-t border-blush pt-3">
+                  <span className="font-bold">Jumlah kue ini</span>
+                  <QuantityControl
+                    value={order.quantity}
+                    onDecrease={() => updateItemAt(activeIndex, { quantity: Math.max(1, order.quantity - 1) })}
+                    onIncrease={() => updateItemAt(activeIndex, { quantity: order.quantity + 1 })}
+                  />
+                </div>
+              </div>
+
               <fieldset>
-                <legend className="mb-2 font-bold">Warna</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {['Cerah', 'Gelap'].map((c) => <Radio key={c} name="color" label={c} checked={order.color === c} onChange={() => update({ color: c })} />)}
+                <legend className="mb-2 font-bold">
+                  Base sponge <RequiredMark />
+                </legend>
+                <div className="grid gap-2 md:grid-cols-2">
+                  {sponges.map((s) => (
+                    <Radio
+                      key={s.name}
+                      name={`sponge-${activeUid}`}
+                      label={s.name}
+                      extra={s.extra}
+                      checked={order.sponge === s.name}
+                      onChange={() => updateItemAt(activeIndex, { sponge: s.name })}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className="mb-2 font-bold">
+                  Rasa kue / Cake Flavour <RequiredMark />
+                </legend>
+                <div className="grid gap-2 md:grid-cols-2">
+                  {flavours.map((f) => (
+                    <Radio
+                      key={f.name}
+                      name={`flavour-${activeUid}`}
+                      label={f.name}
+                      extra={f.extra}
+                      checked={order.flavour === f.name}
+                      onChange={() => updateItemAt(activeIndex, { flavour: f.name })}
+                    />
+                  ))}
                 </div>
               </fieldset>
             </div>
-            <Field label="Tulisan di Kue" placeholder="HBD Sayang <3" {...bind('text')} />
-            <div>
-              <p className="mb-2 font-bold">Referensi Desain</p>
-              {order.reference && <p className="mb-2 text-xs">Terinspirasi dari karya: <b>{order.reference}</b></p>}
-              <input type="file" accept="image/*" multiple aria-label="Unggah referensi desain"
-                onChange={(e) => update({ files: [...e.target.files].map((f) => f.name) })}
-                className="w-full rounded-xl border border-primary bg-surface p-3 file:mr-3 file:cursor-pointer file:rounded-full file:border file:border-primary file:bg-white file:px-4 file:py-2 file:font-bold file:text-primary" />
-            </div>
-          </div>
 
-          <hr className="border-blush" />
-          <div data-pop style={{ '--pop-delay': '180ms' }} className="space-y-5">
-            <h2 className="title-panel">3. Waktu & pengambilan</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Tanggal pengambilan" type="date" min={today} required {...bind('date')} />
-              <Field label="Jam pengambilan" type="time" required {...bind('time')} />
-            </div>
-            <fieldset>
-              <legend className="mb-2 font-bold">Metode penerimaan · Pilih satu</legend>
-              <div className="grid gap-2 md:grid-cols-2">
-                {['Ambil Sendiri', 'Kurir'].map((m) => <Radio key={m} name="method" label={m} checked={order.method === m} onChange={() => update({ method: m, address: m === 'Kurir' ? order.address : '' })} />)}
+            <hr className="border-blush" />
+
+            <div className="space-y-5">
+              <h2 className="title-panel">2. Desain &amp; personalisasi</h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Tema" optional placeholder="Vintage Retro" {...bindActiveItem('theme')} />
+                <fieldset>
+                  <legend className="mb-2 font-bold">
+                    Warna <RequiredMark />
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {['Cerah', 'Gelap'].map((c) => (
+                      <Radio
+                        key={c}
+                        name={`color-${activeUid}`}
+                        label={c}
+                        checked={order.color === c}
+                        onChange={() => updateItemAt(activeIndex, { color: c })}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
               </div>
-              <p className="mt-2 text-xs">Biaya pengantaran dikonfirmasi sesuai alamat tujuan.</p>
-            </fieldset>
-            <Field label="Alamat Pengantaran (jika memilih Kurir)" as="textarea" rows="3" disabled={order.method !== 'Kurir'} required={order.method === 'Kurir'} {...bind('address')} />
-            <Field label="Catatan tambahan" as="textarea" rows="3" placeholder="Warna pastel lembut, tanpa lilin angka." {...bind('note')} />
+              <Field label="Tulisan di Kue" optional placeholder="HBD Sayang <3" {...bindActiveItem('text')} />
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="font-bold">
+                    Referensi Desain
+                    <OptionalTag />
+                  </p>
+                  {selectedFiles.length > 0 && (
+                    <span className="text-xs text-accent">{selectedFiles.length} / {MAX_FILES} foto</span>
+                  )}
+                </div>
+                {order.reference && <p className="mb-2 text-xs">Terinspirasi dari karya: <b>{order.reference}</b></p>}
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={selectedFiles.length >= MAX_FILES}
+                  aria-label="Unggah referensi desain"
+                  onChange={handleAddFiles}
+                  className="hidden"
+                />
+
+                <div className="rounded-xl border border-primary bg-surface p-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={selectedFiles.length >= MAX_FILES}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="cursor-pointer rounded-full border border-primary bg-white px-4 py-2 font-bold text-primary transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Tambahkan Referensi
+                    </button>
+                    <span className="min-w-0 flex-1 truncate text-sm text-primary">
+                      {fileStatusText}
+                    </span>
+                  </div>
+
+                  <ImagePreviewGrid files={selectedFiles} onRemove={handleRemoveFile} />
+                </div>
+
+                {fileError && <p className="mt-1.5 text-xs font-semibold text-accent">{fileError}</p>}
+              </div>
+              <Field
+                label="Catatan tambahan pesanan"
+                optional
+                Tag="textarea"
+                rows="3"
+                placeholder="Warna pastel lembut, tanpa lilin angka."
+                {...bindOrder('note')}
+              />
+            </div>
           </div>
 
-          <hr className="border-blush" />
-          <div data-pop style={{ '--pop-delay': '220ms' }} className="space-y-5">
-            <h2 className="title-panel">4. Kontak pemesan</h2>
-            <Field label="Nama lengkap" required autoComplete="name" {...bind('name')} />
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="No. WhatsApp" type="tel" required pattern="[0-9+ ]{9,16}" autoComplete="tel" {...bind('whatsapp')} />
-              <Field label="Email" type="email" required autoComplete="email" {...bind('email')} />
+          {/* Card 2: Detail Pengiriman & Penerima (Berlaku untuk seluruh pesanan) */}
+          <div className="panel space-y-5">
+            <div className="space-y-5">
+              <div>
+                <h2 className="title-panel">3. Waktu &amp; pengambilan</h2>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Tanggal pengambilan" type="date" min={today} required {...bindOrder('date')} />
+                <Field label="Jam pengambilan" type="time" required {...bindOrder('time')} />
+              </div>
+              <fieldset>
+                <legend className="mb-2 font-bold">
+                  Metode penerimaan <RequiredMark />
+                </legend>
+                <div className="grid gap-2 md:grid-cols-2">
+                  {['Ambil Sendiri', 'Kurir'].map((m) => (
+                    <Radio
+                      key={m}
+                      name="method"
+                      label={m}
+                      checked={order.method === m}
+                      onChange={() => update({ method: m, address: m === 'Kurir' ? order.address : '' })}
+                    />
+                  ))}
+                </div>
+                <p className="mt-2 text-xs">Biaya pengantaran dikonfirmasi sesuai alamat tujuan.</p>
+              </fieldset>
+              <Field
+                label="Alamat Pengantaran"
+                optional={order.method !== 'Kurir'}
+                Tag="textarea"
+                rows="3"
+                placeholder={order.method === 'Kurir' ? 'Masukkan alamat lengkap pengiriman...' : 'Tidak perlu diisi untuk Ambil Sendiri'}
+                disabled={order.method !== 'Kurir'}
+                required={order.method === 'Kurir'}
+                {...bindOrder('address')}
+              />
+            </div>
+
+            <hr className="border-blush" />
+
+            <div className="space-y-5">
+              <h2 className="title-panel">4. Kontak pemesan</h2>
+              <Field label="Nama lengkap" required autoComplete="name" placeholder="Nama lengkap pemesan" {...bindOrder('name')} />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="No. WhatsApp" type="tel" required pattern="[0-9+ ]{9,16}" autoComplete="tel" placeholder="081234567890" {...bindOrder('whatsapp')} />
+                <Field label="Email" type="email" required autoComplete="email" placeholder="nama@email.com" {...bindOrder('email')} />
+              </div>
             </div>
           </div>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-28">
-          <div data-pop style={{ '--pop-delay': '100ms' }} className="hidden lg:block"><OrderSteps current={2} /></div>
+          <div data-pop style={{ '--pop-delay': '100ms' }} className="hidden lg:block">
+            <OrderSteps current={2} />
+          </div>
+
+<section data-pop style={{ '--pop-delay': '180ms' }} className="panel">
+            <h2 className="font-bold text-accent">ESTIMASI SEMENTARA</h2>
+            <p className="my-2 text-3xl font-extrabold">{rupiah(estimate)}</p>
+            <dl className="mb-3 space-y-2 border-t border-blush pt-2 text-xs">
+              {itemSummaries.map(({ index, item, product: itemProd, size: itemSize, spongeExtra: spEx, flavourExtra: flEx, quantity }) => (
+                <div key={item.uid || index} className="space-y-1">
+                  <div className="flex justify-between gap-2 font-semibold">
+                    <dt className="text-primary">
+                      {itemProd.name} ({itemSize.label}) × {quantity}
+                    </dt>
+                    <dd className="shrink-0">{rupiah(itemSize.price * quantity)}</dd>
+                  </div>
+                  {spEx > 0 && (
+                    <div className="flex justify-between gap-2 pl-3 text-[11px] text-accent">
+                      <dt>Base sponge: {item.sponge}</dt>
+                      <dd className="shrink-0">+{rupiah(spEx * quantity)}</dd>
+                    </div>
+                  )}
+                  {flEx > 0 && (
+                    <div className="flex justify-between gap-2 pl-3 text-[11px] text-accent">
+                      <dt>Rasa: {item.flavour}</dt>
+                      <dd className="shrink-0">+{rupiah(flEx * quantity)}</dd>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </dl>
+            <p className="rounded-lg border-l-4 border-accent bg-soft p-3 text-xs text-accent">
+              Estimasi awal sebelum ongkir &amp; detail desain. Harga final akan dikonfirmasi oleh admin.
+            </p>
+          </section>
+
           <div data-pop style={{ '--pop-delay': '250ms' }} className="panel space-y-4">
-            <label className="flex cursor-pointer items-center gap-2 text-xs">
-              <input type="checkbox" required className="size-5 shrink-0 accent-primary" />
-              <span>Dengan mengirim, saya menyetujui syarat pemesanan.</span>
+            <label className="flex cursor-pointer items-start gap-2 text-xs">
+              <input type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-primary" />
+              <span>
+                Dengan mengirim, saya menyetujui syarat pemesanan. <RequiredMark />
+              </span>
             </label>
-            <button type="submit" className="btn-primary w-full">Kirim Permintaan Pesanan</button>
+            {submitError && (
+              <p role="alert" className="rounded-lg border border-accent bg-soft p-2.5 text-xs font-semibold text-accent">
+                {submitError}
+              </p>
+            )}
+            <button type="submit" disabled={submitting} className="btn-primary w-full disabled:opacity-60">
+              {submitting ? 'Mengirim Pesanan...' : 'Kirim Permintaan Pesanan'}
+            </button>
           </div>
         </aside>
       </form>

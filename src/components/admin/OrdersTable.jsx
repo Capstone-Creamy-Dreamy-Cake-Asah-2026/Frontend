@@ -11,34 +11,29 @@ const columns = [
   { label: 'AKSI', width: 'w-[7.2%]', center: true },
 ];
 
+// Mobile: daftar kartu pesanan. Desktop: tabel.
 export default function OrdersTable({ orders, onViewOrder }) {
   return (
     <>
       <ul className="flex flex-col gap-2.5 lg:hidden">
-        {orders.map((order, index) => (
+        {orders.map((order) => (
           <li
-            key={`${order.id}-${index}`}
+            key={order.mobile.id}
             className="flex flex-col gap-1.5 rounded-xl border border-primary bg-white px-3.5 py-3 leading-[normal]"
           >
             <div className="flex items-center gap-2">
-              <p className="min-w-0 flex-1 text-sm font-bold text-primary">{order.id}</p>
+              <p className="min-w-0 flex-1 text-sm font-bold text-primary">{order.mobile.id}</p>
               <StatusChip status={order.status} />
             </div>
-            <p className="text-sm font-medium text-primary">
-              {order.name} · {order.cake}
-            </p>
-            <p className="text-xs text-accent">
-              {order.pickupDate} · {order.pickupTime}
-            </p>
-            <div className="flex items-center justify-between gap-2 pt-0.5">
-              <p className="text-xs font-bold text-primary">
-                {order.total ?? 'Menunggu konfirmasi harga'}
-              </p>
+            <p className="text-sm font-medium text-primary">{order.mobile.summary}</p>
+            <p className="text-xs text-accent">{order.mobile.schedule}</p>
+            <div className="flex items-center gap-2">
+              <p className="min-w-0 flex-1 text-sm font-bold text-primary">{order.mobile.total}</p>
               <button
                 type="button"
                 onClick={() => onViewOrder?.(order.id)}
-                aria-label={`Lihat detail pesanan ${order.id}`}
-                className="cursor-pointer text-xs font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                aria-label={`Lihat detail pesanan ${order.mobile.id}`}
+                className="shrink-0 cursor-pointer whitespace-nowrap text-xs font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 Lihat detail&nbsp;&nbsp;›
               </button>

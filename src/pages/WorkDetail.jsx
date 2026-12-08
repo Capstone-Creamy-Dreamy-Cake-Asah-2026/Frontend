@@ -1,16 +1,84 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DotBand from '../components/DotBand.jsx'
 import PageShell from '../components/PageShell.jsx'
 import WorkCard from '../components/WorkCard.jsx'
-import { works } from '../data/works.js'
+import { fetchPortfolioById, fetchPortfolios } from '../services/portfolioService.js'
 import { rupiah } from '../data/format.js'
 
 export default function WorkDetail() {
   const { id } = useParams()
-  const work = works.find((w) => w.id === id) ?? works[0]
-  const others = works.filter((w) => w.name !== work.name).slice(0, 4)
-  const date = new Date(`${work.date}T00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-  const details = [['Dibuat', date], ['Jenis kue', work.type], ['Ukuran', work.size], ['Base cake', work.base], ['Rasa', work.flavour]]
+  const [work, setWork] = useState(null)
+  const [others, setOthers] = useState([])
+  const [activeImage, setActiveImage] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadDetail() {
+      try {
+        setLoading(true)
+        const [detailData, allPortfolios] = await Promise.all([
+          fetchPortfolioById(id),
+          fetchPortfolios(),
+        ])
+
+        if (!isMounted) return
+
+        const selected = detailData || allPortfolios.find((w) => w.id === id) || allPortfolios[0] || null
+        setWork(selected)
+        setActiveImage(selected?.image || '')
+        setOthers(
+          allPortfolios.filter((w) => w.id !== selected?.id).slice(0, 4)
+        )
+        setError('')
+      } catch (err) {
+        if (isMounted) {
+          setError(err.response?.data?.message || 'Gagal memuat detail karya.')
+        }
+      } finally {
+        if (isMounted) setLoading(false)
+      }
+    }
+
+    loadDetail()
+    return () => {
+      isMounted = false
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <PageShell crumbs={[['Galeri Karya', '/galeri'], ['Memuat...']]}>
+        <p className="panel text-center">Memuat detail karya...</p>
+      </PageShell>
+    )
+  }
+
+  if (error || !work) {
+    return (
+      <PageShell crumbs={[['Galeri Karya', '/galeri'], ['Tidak ditemukan']]}>
+        <p className="panel text-center text-red-600">{error || 'Karya tidak ditemukan.'}</p>
+      </PageShell>
+    )
+  }
+
+  const parsedDate = work.date ? new Date(`${work.date}T00:00`) : null
+  const date = parsedDate && !Number.isNaN(parsedDate.getTime())
+    ? parsedDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '-'
+
+  const details = [
+    ['Dibuat', date],
+    ['Jenis kue', work.type],
+    ['Ukuran', work.size],
+    ['Base cake', work.base],
+    ['Rasa', work.flavour],
+  ]
+
+  const galleryThumbs = work.images?.length ? work.images : [work.image]
 
   return (
     <>
@@ -18,12 +86,30 @@ export default function WorkDetail() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,450px)_1fr] lg:gap-14">
           <div className="mx-auto w-full max-w-md lg:max-w-none">
             <div data-pop style={{ '--pop-delay': '90ms' }} className="relative">
-              <img src={work.image} alt={work.name} className="aspect-square w-full rounded-2xl border-2 border-accent object-cover" />
-              <span className="absolute top-4 left-4 rounded-full bg-white px-4 py-2 text-xs font-semibold">{work.type}</span>
+              <img
+                src={activeImage || work.image}
+                alt={work.name}
+                className="aspect-square w-full rounded-2xl border-2 border-accent object-cover"
+              />
+              <span className="absolute top-4 left-4 rounded-full bg-white px-4 py-2 text-xs font-semibold">
+                {work.type}
+              </span>
             </div>
-            {/* Data contoh hanya punya satu foto per karya */}
             <div className="mt-4 grid grid-cols-4 gap-3">
-              {[1, 2, 3, 4].map((n, i) => <img key={n} data-pop style={{ '--pop-delay': `${140 + i * 55}ms` }} src={work.image} alt="" className="aspect-square rounded-xl border-2 border-accent object-cover" />)}
+              {galleryThumbs.map((imgUrl, i) => (
+                <button
+                  key={`${imgUrl}-${i}`}
+                  type="button"
+                  onClick={() => setActiveImage(imgUrl)}
+                  data-pop
+                  style={{ '--pop-delay': `${140 + i * 55}ms` }}
+                  className={`cursor-pointer overflow-hidden rounded-xl border-2 ${
+                    (activeImage || work.image) === imgUrl ? 'border-primary' : 'border-accent'
+                  }`}
+                >
+                  <img src={imgUrl} alt="" className="aspect-square w-full object-cover" />
+                </button>
+              ))}
             </div>
           </div>
           <div>
@@ -36,7 +122,10 @@ export default function WorkDetail() {
                 <div key={k} className="grid grid-cols-[8rem_1fr] text-accent"><dt className="font-bold">{k}</dt><dd>{v}</dd></div>
               ))}
             </dl>
-            <ul data-pop style={{ '--pop-delay': '320ms' }} className="my-4 space-y-1"><li>✓ Gratis lilin spiral & pisau kecil</li><li>✓ Kue difotokan dulu sebelum dikirim</li></ul>
+            <ul data-pop style={{ '--pop-delay': '320ms' }} className="my-4 space-y-1">
+              <li>✓ Gratis lilin spiral & pisau kecil</li>
+              <li>✓ Kue difotokan dulu sebelum dikirim</li>
+            </ul>
             <div data-pop style={{ '--pop-delay': '370ms' }} className="flex flex-col gap-3 sm:flex-row">
               <Link to={`/pesan?jenis=${work.productId}&ref=${encodeURIComponent(work.name)}`} className="btn-primary">Pesan Desain Serupa</Link>
               <button type="button" className="btn-secondary" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Tanya Creemy</button>
@@ -52,7 +141,11 @@ export default function WorkDetail() {
       <section className="container-page pb-12" data-reveal>
         <h2 className="title-page mb-5">Inspirasi kue lainnya</h2>
         <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-          {others.map((w, i) => <li key={w.id} data-pop style={{ '--pop-delay': `${i * 75}ms` }}><WorkCard work={w} className="h-full" /></li>)}
+          {others.map((w, i) => (
+            <li key={w.id} data-pop style={{ '--pop-delay': `${i * 75}ms` }}>
+              <WorkCard work={w} className="h-full" />
+            </li>
+          ))}
         </ul>
         <div data-pop style={{ '--pop-delay': '280ms' }} className="mt-6 text-center">
           <Link to="/galeri" className="btn-primary w-full md:w-auto">Lihat Semua Karya <span aria-hidden="true">→</span></Link>

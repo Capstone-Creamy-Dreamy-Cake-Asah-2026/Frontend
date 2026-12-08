@@ -16,6 +16,8 @@ import AdminPesanan from './pages/admin/AdminPesanan.jsx'
 import AdminDetailPesanan from './pages/admin/AdminDetailPesanan.jsx'
 import AdminPortofolio from './pages/admin/AdminPortofolio.jsx'
 import AdminPengingat from './pages/admin/AdminPengingat.jsx'
+import AdminMenu from './pages/admin/AdminMenu.jsx'
+import { useIsDesktop } from './hooks/useMediaQuery.js'
 import OrderReady from './pages/OrderReady.jsx'
 import { useOrder } from './context/order.js'
 
@@ -39,14 +41,28 @@ const adminPaths = {
   'detail-pesanan': '/admin/pesanan/detail',
   galeri: '/admin/galeri',
   pengingat: '/admin/pengingat',
+  menu: '/admin/menu',
 }
 
 function AdminApp() {
   const navigate = useNavigate()
+  const { pathname, state } = useLocation()
+  const isDesktop = useIsDesktop()
+
   const handleNavigate = (key) => {
+    if (key === 'menu') {
+      if (pathname === '/admin/menu') {
+        navigate(state?.from || '/admin')
+      } else {
+        navigate('/admin/menu', { state: { from: pathname } })
+      }
+      return
+    }
     const path = adminPaths[key]
     if (path) navigate(path)
   }
+
+  const handleLogout = () => navigate('/')
 
   return (
     <Routes>
@@ -54,7 +70,15 @@ function AdminApp() {
       <Route path="pesanan" element={<AdminPesanan onNavigate={handleNavigate} />} />
       <Route path="pesanan/detail" element={<AdminDetailPesanan onNavigate={handleNavigate} />} />
       <Route path="galeri" element={<AdminPortofolio onNavigate={handleNavigate} />} />
-      <Route path="pengingat" element={<AdminPengingat onNavigate={handleNavigate} />} />
+      <Route path="pengingat" element={<AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} />} />
+      <Route
+        path="menu"
+        element={
+          isDesktop
+            ? <Navigate to={state?.from || '/admin'} replace />
+            : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} />
+        }
+      />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
   )
@@ -64,31 +88,59 @@ export default function App() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
 
-  useEffect(() => {
-    const elements = document.querySelectorAll('[data-reveal], [data-pop]')
-    if (!('IntersectionObserver' in window)) {
-      elements.forEach((element) => {
-        if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
-        element.classList.add('is-visible')
-      })
-      return undefined
+useEffect(() => {
+    const timers = []
+
+    const revealElement = (element) => {
+      if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+      element.classList.add('is-visible')
     }
 
-    elements.forEach((element) => {
-      if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
-    })
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              revealElement(entry.target)
+              observer.unobserve(entry.target)
+            }
+          })
+        }, { threshold: 0.01 })
+      : null
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible')
-          observer.unobserve(entry.target)
+    const scanElements = () => {
+      document.querySelectorAll('[data-reveal], [data-pop]').forEach((element) => {
+        if (element.classList.contains('is-visible')) return
+
+        if (element.hasAttribute('data-pop')) element.classList.add('pop-reveal')
+
+        if (!observer) {
+          revealElement(element)
+          return
         }
-      })
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px' })
 
-    elements.forEach((element) => observer.observe(element))
-    return () => observer.disconnect()
+        observer.observe(element)
+
+        // Fallback pasti jalan meski StrictMode me-reset observer
+        const timerId = window.setTimeout(() => {
+          if (element.getBoundingClientRect().top < window.innerHeight + 100) {
+            revealElement(element)
+            observer.unobserve(element)
+          }
+        }, 200)
+        timers.push(timerId)
+      })
+    }
+
+    scanElements()
+
+    const mutationObserver = new MutationObserver(() => scanElements())
+    mutationObserver.observe(document.body, { childList: true, subtree: true })
+
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      observer?.disconnect()
+      mutationObserver.disconnect()
+    }
   }, [pathname])
 
   if (isAdminRoute) {
@@ -114,7 +166,8 @@ export default function App() {
           <Route path="/pesan" element={<ChooseCake />} />
           <Route path="/pesan/form" element={<OrderForm />} />
           <Route path="/pesan/konfirmasi" element={<ConfirmationRedirect />} />
-          <Route path="/pesan/pembayaran" element={<Payment />} />
+          <Route path="/pembayaran" element={<Payment />} />
+          <Route path="/pembayaran/:id" element={<Payment />} />
           <Route path="/pesan/siap" element={<OrderReady />} />
           <Route path="/pesan/:id" element={<Confirmation />} />
           <Route path="/lacak" element={<Track />} />

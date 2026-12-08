@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { useOrder } from '../context/order.js'
 import { demoTrackOrders } from '../data/trackOrders.js'
+import { fetchOrderByCode } from '../services/orderService.js'
 import {
   EXTRA,
   getCurrentOrderRecord,
@@ -16,52 +17,79 @@ import {
   statusDetails,
 } from '../utils/orderStatus.js'
 
-const nextDemoStep = {
-  waiting: { status: 'confirmed', label: 'Demo: anggap admin sudah konfirmasi' },
-  paid: { status: 'ready', label: 'Demo: anggap pesanan siap' },
-  shipped: { status: 'completed', label: 'Demo: anggap pesanan sudah diterima' },
-}
-
 export default function Confirmation() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
-  const [demoOverrides, setDemoOverrides] = useState({})
+  const [apiState, setApiState] = useState({ code: '', record: null })
+  const [searchParams] = useSearchParams()
+
+  const isMidtransSettled =
+    searchParams.get('transaction_status') === 'settlement' ||
+    searchParams.get('transaction_status') === 'capture'
 
   const normalizedId = normalizeOrderId(id ?? order.id ?? '')
+
+  useEffect(() => {
+    if (!normalizedId) return
+
+    let isMounted = true
+
+    async function loadOrder() {
+      try {
+        const fetched = await fetchOrderByCode(normalizedId)
+        if (!isMounted) return
+        setApiState({ code: normalizedId, record: fetched ?? null })
+        if (fetched && order.id && normalizeOrderId(order.id) === normalizedId) {
+          update({ status: fetched.status, uuid: fetched.uuid })
+        }
+      } catch {
+        if (isMounted) {
+          setApiState({ code: normalizedId, record: null })
+        }
+      }
+    }
+
+    loadOrder()
+    return () => {
+      isMounted = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalizedId])
+
+  const loadingOrder = Boolean(normalizedId) && apiState.code !== normalizedId
+  const apiRecord = apiState.code === normalizedId ? apiState.record : null
+
   const currentOrder = getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra)
-  const { record, isContextOrder } = resolveOrderRecord(
-    normalizedId,
-    currentOrder,
-    demoTrackOrders,
-    demoOverrides[normalizedId],
-  )
+  const fallbackResolved = resolveOrderRecord(normalizedId, currentOrder, demoTrackOrders, null)
+  const baseRecord = apiRecord ?? fallbackResolved.record
+  const record =
+    baseRecord && isMidtransSettled
+      ? { ...baseRecord, status: 'paid', paymentStatus: 'Lunas' }
+      : baseRecord
 
   const status = record ? statusDetails[record.status] : null
   const hasRecord = Boolean(record && status)
 
-  const setOrderState = (patch) => {
-    if (isContextOrder) {
-      update(patch)
-      return
-    }
-    setDemoOverrides((prev) => ({
-      ...prev,
-      [normalizedId]: { ...prev[normalizedId], ...patch },
-    }))
-  }
-
   const handlePay = () => {
-    setOrderState({ status: 'paid' })
+    if (record?.uuid) {
+      update({ id: record.id, uuid: record.uuid, status: record.status })
+    }
+    navigate('/pembayaran')
   }
 
-  const getDemoAction = () => {
-    if (!record) return null
-    if (record.status === 'ready') {
-      return record.method === 'Kurir'
-        ? { status: 'shipped', label: 'Demo: anggap pesanan sedang dikirim' }
-        : { status: 'completed', label: 'Demo: anggap pesanan sudah diterima' }
-    }
-    return nextDemoStep[record.status] ?? null
+  if (loadingOrder && !hasRecord) {
+    return (
+      <PageShell
+        crumbs={[['Pesanan saya', '/lacak'], [normalizedId ? `#${normalizedId}` : 'Memuat']]}
+        title="Memuat Detail Pesanan..."
+      >
+        <section className="panel animate-pulse space-y-3">
+          <div className="h-6 w-1/3 rounded bg-soft" />
+          <div className="h-4 w-2/3 rounded bg-soft" />
+        </section>
+      </PageShell>
+    )
   }
 
   if (!hasRecord) {
@@ -88,7 +116,6 @@ export default function Confirmation() {
     )
   }
 
-  const demoAction = getDemoAction()
   const totalLabel = record.status === 'waiting' ? 'ESTIMASI SEMENTARA' : 'TOTAL PEMBAYARAN'
   const saveIdNotice = (
     <div
@@ -149,19 +176,6 @@ export default function Confirmation() {
           <OrderStatusCard record={record} onPay={handlePay} />
 
           <OrderHelpCard />
-
-          {/* Hanya untuk demo, hapus saat sudah ada backend */}
-          {demoAction && (
-            <button
-              type="button"
-              data-pop
-              style={{ '--pop-delay': '260ms' }}
-              className="w-full cursor-pointer text-xs underline"
-              onClick={() => setOrderState({ status: demoAction.status })}
-            >
-              {demoAction.label}
-            </button>
-          )}
         </aside>
       </div>
     </PageShell>

@@ -47,7 +47,7 @@ export default function OrderSteps({ current, stepsOverride, variant = 'desktop'
     {
       label: 'Pilih jenis cake dan ukuran',
       meta: current > 1 ? (stampText || 'Tahap selesai') : 'Sedang dipilih',
-      detail: `${product.name} · ${size.label} (${rupiah(size.price)})`,
+      detail: `${product?.name ?? '-'} · ${size?.label ?? '-'} (${rupiah(size?.price ?? 0)})`,
     },
     {
       label: 'Form pemesanan',
