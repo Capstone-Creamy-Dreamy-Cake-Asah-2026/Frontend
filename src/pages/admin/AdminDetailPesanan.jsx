@@ -7,12 +7,14 @@ import ProductionStatusCard from '../../components/admin/ProductionStatusCard';
 import ReferenceGallery from '../../components/admin/ReferenceGallery';
 import StatusChip from '../../components/admin/StatusChip';
 import { invoiceRows, orderDetail } from '../../data/adminDetailPesanan';
+import { useIsDesktop } from '../../hooks/useMediaQuery';
 
 export default function AdminDetailPesanan({ onNavigate }) {
   const [status, setStatus] = useState(orderDetail.status);
   const [basePrice, setBasePrice] = useState(orderDetail.basePrice);
   const [extraFee, setExtraFee] = useState(orderDetail.extraFee);
   const [priceSent, setPriceSent] = useState(false);
+  const isDesktop = useIsDesktop();
 
   const statusLocked = !orderDetail.paymentConfirmed;
 
@@ -23,24 +25,35 @@ export default function AdminDetailPesanan({ onNavigate }) {
 
   return (
     <AdminLayout activeKey="pesanan" onNavigate={onNavigate}>
-      <div className="max-w-[1103px]">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <h1 className="font-display text-5xl leading-[1.45] text-primary">Detail pesanan</h1>
-          <div className="pb-1">
+      <div className="flex flex-col gap-4 lg:block lg:max-w-[1103px]">
+        <button
+          type="button"
+          onClick={() => onNavigate?.('pesanan')}
+          className="cursor-pointer self-start text-left text-xs leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
+        >
+          ‹&nbsp;&nbsp;Kembali ke pesanan
+        </button>
+
+        <div className="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-4 lg:gap-y-3">
+          <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
+            Detail pesanan
+          </h1>
+          <div className="lg:pb-1">
             <StatusChip status={status} size="lg" />
           </div>
         </div>
 
-        <div className="mt-[54px] flex items-center justify-between gap-4 rounded-2xl bg-primary p-4 text-xl font-bold leading-[1.45] text-white">
+        <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:mt-[54px] lg:items-center lg:text-xl lg:leading-[1.45]">
           <p>ID Pesanan</p>
           <p>{orderDetail.id}</p>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid items-start gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-4">
             <OrderInvoice
               rows={invoiceRows}
               estimate={orderDetail.estimate}
+              mobileEstimate={orderDetail.mobileEstimate}
               referenceHref={orderDetail.references[0].src}
             />
             <ReferenceGallery references={orderDetail.references} />
@@ -61,7 +74,13 @@ export default function AdminDetailPesanan({ onNavigate }) {
               disabled={statusLocked}
               onUpdate={setStatus}
             />
-            {statusLocked && <Notice>Perubahan status aktif setelah pembayaran terkonfirmasi</Notice>}
+            {statusLocked && (
+              <Notice>
+                {isDesktop
+                  ? 'Perubahan status aktif setelah pembayaran terkonfirmasi'
+                  : 'Perubahan status aktif setelah pembayaran terkonfirmasi.'}
+              </Notice>
+            )}
           </div>
         </div>
 
