@@ -185,6 +185,20 @@ export default function OrderProvider({ children }) {
     })
   }
 
+  const resetOrder = () => {
+    const defaultProdId = products[0]?.id || ''
+    const fresh = {
+      ...initial,
+      items: [createDefaultItem(defaultProdId)],
+    }
+    try {
+      localStorage.removeItem(KEY)
+    } catch {
+      // penyimpanan tidak tersedia
+    }
+    setOrder(fresh)
+  }
+
   const safeActiveIndex = Math.max(0, Math.min(order.activeIndex, order.items.length - 1))
   const activeItem = order.items[safeActiveIndex] ?? createDefaultItem(products[0]?.id || '')
 
@@ -196,12 +210,12 @@ export default function OrderProvider({ children }) {
   }
 
   const getItemPricing = (item) => {
-    const prod = products.find((p) => p.id === item.productId) ?? products[0]
+    const prod = products.find((p) => p.id === item.productId) ?? products[0] ?? { id: '', name: '-', sizes: [] }
     const sz = prod?.sizes?.[item.sizeIndex] ?? prod?.sizes?.[0] ?? { label: '-', price: 0, detail: '' }
     const spExtra = sponges.find((s) => s.name === item.sponge)?.extra ?? 0
     const flExtra = flavours.find((f) => f.name === item.flavour)?.extra ?? 0
     const qty = Math.max(1, Number(item.quantity) || 1)
-    const unitPrice = sz.price + spExtra + flExtra
+    const unitPrice = Number(sz.price || 0) + spExtra + flExtra
     return { product: prod, size: sz, spongeExtra: spExtra, flavourExtra: flExtra, quantity: qty, unitPrice, subtotal: unitPrice * qty }
   }
 
@@ -222,9 +236,9 @@ export default function OrderProvider({ children }) {
         selectItemTab,
         startAddNewItem,
         removeItemAt,
+        resetOrder,
         itemSummaries,
         product: activePricing.product,
-        size: activePricing.size,
         spongeExtra: activePricing.spongeExtra,
         flavourExtra: activePricing.flavourExtra,
         sponges,

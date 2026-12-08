@@ -125,14 +125,39 @@ export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavou
 }
 
 export function getSummaryRows(record) {
+  const items = Array.isArray(record.items) && record.items.length > 0 ? record.items : null
+
+  const itemRows = items
+    ? items.flatMap((it, idx) => {
+        const prefix = items.length > 1 ? `Kue #${idx + 1} · ` : ''
+        return [
+          [
+            `${prefix}Jenis kue`,
+            it.quantity > 1 ? `${it.cake} (×${it.quantity})` : it.cake,
+            rupiah(it.basePrice * it.quantity),
+          ],
+          [
+            `${prefix}Kue dasar & rasa`,
+            `${it.sponge}, ${it.flavour}`,
+            (it.spongeExtra + it.flavourExtra) > 0
+              ? rupiah((it.spongeExtra + it.flavourExtra) * it.quantity)
+              : '0',
+          ],
+          ...(it.text && it.text !== '-' ? [[`${prefix}Tulisan di kue`, it.text]] : []),
+        ]
+      })
+    : [
+        ['Jenis kue', record.cake, rupiah(record.basePrice)],
+        ['Kue dasar', record.sponge, record.spongeExtra ? rupiah(record.spongeExtra) : '0'],
+        ['Rasa kue', record.flavour, record.flavourExtra ? rupiah(record.flavourExtra) : '0'],
+        ['Tulisan di kue', record.text || '-'],
+      ]
+
   return [
-    ['Jenis kue', record.cake, rupiah(record.basePrice)],
-    ['Kue dasar', record.sponge, record.spongeExtra ? rupiah(record.spongeExtra) : '0'],
-    ['Rasa kue', record.flavour, record.flavourExtra ? rupiah(record.flavourExtra) : '0'],
+    ...itemRows,
     ['Tema/warna', [record.theme, record.color].filter(Boolean).join('/'), '0'],
-    ['Tulisan di kue', record.text || '-'],
     ['Referensi desain', record.reference || '-'],
-    ['Tanggal penerimaan', formatOrderDate(record.date)],
+    ['Tanggal penerimaan', record.formattedDate || formatOrderDate(record.date)],
     ['Jam', formatOrderTime(record.time)],
     ['Jenis penerimaan', record.method],
     ['Alamat', record.address || '-'],

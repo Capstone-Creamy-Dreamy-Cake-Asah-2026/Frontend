@@ -32,7 +32,7 @@ export default function ChooseCake() {
   const safePage = Math.min(page, pageCount - 1)
 
   // Pilihan dari kartu harga / galeri ikut terbawa lewat URL
-  const jenis = params.get('jenis')
+const jenis = params.get('jenis')
   const ref = params.get('ref')
   useEffect(() => {
     if (jenis) update({ productId: jenis, sizeIndex: 0, reference: ref ?? '' })
@@ -58,7 +58,7 @@ export default function ChooseCake() {
             <ul className="grid gap-3 md:grid-cols-2">
               {products.slice(safePage * perPage, (safePage + 1) * perPage).map((p, i) => (
                 <li key={`${safePage}-${p.id}`} data-pop style={{ '--pop-delay': `${i * 55}ms` }}>
-                  <button type="button" aria-pressed={p.id === product.id} onClick={() => update({ productId: p.id, sizeIndex: 0 })}
+                  <button type="button" aria-pressed={p.id === product?.id} onClick={() => update({ productId: p.id, sizeIndex: 0 })}
                     className={`flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left ${p.id === product.id ? 'border-2 border-accent bg-surface' : 'border-accent bg-white'}`}>
                     <PriceRowContent product={p} />
                   </button>
@@ -70,9 +70,9 @@ export default function ChooseCake() {
             <legend className="sr-only">Pilih ukuran</legend>
             <h2 className="title-panel mb-4">Pilih ukuran</h2>
             <div className="grid gap-3 md:grid-cols-2">
-              {product.sizes.map((s, i) => (
-                <label key={`${product.id}-${s.label}`} data-pop style={{ '--pop-delay': `${i * 60}ms` }} className={`flex cursor-pointer items-center gap-3 rounded-xl border border-accent p-4 ${s.label === size.label ? 'bg-surface' : 'bg-white'}`}>
-                  <input type="radio" name="size" className="size-5 accent-accent" checked={s.label === size.label} onChange={() => update({ sizeIndex: product.sizes.indexOf(s) })} />
+              {(product?.sizes ?? []).map((s, i) => (
+                <label key={`${product?.id}-${s.label}-${i}`} data-pop style={{ '--pop-delay': `${i * 60}ms` }} className={`flex cursor-pointer items-center gap-3 rounded-xl border border-accent p-4 ${s.label === size?.label ? 'bg-surface' : 'bg-white'}`}>
+                  <input type="radio" name="size" className="size-5 accent-accent" checked={s.label === size?.label} onChange={() => update({ sizeIndex: i })} />
                   <span className="flex-1"><span className="block text-base">{s.label}</span><span className="block text-xs text-accent">{s.detail}</span></span>
                   <span className="text-right"><span className="block text-xs text-accent">Mulai dari</span><span className="text-base font-extrabold">{rupiah(s.price)}</span></span>
                 </label>

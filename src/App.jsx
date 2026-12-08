@@ -166,7 +166,8 @@ useEffect(() => {
           <Route path="/pesan" element={<ChooseCake />} />
           <Route path="/pesan/form" element={<OrderForm />} />
           <Route path="/pesan/konfirmasi" element={<ConfirmationRedirect />} />
-          <Route path="/pesan/pembayaran" element={<Payment />} />
+          <Route path="/pembayaran" element={<Payment />} />
+          <Route path="/pembayaran/:id" element={<Payment />} />
           <Route path="/pesan/siap" element={<OrderReady />} />
           <Route path="/pesan/:id" element={<Confirmation />} />
           <Route path="/lacak" element={<Track />} />

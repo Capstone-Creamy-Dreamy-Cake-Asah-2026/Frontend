@@ -61,7 +61,7 @@ export default function OrderSummary({
         ['Alamat', order.address || '-'],
         ['Catatan tambahan', order.note || '-'],
       ]
-  if (extra) rows.push(['Tambahan lain', 'Kesulitan desain, warna, dekorasi', rupiah(extra)])
+  if (extra) rows.push(['Tambahan lain', 'Kesulitan desain, warna, dan dekorasi', rupiah(extra)])
   const displayOrderId = orderIdOverride ?? (order.id || 'C-12345')
 
   const handleCopy = async () => {

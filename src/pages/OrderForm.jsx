@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { PriceRowContent } from '../components/PriceCard.jsx'
 import { useOrder } from '../context/order.js'
 import { rupiah } from '../data/format.js'
-
+import { submitOrderToBackend } from '../services/orderService.js'
 function Radio({ name, label, extra, checked, onChange }) {
   return (
     <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 transition-colors ${checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
@@ -44,7 +44,7 @@ function TrashIcon() {
   )
 }
 
-function Field({ label, Tag = 'input', className = '', required, optional, ...props }) {
+function Field({ label, Tag = 'input', className = '', required = false, optional = false, ...props }) {
   return (
     <label className={`block ${className}`}>
       <span className="mb-2 block font-bold">
@@ -52,7 +52,10 @@ function Field({ label, Tag = 'input', className = '', required, optional, ...pr
         {required && <RequiredMark />}
         {optional && <OptionalTag />}
       </span>
-      <Tag className="field disabled:cursor-not-allowed disabled:bg-soft/60 disabled:opacity-60" required={required} {...props} />
+      {createElement(Tag, {
+        className: 'field disabled:cursor-not-allowed disabled:bg-black/5',
+        ...props,
+      })}
     </label>
   )
 }
@@ -131,7 +134,9 @@ export default function OrderForm() {
     selectItemTab,
     startAddNewItem,
     removeItemAt,
+    resetOrder,
     itemSummaries,
+    products,
     product,
     size,
     sponges,
@@ -147,6 +152,9 @@ export default function OrderForm() {
   const activeIndex = order.activeIndex
   const activeUid = order.uid || String(activeIndex)
   const selectedFiles = filesByUid[activeUid] || []
+
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const bindOrder = (key) => ({
     value: order[key] ?? '',
@@ -205,15 +213,36 @@ export default function OrderForm() {
     updateItemAt(activeIndex, { files: next.map((f) => f.name) })
   }
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-    const orderId = `C-${Math.floor(10000 + Math.random() * 90000)}`
-    update({
-      status: 'waiting',
-      id: orderId,
-      submittedAt: new Date().toISOString(),
-    })
-    navigate(`/pesan/${encodeURIComponent(orderId)}`)
+    if (submitting) return
+    setSubmitting(true)
+    setSubmitError('')
+
+    try {
+      const created = await submitOrderToBackend({
+        order,
+        itemSummaries,
+        products,
+        sponges,
+        flavours,
+        filesByUid,
+      })
+
+    const realOrderCode = created?.order_code || `CDC-${Math.floor(10000 + Math.random() * 90000)}`
+    resetOrder()
+    setFilesByUid({})
+    navigate(`/pesan/${encodeURIComponent(realOrderCode)}`)
+    } catch (err) {
+        console.error('Gagal membuat pesanan:', err)
+        const msg =
+          err.response?.data?.message ||
+          err.message ||
+          'Gagal mengirim pesanan. Pastikan semua data wajib & koneksi server sudah aktif.'
+        setSubmitError(msg)
+      } finally {
+      setSubmitting(false)
+    }
   }
 
   const fileStatusText = selectedFiles.length === 0
@@ -310,7 +339,7 @@ export default function OrderForm() {
 
               <div className="space-y-3 rounded-xl border border-primary p-3">
                 <div className="flex items-center gap-3">
-                  <PriceRowContent product={{ name: product.name, size: size.label, price: size.price, image: product.image }} />
+                  <PriceRowContent product={{ name: product?.name, size: size?.label ?? '-', price: size?.price, image: product?.image }} />
                 </div>
                 <div className="flex items-center justify-between border-t border-blush pt-3">
                   <span className="font-bold">Jumlah kue ini</span>
@@ -533,7 +562,14 @@ export default function OrderForm() {
                 Dengan mengirim, saya menyetujui syarat pemesanan. <RequiredMark />
               </span>
             </label>
-            <button type="submit" className="btn-primary w-full">Kirim Permintaan Pesanan</button>
+            {submitError && (
+              <p role="alert" className="rounded-lg border border-accent bg-soft p-2.5 text-xs font-semibold text-accent">
+                {submitError}
+              </p>
+            )}
+            <button type="submit" disabled={submitting} className="btn-primary w-full disabled:opacity-60">
+              {submitting ? 'Mengirim Pesanan...' : 'Kirim Permintaan Pesanan'}
+            </button>
           </div>
         </aside>
       </form>
