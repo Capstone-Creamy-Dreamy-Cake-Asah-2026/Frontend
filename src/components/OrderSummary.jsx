@@ -63,6 +63,33 @@ export default function OrderSummary({
       ]
   if (extra) rows.push(['Tambahan lain', 'Kesulitan desain, warna, dan dekorasi', rupiah(extra)])
   const displayOrderId = orderIdOverride ?? (order.id || 'C-12345')
+  const groupedRows = rows.filter((row) => row[3]?.group)
+  const commonRows = rows.filter((row) => !row[3]?.group)
+  const itemGroups = [...new Set(groupedRows.map((row) => row[3].group))]
+
+  const renderRow = ([label, value, price], index, prefix) => {
+    const isReference = label === 'Referensi desain'
+
+    return (
+      <div
+        key={`${prefix}-${label}-${index}`}
+        className={isReference
+          ? 'grid min-w-0 grid-cols-1 gap-y-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_7rem] md:gap-x-3'
+          : 'grid grid-cols-[1fr_auto] gap-x-3 md:grid-cols-[1fr_1.4fr_7rem]'}
+      >
+        <dt className={isReference ? 'text-xs md:col-start-2 md:text-sm' : 'text-xs md:text-sm'}>{label}</dt>
+        <dd className={isReference
+          ? 'min-w-0 break-all text-xs md:col-start-2 md:row-start-2 md:text-sm'
+          : 'col-start-1 break-words md:col-start-2'}
+        >
+          {value || '-'}
+        </dd>
+        {price !== undefined && (
+          <dd className={`text-right font-bold ${isReference ? '' : 'col-start-2 row-start-1 md:col-start-3'}`}>{price}</dd>
+        )}
+      </div>
+    )
+  }
 
   const handleCopy = async () => {
     const ok = await copyText(displayOrderId)
@@ -111,15 +138,24 @@ export default function OrderSummary({
       )}
       <section data-pop style={{ '--pop-delay': '200ms' }} className="rounded-2xl border border-primary bg-white p-4">
         <h2 className="mb-3 font-bold">RINCIAN PESANAN</h2>
-        <dl className="space-y-2">
-          {rows.map(([label, value, price]) => (
-            <div key={label} className="grid grid-cols-[1fr_auto] gap-x-3 md:grid-cols-[1fr_1.4fr_7rem]">
-              <dt className="text-xs md:text-sm">{label}</dt>
-              <dd className="col-start-1 break-words md:col-start-2">{value || '-'}</dd>
-              <dd className="col-start-2 row-start-1 text-right font-bold md:col-start-3">{price}</dd>
-            </div>
-          ))}
-        </dl>
+        {itemGroups.length > 0 && (
+          <div className="space-y-3">
+            {itemGroups.map((group) => {
+              const groupRows = groupedRows.filter((row) => row[3].group === group)
+              return (
+                <dl key={group} className="space-y-2 rounded-xl border border-blush bg-soft/40 p-3">
+                  <dt className="text-sm font-extrabold text-primary">Kue #{group}</dt>
+                  {groupRows.map((row, index) => renderRow(row, index, `cake-${group}`))}
+                </dl>
+              )
+            })}
+          </div>
+        )}
+        {commonRows.length > 0 && (
+          <dl className={itemGroups.length > 0 ? 'mt-3 space-y-2 border-t border-blush pt-3' : 'space-y-2'}>
+            {commonRows.map((row, index) => renderRow(row, index, 'common'))}
+          </dl>
+        )}
         <p className="mt-4 flex justify-between font-bold"><span>{totalLabel}</span><span>{rupiah(total)}</span></p>
       </section>
     </>
