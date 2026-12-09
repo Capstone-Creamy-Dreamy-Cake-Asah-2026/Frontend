@@ -3,6 +3,7 @@ import DropdownSelect from '../components/DropdownSelect.jsx'
 import PageShell from '../components/PageShell.jsx'
 import WorkCard from '../components/WorkCard.jsx'
 import { fetchPortfolios } from '../services/portfolioService.js'
+import downArrow from '../assets/admin/down-arrow.svg'
 
 const sortOptions = [
   { value: '', label: 'Urutkan berdasarkan' },
@@ -11,23 +12,6 @@ const sortOptions = [
 ]
 const selectWrap = 'min-w-0 flex-1 lg:w-[172px] lg:flex-none xl:w-[228px]'
 const selectButton = 'flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-full bg-white py-3 pl-4 pr-3.5 text-xs text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm'
-
-function ChevronDown({ open }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`size-4 shrink-0 text-accent transition-transform ${open ? 'rotate-180' : ''}`}
-    >
-      <path d="M5 7.5L10 12.5L15 7.5" />
-    </svg>
-  )
-}
 
 export default function Gallery() {
   const [works, setWorks] = useState([])
@@ -94,7 +78,13 @@ export default function Gallery() {
             wrapperClassName={selectWrap}
             buttonClassName={selectButton}
             menuClassName="border-accent/40"
-            renderIcon={(open) => <ChevronDown open={open} />}
+            renderIcon={(open) => (
+              <img
+                alt=""
+                src={downArrow}
+                className={`size-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+              />
+            )}
           />
           <DropdownSelect
             label="Filter jenis kue"
@@ -104,7 +94,13 @@ export default function Gallery() {
             wrapperClassName={selectWrap}
             buttonClassName={selectButton}
             menuClassName="border-accent/40"
-            renderIcon={(open) => <ChevronDown open={open} />}
+            renderIcon={(open) => (
+              <img
+                alt=""
+                src={downArrow}
+                className={`size-5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+              />
+            )}
           />
         </div>
       </div>

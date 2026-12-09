@@ -77,7 +77,7 @@ export default function OrderSummary({
           ? 'grid min-w-0 grid-cols-1 gap-y-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_7rem] md:gap-x-3'
           : 'grid grid-cols-[1fr_auto] gap-x-3 md:grid-cols-[1fr_1.4fr_7rem]'}
       >
-        <dt className={isReference ? 'text-xs md:col-start-2 md:text-sm' : 'text-xs md:text-sm'}>{label}</dt>
+        <dt className="text-xs md:text-sm">{label}</dt>
         <dd className={isReference
           ? 'min-w-0 break-all text-xs md:col-start-2 md:row-start-2 md:text-sm'
           : 'col-start-1 break-words md:col-start-2'}
