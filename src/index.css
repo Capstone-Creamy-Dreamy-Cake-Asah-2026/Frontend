@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @theme {
   --color-primary: #7e2f36;
@@ -7,26 +7,42 @@
   --color-surface: #ffe9e9;
   --color-soft: #fff1ed;
   --color-blush: #f7cbcd;
-  --font-display: 'Caveat Brush', cursive;
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: "Caveat Brush", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-html { scroll-behavior: smooth; }
-@media (min-width: 768px) {
-  html { zoom: 0.9; }
-  .min-h-screen { min-height: calc(100vh / 0.9); }
+html {
+  scroll-behavior: smooth;
 }
-body { @apply bg-surface font-sans text-sm text-primary antialiased; }
+@media (min-width: 768px) {
+  html {
+    zoom: 0.9;
+  }
+  .min-h-screen {
+    min-height: calc(100vh / 0.9);
+  }
+}
+body {
+  @apply bg-surface font-sans text-sm text-primary antialiased;
+}
 
 /* Decorative ribbons move continuously, but slowly and gently. */
 @keyframes ribbon-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes ribbon-right {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .animate-ribbon-left,
@@ -37,12 +53,19 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
   animation-iteration-count: infinite;
 }
 
-.animate-ribbon-left { animation-name: ribbon-left; }
-.animate-ribbon-right { animation-name: ribbon-right; }
+.animate-ribbon-left {
+  animation-name: ribbon-left;
+}
+.animate-ribbon-right {
+  animation-name: ribbon-right;
+}
 
 /* Cards lift and grow slightly without moving the surrounding layout. */
 .card-hover {
-  transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease,
+    background-color 300ms ease;
   will-change: transform;
 }
 
@@ -69,7 +92,9 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
     opacity 180ms ease;
 }
 
-.nav-active-indicator-visible { opacity: 1; }
+.nav-active-indicator-visible {
+  opacity: 1;
+}
 
 .photo-hover {
   overflow: hidden;
@@ -173,7 +198,9 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
 }
 
 .flavour-card {
-  transition: transform 300ms ease, filter 300ms ease;
+  transition:
+    transform 300ms ease,
+    filter 300ms ease;
 }
 
 .flavour-card:hover {
@@ -196,18 +223,30 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
 }
 
 @keyframes story-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @keyframes pearl-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-264.4px); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-264.4px);
+  }
 }
 
 @keyframes pearl-right {
-  from { transform: translateX(-264.4px); }
-  to { transform: translateX(0); }
+  from {
+    transform: translateX(-264.4px);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .pearl-run {
@@ -224,12 +263,16 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
   -ms-overflow-style: none;
 }
 
-.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
 
 [data-reveal] {
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-reveal].is-visible {
@@ -242,13 +285,27 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
   animation: admin-item-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.admin-stagger > *:nth-child(2) { animation-delay: 70ms; }
-.admin-stagger > *:nth-child(3) { animation-delay: 140ms; }
-.admin-stagger > *:nth-child(4) { animation-delay: 210ms; }
-.admin-stagger > *:nth-child(5) { animation-delay: 280ms; }
-.admin-stagger > *:nth-child(6) { animation-delay: 350ms; }
-.admin-stagger > *:nth-child(7) { animation-delay: 420ms; }
-.admin-stagger > *:nth-child(8) { animation-delay: 490ms; }
+.admin-stagger > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+.admin-stagger > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+.admin-stagger > *:nth-child(4) {
+  animation-delay: 210ms;
+}
+.admin-stagger > *:nth-child(5) {
+  animation-delay: 280ms;
+}
+.admin-stagger > *:nth-child(6) {
+  animation-delay: 350ms;
+}
+.admin-stagger > *:nth-child(7) {
+  animation-delay: 420ms;
+}
+.admin-stagger > *:nth-child(8) {
+  animation-delay: 490ms;
+}
 
 .admin-sidebar-enter {
   animation: admin-sidebar-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -360,12 +417,47 @@ body { @apply bg-surface font-sans text-sm text-primary antialiased; }
 
 @layer components {
   /* Padding kiri-kanan: 120px di lebar Figma (1440), mengecil di layar kecil */
-  .container-page { @apply mx-auto w-full max-w-[1440px] px-5 md:px-10 lg:px-16 xl:px-[120px]; }
-  .btn-primary { @apply btn bg-primary text-white hover:bg-primary-hover; }
-  .btn-secondary { @apply btn border border-primary bg-white text-primary hover:bg-surface; }
-  .panel { @apply rounded-2xl border border-primary bg-white p-4 md:p-6; }
-  .title-page { @apply font-display text-[40px] leading-tight md:text-5xl; }
-  .title-panel { @apply font-display text-2xl md:text-[28px]; }
-  .field { @apply w-full rounded-xl border border-primary bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-accent; }
-  .wavy { text-decoration: underline wavy var(--color-surface) 2px; text-underline-offset: 8px; }
+  .container-page {
+    @apply mx-auto w-full max-w-[1440px] px-5 md:px-10 lg:px-16 xl:px-[120px];
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply btn border border-primary bg-white text-primary hover:bg-surface;
+  }
+  .panel {
+    @apply rounded-2xl border border-primary bg-white p-4 md:p-6;
+  }
+  .title-page {
+    @apply font-display text-[40px] leading-tight md:text-5xl;
+  }
+  .title-panel {
+    @apply font-display text-2xl md:text-[28px];
+  }
+  .field {
+    @apply w-full rounded-xl border border-primary bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-accent;
+  }
+  .wavy {
+    text-decoration: underline wavy var(--color-surface) 2px;
+    text-underline-offset: 8px;
+  }
+}
+
+/* Sembunyikan scrollbar utama halaman */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Komponen internal (seperti dropdown/tabel) tetap punya scrollbar maroon tipis */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7e2f36 transparent;
 }

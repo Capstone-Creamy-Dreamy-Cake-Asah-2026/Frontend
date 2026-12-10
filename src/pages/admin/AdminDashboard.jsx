@@ -197,13 +197,12 @@ export default function AdminDashboard({
   }, [dashboardData]);
 
   // 3. Chart Custom Favorit
-  // 3. Chart Custom Favorit
   const mappedFavoriteCakes = useMemo(() => {
     const favorites = dashboardData?.analytics?.favoriteCakes ?? [];
     const chipClasses = [
-      "bg-primary text-white",
-      "bg-accent text-white",
-      "bg-blush text-primary",
+      "bg-[#7A2D33] text-white", // Cocok dengan irisan 1
+      "bg-[#D9535E] text-white", // Cocok dengan irisan 2
+      "bg-[#FCE7E8] text-[#7A2D33]", // Cocok dengan irisan 3
     ];
 
     return favorites.map((item, idx) => ({

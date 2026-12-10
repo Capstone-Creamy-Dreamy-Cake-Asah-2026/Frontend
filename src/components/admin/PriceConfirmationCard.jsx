@@ -1,13 +1,16 @@
-import { useId } from 'react';
-import ikonSend from '../../assets/admin/ikon-send.svg';
-import { formatRupiah, parseRupiah } from '../../utils/formatRupiah';
+import { useId } from "react";
+import ikonSend from "../../assets/admin/ikon-send.svg";
+import { formatRupiah, parseRupiah } from "../../utils/formatRupiah";
 
 function PriceField({ label, mobileLabel = label, value, onChange, readOnly }) {
   const id = useId();
 
   return (
     <div className="flex flex-col gap-1.5 lg:gap-2">
-      <label htmlFor={id} className="text-sm font-bold leading-[normal] text-primary lg:leading-[1.45]">
+      <label
+        htmlFor={id}
+        className="text-sm font-bold leading-[normal] text-primary lg:leading-[1.45]"
+      >
         <span className="lg:hidden">{mobileLabel}</span>
         <span className="hidden lg:inline">{label}</span>
       </label>
@@ -38,7 +41,12 @@ export default function PriceConfirmationCard({
         Konfirmasi harga
       </h2>
 
-      <PriceField label="Harga dasar" value={basePrice} onChange={onBasePriceChange} readOnly={confirmed} />
+      <PriceField
+        label="Harga dasar"
+        value={basePrice}
+        onChange={onBasePriceChange}
+        readOnly={confirmed}
+      />
       <PriceField
         label="Biaya tambahan"
         mobileLabel="Biaya tambahan"
@@ -49,7 +57,10 @@ export default function PriceConfirmationCard({
 
       <div className="flex flex-col gap-2.5 leading-[normal] text-primary lg:gap-[11px] lg:leading-[1.45]">
         <p className="text-sm font-bold">Total final</p>
-        <p className="text-[32px] font-bold lg:text-[30px] lg:font-extrabold" aria-live="polite">
+        <p
+          className="text-[32px] font-bold lg:text-[30px] lg:font-extrabold"
+          aria-live="polite"
+        >
           {formatRupiah(basePrice + extraFee)}
         </p>
       </div>
@@ -60,7 +71,11 @@ export default function PriceConfirmationCard({
         disabled={confirmed}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-primary bg-primary px-6 py-[13px] text-sm font-bold leading-[normal] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 lg:h-[46px] lg:border-2 lg:px-5 lg:py-0"
       >
-        <img alt="" src={ikonSend} className="hidden size-5 shrink-0 lg:block" />
+        <img
+          alt=""
+          src={ikonSend}
+          className="hidden size-5 shrink-0 lg:block"
+        />
         <span className="whitespace-nowrap">Konfirmasi &amp; kirim harga</span>
       </button>
     </section>

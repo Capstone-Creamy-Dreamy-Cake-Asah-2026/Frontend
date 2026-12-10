@@ -1,15 +1,19 @@
-import { useState } from 'react';
-import AdminLayout from '../../components/admin/AdminLayout';
-import Notice from '../../components/admin/Notice';
-import OrderInvoice from '../../components/admin/OrderInvoice';
-import PriceConfirmationCard from '../../components/admin/PriceConfirmationCard';
-import ProductionStatusCard from '../../components/admin/ProductionStatusCard';
-import ReferenceGallery from '../../components/admin/ReferenceGallery';
-import StatusChip from '../../components/admin/StatusChip';
-import { invoiceRows, orderDetail } from '../../data/adminDetailPesanan';
-import { useIsDesktop } from '../../hooks/useMediaQuery';
+import { useState } from "react";
+import AdminLayout from "../../components/admin/AdminLayout";
+import Notice from "../../components/admin/Notice";
+import OrderInvoice from "../../components/admin/OrderInvoice";
+import PriceConfirmationCard from "../../components/admin/PriceConfirmationCard";
+import ProductionStatusCard from "../../components/admin/ProductionStatusCard";
+import ReferenceGallery from "../../components/admin/ReferenceGallery";
+import StatusChip from "../../components/admin/StatusChip";
+import { invoiceRows, orderDetail } from "../../data/adminDetailPesanan";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
 
-export default function AdminDetailPesanan({ onNavigate, onLogout, animateSidebar }) {
+export default function AdminDetailPesanan({
+  onNavigate,
+  onLogout,
+  animateSidebar,
+}) {
   const [status, setStatus] = useState(orderDetail.status);
   const [basePrice, setBasePrice] = useState(orderDetail.basePrice);
   const [extraFee, setExtraFee] = useState(orderDetail.extraFee);
@@ -20,15 +24,20 @@ export default function AdminDetailPesanan({ onNavigate, onLogout, animateSideba
 
   const handleConfirmPrice = () => {
     setPriceSent(true);
-    setStatus('bayar');
+    setStatus("bayar");
   };
 
   return (
-    <AdminLayout activeKey="pesanan" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar}>
-      <div className="flex flex-col gap-4 lg:block lg:max-w-[1103px]">
+    <AdminLayout
+      activeKey="pesanan"
+      onNavigate={onNavigate}
+      onLogout={onLogout}
+      animateSidebar={animateSidebar}
+    >
+      <div className="flex flex-col gap-4 lg:block">
         <button
           type="button"
-          onClick={() => onNavigate?.('pesanan')}
+          onClick={() => onNavigate?.("pesanan")}
           className="cursor-pointer self-start text-left text-xs leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
         >
           ‹&nbsp;&nbsp;Kembali ke pesanan
@@ -77,15 +86,15 @@ export default function AdminDetailPesanan({ onNavigate, onLogout, animateSideba
             {statusLocked && (
               <Notice>
                 {isDesktop
-                  ? 'Perubahan status aktif setelah pembayaran terkonfirmasi'
-                  : 'Perubahan status aktif setelah pembayaran terkonfirmasi.'}
+                  ? "Perubahan status aktif setelah pembayaran terkonfirmasi"
+                  : "Perubahan status aktif setelah pembayaran terkonfirmasi."}
               </Notice>
             )}
           </div>
         </div>
 
         <p role="status" className="sr-only">
-          {priceSent ? 'Harga dikonfirmasi dan dikirim ke pelanggan.' : ''}
+          {priceSent ? "Harga dikonfirmasi dan dikirim ke pelanggan." : ""}
         </p>
       </div>
     </AdminLayout>

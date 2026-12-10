@@ -25,33 +25,32 @@ export function AdminAuthProvider({ children }) {
     try {
       const payload = { email, password };
       const res = await api.post("/auth/login", payload);
-      const data = res.data;
+      const data = res.data?.data ?? res.data;
+      const token = data?.accessToken || data?.token;
 
-      // const validEmail = import.meta.env.VITE_ADMIN_EMAIL || "admin@gmail.com";
-      // const validPassword = import.meta.env.VITE_ADMIN_PASSWORD || "admin123";
-
-      // if (
-      //   email.trim().toLowerCase() !== validEmail.toLowerCase() ||
-      //   password !== validPassword
-      // ) {
-      //   throw new Error("Email atau kata sandi admin tidak sesuai.");
-      // }
+      if (!token) {
+        throw new Error("Token akses tidak ditemukan pada respons server.");
+      }
 
       const session = {
-        email: data.email,
-        name: data.fullName,
-        token: data.accessToken,
+        email: data.email || email,
+        name: data.fullName || data.name || "Admin",
+        token,
         loggedInAt: new Date().toISOString(),
       };
+
+      localStorage.setItem("accessToken", token); // <-- Tambahkan ini agar dibaca api.js
       localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
       setAdmin(session);
       return session;
     } catch (error) {
-      console.log(error);
-    } // Sementara memakai validasi lokal; nanti tinggal ganti dengan axios.post('/api/admin/login')
+      console.error("Login gagal:", error);
+      throw error;
+    }
   };
 
   const logout = () => {
+    localStorage.removeItem("accessToken");
     localStorage.removeItem(STORAGE_KEY);
     setAdmin(null);
   };
