@@ -11,7 +11,7 @@ const columns = [
 export default function UpcomingMomentsTable({ moments }) {
   return (
     <>
-      <ul className="flex flex-col gap-2.5 lg:hidden">
+      <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
         {moments.map(({ id, tone, mobile }) => (
           <li key={id} className="flex items-center gap-2 rounded-xl bg-white p-3">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-words leading-[normal]">
@@ -41,7 +41,7 @@ export default function UpcomingMomentsTable({ moments }) {
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="admin-stagger">
             {moments.map(({ id, name, email, lastPurchase, tone, statusLabel }) => (
               <tr key={id}>
                 <th scope="row" className="whitespace-nowrap p-2.5 text-left font-normal">

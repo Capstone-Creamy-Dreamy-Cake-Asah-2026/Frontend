@@ -13,7 +13,7 @@ import exportOrdersCsv from '../../utils/exportOrdersCsv';
 
 const filterClass = 'min-w-0 flex-1 lg:w-full';
 
-export default function AdminPesanan({ onNavigate }) {
+export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
   const [query, setQuery] = useState('');
   const [range, setRange] = useState(rangeOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
@@ -21,7 +21,7 @@ export default function AdminPesanan({ onNavigate }) {
   const isDesktop = useIsDesktop();
 
   return (
-    <AdminLayout activeKey="pesanan" onNavigate={onNavigate}>
+    <AdminLayout activeKey="pesanan" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar}>
       <div className="flex flex-col gap-4 lg:block lg:max-w-[1114px]">
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4 lg:gap-y-0">
           <h1 className="font-display text-[32px] leading-[normal] text-primary lg:col-start-1 lg:row-start-1 lg:text-5xl lg:leading-[1.45]">
@@ -49,7 +49,7 @@ export default function AdminPesanan({ onNavigate }) {
 
         <section
           aria-label="Ringkasan status pesanan"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-5"
+          className="admin-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-5"
         >
           {orderStats.map(({ id, ...stat }) => (
             <StatCard key={id} {...stat} />

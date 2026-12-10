@@ -15,7 +15,7 @@ export default function FavoriteCakesChart({ title, items }) {
             className="size-40 shrink-0 lg:size-[199px]"
           />
 
-          <ul className="flex w-full flex-col justify-center gap-2.5 lg:w-auto lg:min-w-[220px] lg:flex-1 lg:gap-4">
+          <ul className="admin-stagger flex w-full flex-col justify-center gap-2.5 lg:w-auto lg:min-w-[220px] lg:flex-1 lg:gap-4">
             {items.map(({ name, orders, percent, chipClass }) => (
               <li key={name} className="flex items-center justify-between gap-2.5 lg:gap-4">
                 <div className="min-w-0 leading-[normal] text-primary lg:leading-[1.45]">

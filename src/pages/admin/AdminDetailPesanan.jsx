@@ -9,7 +9,7 @@ import StatusChip from '../../components/admin/StatusChip';
 import { invoiceRows, orderDetail } from '../../data/adminDetailPesanan';
 import { useIsDesktop } from '../../hooks/useMediaQuery';
 
-export default function AdminDetailPesanan({ onNavigate }) {
+export default function AdminDetailPesanan({ onNavigate, onLogout, animateSidebar }) {
   const [status, setStatus] = useState(orderDetail.status);
   const [basePrice, setBasePrice] = useState(orderDetail.basePrice);
   const [extraFee, setExtraFee] = useState(orderDetail.extraFee);
@@ -24,7 +24,7 @@ export default function AdminDetailPesanan({ onNavigate }) {
   };
 
   return (
-    <AdminLayout activeKey="pesanan" onNavigate={onNavigate}>
+    <AdminLayout activeKey="pesanan" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar}>
       <div className="flex flex-col gap-4 lg:block lg:max-w-[1103px]">
         <button
           type="button"
@@ -48,7 +48,7 @@ export default function AdminDetailPesanan({ onNavigate }) {
           <p>{orderDetail.id}</p>
         </div>
 
-        <div className="grid items-start gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="admin-stagger grid min-w-0 items-start gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
           <div className="flex min-w-0 flex-col gap-4">
             <OrderInvoice
               rows={invoiceRows}

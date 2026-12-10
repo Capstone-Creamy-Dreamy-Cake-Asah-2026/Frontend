@@ -18,7 +18,7 @@ export default function RecentOrdersTable({ title, orders, onViewOrder }) {
         {title}
       </h2>
 
-      <ul className="flex flex-col gap-2.5 lg:hidden">
+      <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
         {orders.map((order, index) => (
           <li
             key={`${order.id}-${index}`}
@@ -65,7 +65,7 @@ export default function RecentOrdersTable({ title, orders, onViewOrder }) {
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="admin-stagger">
             {orders.map((order, index) => (
               <tr key={`${order.id}-${index}`} className="h-12">
                 <th scope="row" className="whitespace-nowrap p-2.5 text-left font-bold">

@@ -11,7 +11,7 @@ import { PAGE_COUNT, PAGE_SIZE, sortOptions, TOTAL_WORKS, works } from '../../da
 
 const FOOTER_TEXT = 'Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace\u00A0\u00A0•\u00A0\u00A0Data simulasi';
 
-export default function AdminPortofolio({ onNavigate }) {
+export default function AdminPortofolio({ onNavigate, onLogout, animateSidebar }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState(sortOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
@@ -34,14 +34,16 @@ export default function AdminPortofolio({ onNavigate }) {
   };
 
   return (
-    <AdminLayout activeKey="galeri" onNavigate={onNavigate} footerText={FOOTER_TEXT}>
-      <div className="max-w-[1063px]">
-        <h1 className="font-display text-5xl leading-[1.45] text-primary">Portofolio karya studio</h1>
-        <p className="text-[15px] leading-[1.45] text-primary">
+    <AdminLayout activeKey="galeri" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar} footerText={FOOTER_TEXT}>
+      <div className="min-w-0 max-w-[1063px]">
+        <h1 className="font-display text-[32px] leading-tight text-primary sm:text-4xl lg:text-5xl lg:leading-[1.45]">
+          Portofolio karya studio
+        </h1>
+        <p className="mt-2 text-sm leading-[1.45] text-primary sm:text-[15px] lg:mt-0">
           Dokumentasikan pesanan custom yang sudah selesai beserta harga realisasinya untuk inspirasi pelanggan.
         </p>
 
-        <div className="mt-[27px] grid grid-cols-1 items-start gap-x-[23px] gap-y-5 lg:grid-cols-[minmax(0,1fr)_416px]">
+        <div className="mt-5 grid min-w-0 grid-cols-1 items-start gap-x-[23px] gap-y-5 sm:mt-[27px] lg:grid-cols-[minmax(0,1fr)_minmax(340px,416px)]">
           <section className="flex min-w-0 flex-col gap-4 rounded-2xl bg-accent p-4">
             <SearchInput
               label="Cari karya"
@@ -60,7 +62,7 @@ export default function AdminPortofolio({ onNavigate }) {
               />
             </div>
 
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="admin-stagger grid min-w-0 gap-4 sm:grid-cols-2">
               {visibleWorks.map(({ id, ...work }) => (
                 <WorkCard key={id} {...work} />
               ))}

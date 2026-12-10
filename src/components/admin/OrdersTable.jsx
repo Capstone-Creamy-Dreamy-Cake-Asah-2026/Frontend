@@ -15,7 +15,7 @@ const columns = [
 export default function OrdersTable({ orders, onViewOrder }) {
   return (
     <>
-      <ul className="flex flex-col gap-2.5 lg:hidden">
+      <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
         {orders.map((order) => (
           <li
             key={order.mobile.id}
@@ -63,7 +63,7 @@ export default function OrdersTable({ orders, onViewOrder }) {
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="admin-stagger">
             {orders.map((order, index) => (
               <tr key={`${order.id}-${index}`}>
                 <th scope="row" className="whitespace-nowrap p-2.5 text-left font-bold">

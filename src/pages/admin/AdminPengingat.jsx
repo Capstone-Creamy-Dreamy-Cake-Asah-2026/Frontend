@@ -19,7 +19,7 @@ import {
 } from '../../data/adminPengingat';
 import { useIsDesktop } from '../../hooks/useMediaQuery';
 
-export default function AdminPengingat({ onNavigate, onLogout }) {
+export default function AdminPengingat({ onNavigate, onLogout, animateSidebar }) {
   const [range, setRange] = useState(rangeOptions[0]);
   const [status, setStatus] = useState(statusOptions[0]);
   const [page, setPage] = useState(1);
@@ -32,7 +32,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
   };
 
   return (
-    <AdminLayout activeKey="pengingat" onNavigate={onNavigate} showAccountFooter onLogout={onLogout}>
+    <AdminLayout activeKey="pengingat" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar}>
       <div className="max-w-[1106px]">
         <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
           Jaga setiap momen spesial
@@ -43,7 +43,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
 
         <div className="mt-4 flex flex-col gap-4 lg:mt-[31px] lg:grid lg:grid-cols-[minmax(0,1fr)_382px] lg:items-start lg:gap-x-6 lg:gap-y-4">
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
-            <section aria-label="Ringkasan pengingat" className="order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4">
+            <section aria-label="Ringkasan pengingat" className="admin-stagger order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4">
               {reminderStats.map(({ id, ...stat }, index) => (
                 <StatCard key={id} {...stat} className={index === 2 ? 'col-span-2 sm:col-span-1' : ''} />
               ))}

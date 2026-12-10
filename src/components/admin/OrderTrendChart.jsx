@@ -11,7 +11,7 @@ export default function OrderTrendChart({ title, range, days }) {
           </p>
         </div>
 
-        <ul className="flex items-end justify-center gap-1.5 lg:h-[210px] lg:gap-4">
+        <ul className="admin-stagger flex items-end justify-center gap-1.5 lg:h-[210px] lg:gap-4">
           {days.map(({ day, value, selected }) => (
             <li key={day} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 lg:gap-4">
               <p className="w-full text-center text-xs font-bold leading-[normal] text-primary lg:text-accent lg:leading-[1.45]">

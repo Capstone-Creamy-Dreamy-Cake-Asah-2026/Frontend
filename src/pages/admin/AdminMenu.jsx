@@ -2,11 +2,11 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import { mobileMenuItems } from '../../data/adminMenu';
 
 // Halaman menu khusus mobile; di desktop navigasinya ada di sidebar.
-export default function AdminMenu({ onNavigate, onLogout }) {
+export default function AdminMenu({ onNavigate, onLogout, animateSidebar }) {
   return (
-    <AdminLayout activeKey="menu" onNavigate={onNavigate} showFooter={false}>
+    <AdminLayout activeKey="menu" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar} showFooter={false}>
       <div className="mobile-menu-enter flex flex-col gap-4 pb-8 lg:hidden">
-        <nav aria-label="Menu admin" className="flex flex-col gap-4">
+        <nav aria-label="Menu admin" className="admin-stagger flex flex-col gap-4">
           {mobileMenuItems.map(({ key, label }) => (
             <button
               key={key}
@@ -18,10 +18,6 @@ export default function AdminMenu({ onNavigate, onLogout }) {
             </button>
           ))}
         </nav>
-
-        <p className="text-xs leading-[normal] text-primary">
-          Kelola setiap cerita manis, dari pesanan hingga perayaan.
-        </p>
 
         <button
           type="button"

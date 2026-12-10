@@ -7,7 +7,6 @@ import OrderTrendChart from '../../components/admin/OrderTrendChart';
 import RecentOrdersTable from '../../components/admin/RecentOrdersTable';
 import ReminderPanel from '../../components/admin/ReminderPanel';
 import StatCard from '../../components/admin/StatCard';
-import MobileAdminHeader from '../../components/admin/MobileAdminHeader';
 import {
     cakeTypeOptions,
     favoriteCakes,
@@ -20,12 +19,12 @@ import {
 
 const filterClass = 'min-w-0 flex-1 lg:w-[250px] lg:flex-none';
 
-export default function AdminDashboard({ onNavigate }) {
+export default function AdminDashboard({ onNavigate, onLogout, animateSidebar }) {
     const [range, setRange] = useState(rangeOptions[0]);
     const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
 
     return (
-        <AdminLayout activeKey="dashboard" onNavigate={onNavigate}>
+        <AdminLayout activeKey="dashboard" onNavigate={onNavigate} onLogout={onLogout} animateSidebar={animateSidebar}>
             <div className="flex flex-col gap-4 lg:block">
                 <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-4 lg:gap-y-3">
                     <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
@@ -46,7 +45,7 @@ export default function AdminDashboard({ onNavigate }) {
 
                 <section
                     aria-label="Ringkasan hari ini"
-                    className="grid grid-cols-2 gap-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-4"
+                    className="admin-stagger grid grid-cols-2 gap-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-4 data-reveal"
                 >
                     {statCards.map(({ id, ...card }) => (
                         <StatCard key={id} {...card} />
@@ -71,12 +70,12 @@ export default function AdminDashboard({ onNavigate }) {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <div className="admin-stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <OrderTrendChart title={orderTrend.title} range={orderTrend.range} days={orderTrend.days} />
                         <FavoriteCakesChart title="Custom Favorit" items={favoriteCakes} />
                     </div>
 
-                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+                    <div className="admin-stagger flex flex-col gap-4 lg:flex-row lg:items-start">
                         <RecentOrdersTable
                             title="Pesanan terbaru"
                             orders={recentOrders}

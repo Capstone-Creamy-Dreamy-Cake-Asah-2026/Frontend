@@ -5,7 +5,7 @@ export default function ReferenceGallery({ references }) {
     <section className="flex flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 lg:block lg:p-4">
       <h2 className="text-lg font-bold leading-[normal] text-primary lg:p-2.5 lg:text-xl">Referensi Desain</h2>
 
-      <ul className="flex gap-2.5 lg:flex-wrap lg:gap-4">
+      <ul className="admin-stagger flex gap-2.5 lg:flex-wrap lg:gap-4">
         {references.map(({ id, src, alt }) => (
           <li
             key={id}

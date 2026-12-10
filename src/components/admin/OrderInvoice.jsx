@@ -7,7 +7,7 @@ export default function OrderInvoice({ rows, estimate, mobileEstimate = estimate
     <section className="flex flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 text-sm leading-[normal] text-primary lg:block lg:p-4 lg:leading-[1.45]">
       <h2 className="text-sm font-bold lg:pb-2 lg:text-base">RINCIAN PESANAN</h2>
 
-      <dl className="flex flex-col gap-2.5 lg:gap-2">
+      <dl className="admin-stagger flex flex-col gap-2.5 lg:gap-2">
         {rows.map((row) => {
           const { label, value, amount, isReferenceLink } = isDesktop ? row : { ...row, ...row.mobile };
 

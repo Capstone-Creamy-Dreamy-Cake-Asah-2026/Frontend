@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -60,6 +60,11 @@ function AdminApp() {
   const { pathname, state } = useLocation()
   const { logout } = useAdminAuth()
   const isDesktop = useIsDesktop()
+  const [sidebarAnimationPath, setSidebarAnimationPath] = useState(pathname)
+  if (sidebarAnimationPath !== null && pathname !== sidebarAnimationPath) {
+    setSidebarAnimationPath(null)
+  }
+  const animateSidebar = pathname === sidebarAnimationPath
 
   const handleNavigate = (key) => {
     if (key === 'menu') {
@@ -86,7 +91,7 @@ function AdminApp() {
         index
         element={
           <RequireAdmin>
-            <AdminDashboard onNavigate={handleNavigate} onLogout={handleLogout} />
+            <AdminDashboard onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
           </RequireAdmin>
         }
       />
@@ -94,7 +99,7 @@ function AdminApp() {
         path="pesanan"
         element={
           <RequireAdmin>
-            <AdminPesanan onNavigate={handleNavigate} onLogout={handleLogout} />
+            <AdminPesanan onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
           </RequireAdmin>
         }
       />
@@ -102,7 +107,7 @@ function AdminApp() {
         path="pesanan/detail"
         element={
           <RequireAdmin>
-            <AdminDetailPesanan onNavigate={handleNavigate} onLogout={handleLogout} />
+            <AdminDetailPesanan onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
           </RequireAdmin>
         }
       />
@@ -110,7 +115,7 @@ function AdminApp() {
         path="galeri"
         element={
           <RequireAdmin>
-            <AdminPortofolio onNavigate={handleNavigate} onLogout={handleLogout} />
+            <AdminPortofolio onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
           </RequireAdmin>
         }
       />
@@ -118,7 +123,7 @@ function AdminApp() {
         path="pengingat"
         element={
           <RequireAdmin>
-            <AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} />
+            <AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
           </RequireAdmin>
         }
       />
@@ -128,7 +133,7 @@ function AdminApp() {
           <RequireAdmin>
             {isDesktop
               ? <Navigate to={state?.from || '/admin'} replace />
-              : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} />}
+              : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />}
           </RequireAdmin>
         }
       />

@@ -16,7 +16,7 @@ export default function ReminderPanel({ title, items }) {
       </div>
 
       <div className="lg:rounded-xl lg:bg-white lg:p-4">
-        <ul className="flex flex-col gap-2.5 leading-[normal] text-primary lg:gap-4 lg:leading-[1.45]">
+        <ul className="admin-stagger flex flex-col gap-2.5 leading-[normal] text-primary lg:gap-4 lg:leading-[1.45]">
           {items.map(({ id, title: itemTitle, description, titleClass, descriptionClass }) => (
             <li key={id} className="flex flex-col gap-2.5 lg:gap-2">
               <p className={`text-sm font-bold ${titleClass}`}>{itemTitle}</p>
