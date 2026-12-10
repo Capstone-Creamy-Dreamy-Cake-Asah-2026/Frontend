@@ -1,20 +1,26 @@
-import { useState } from 'react';
-import downloadIcon from '../../assets/admin/download.svg';
-import AdminLayout from '../../components/admin/AdminLayout';
-import FilterSelect from '../../components/admin/FilterSelect';
-import OrdersTable from '../../components/admin/OrdersTable';
-import Pagination from '../../components/admin/Pagination';
-import SearchInput from '../../components/admin/SearchInput';
-import StatCard from '../../components/admin/StatCard';
-import { cakeTypeOptions, rangeOptions } from '../../data/adminDashboard';
-import { MOBILE_PAGE_SIZE, orderStats, orders, PAGE_SIZE, TOTAL_ORDERS } from '../../data/adminPesanan';
-import { useIsDesktop } from '../../hooks/useMediaQuery';
-import exportOrdersCsv from '../../utils/exportOrdersCsv';
+import { useState } from "react";
+import downloadIcon from "../../assets/admin/download.svg";
+import AdminLayout from "../../components/admin/AdminLayout";
+import FilterSelect from "../../components/admin/FilterSelect";
+import OrdersTable from "../../components/admin/OrdersTable";
+import Pagination from "../../components/admin/Pagination";
+import SearchInput from "../../components/admin/SearchInput";
+import StatCard from "../../components/admin/StatCard";
+import { cakeTypeOptions, rangeOptions } from "../../data/adminDashboard";
+import {
+  MOBILE_PAGE_SIZE,
+  orderStats,
+  orders,
+  PAGE_SIZE,
+  TOTAL_ORDERS,
+} from "../../data/adminPesanan";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
+import exportOrdersCsv from "../../utils/exportOrdersCsv";
 
-const filterClass = 'min-w-0 flex-1 lg:w-full';
+const filterClass = "min-w-0 flex-1 lg:w-full";
 
 export default function AdminPesanan({ onNavigate }) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [range, setRange] = useState(rangeOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
   const [page, setPage] = useState(1);
@@ -22,13 +28,14 @@ export default function AdminPesanan({ onNavigate }) {
 
   return (
     <AdminLayout activeKey="pesanan" onNavigate={onNavigate}>
-      <div className="flex flex-col gap-4 lg:block lg:max-w-[1114px]">
+      <div className="flex flex-col gap-4 lg:block">
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4 lg:gap-y-0">
           <h1 className="font-display text-[32px] leading-[normal] text-primary lg:col-start-1 lg:row-start-1 lg:text-5xl lg:leading-[1.45]">
             Semua pesanan
           </h1>
           <p className="text-xs leading-[normal] text-primary lg:col-span-2 lg:row-start-2 lg:mt-0.5 lg:text-base lg:leading-[1.45]">
-            Kelola pesanan masuk, konfirmasi harga, dan pantau produksi tanpa rekap manual.
+            Kelola pesanan masuk, konfirmasi harga, dan pantau produksi tanpa
+            rekap manual.
           </p>
           <button
             type="button"
@@ -41,7 +48,11 @@ export default function AdminPesanan({ onNavigate }) {
             </span>
             <span className="relative hidden h-[14.375px] w-[11.25px] shrink-0 lg:block">
               <span className="absolute inset-[-6.52%_-8.33%]">
-                <img alt="" src={downloadIcon} className="block size-full max-w-none" />
+                <img
+                  alt=""
+                  src={downloadIcon}
+                  className="block size-full max-w-none"
+                />
               </span>
             </span>
           </button>
@@ -84,7 +95,10 @@ export default function AdminPesanan({ onNavigate }) {
           </div>
 
           <div className="flex flex-col gap-2.5 rounded-2xl bg-accent px-3 py-4 lg:contents">
-            <OrdersTable orders={orders} onViewOrder={() => onNavigate?.('detail-pesanan')} />
+            <OrdersTable
+              orders={orders}
+              onViewOrder={() => onNavigate?.("detail-pesanan")}
+            />
             <Pagination
               page={page}
               pageSize={isDesktop ? PAGE_SIZE : MOBILE_PAGE_SIZE}

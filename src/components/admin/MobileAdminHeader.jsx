@@ -1,10 +1,10 @@
-import iconMenu from '../../assets/admin/icon-menu.svg';
-import logoObject from '../../assets/admin/logo-object.png';
+import iconMenu from "../../assets/admin/icon-menu.svg";
+import logoObject from "../../assets/admin/logo-object.png";
 
 // Header khusus layar < lg; di desktop digantikan sidebar.
 export default function MobileAdminHeader({ onMenuClick, isMenuOpen = false }) {
   return (
-    <header className="flex items-center gap-2.5 bg-primary px-5 py-3 lg:hidden">
+    <header className="sticky top-0 z-40 flex items-center gap-2.5 bg-primary px-5 py-3 lg:hidden">
       <div className="relative h-[42px] w-[34px] shrink-0">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <img

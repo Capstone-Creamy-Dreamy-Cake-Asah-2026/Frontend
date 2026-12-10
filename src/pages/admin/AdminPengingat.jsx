@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import AdminLayout from '../../components/admin/AdminLayout';
-import AutomationSettingsCard from '../../components/admin/AutomationSettingsCard';
-import FilterSelect from '../../components/admin/FilterSelect';
-import Notice from '../../components/admin/Notice';
-import Pagination from '../../components/admin/Pagination';
-import StatCard from '../../components/admin/StatCard';
-import UpcomingMomentsTable from '../../components/admin/UpcomingMomentsTable';
-import { rangeOptions } from '../../data/adminDashboard';
+import { useState } from "react";
+import AdminLayout from "../../components/admin/AdminLayout";
+import AutomationSettingsCard from "../../components/admin/AutomationSettingsCard";
+import FilterSelect from "../../components/admin/FilterSelect";
+import Notice from "../../components/admin/Notice";
+import Pagination from "../../components/admin/Pagination";
+import StatCard from "../../components/admin/StatCard";
+import UpcomingMomentsTable from "../../components/admin/UpcomingMomentsTable";
+import { rangeOptions } from "../../data/adminDashboard";
 import {
   MOBILE_PAGE_COUNT,
   PAGE_COUNT,
@@ -16,24 +16,29 @@ import {
   reminderStats,
   statusOptions,
   upcomingMoments,
-} from '../../data/adminPengingat';
-import { useIsDesktop } from '../../hooks/useMediaQuery';
+} from "../../data/adminPengingat";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
 
 export default function AdminPengingat({ onNavigate, onLogout }) {
   const [range, setRange] = useState(rangeOptions[0]);
   const [status, setStatus] = useState(statusOptions[0]);
   const [page, setPage] = useState(1);
   const [settings, setSettings] = useState(automationDefaults);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState("");
   const isDesktop = useIsDesktop();
 
   const handleSave = () => {
-    setAnnouncement('Pengaturan pengingat disimpan.');
+    setAnnouncement("Pengaturan pengingat disimpan.");
   };
 
   return (
-    <AdminLayout activeKey="pengingat" onNavigate={onNavigate} showAccountFooter onLogout={onLogout}>
-      <div className="max-w-[1106px]">
+    <AdminLayout
+      activeKey="pengingat"
+      onNavigate={onNavigate}
+      showAccountFooter
+      onLogout={onLogout}
+    >
+      <div>
         <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
           Jaga setiap momen spesial
         </h1>
@@ -43,9 +48,16 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
 
         <div className="mt-4 flex flex-col gap-4 lg:mt-[31px] lg:grid lg:grid-cols-[minmax(0,1fr)_382px] lg:items-start lg:gap-x-6 lg:gap-y-4">
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
-            <section aria-label="Ringkasan pengingat" className="order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4">
+            <section
+              aria-label="Ringkasan pengingat"
+              className="order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4"
+            >
               {reminderStats.map(({ id, ...stat }, index) => (
-                <StatCard key={id} {...stat} className={index === 2 ? 'col-span-2 sm:col-span-1' : ''} />
+                <StatCard
+                  key={id}
+                  {...stat}
+                  className={index === 2 ? "col-span-2 sm:col-span-1" : ""}
+                />
               ))}
             </section>
 
@@ -86,13 +98,19 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
 
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             <div className="order-2">
-              <AutomationSettingsCard settings={settings} onChange={setSettings} onSave={handleSave} />
+              <AutomationSettingsCard
+                settings={settings}
+                onChange={setSettings}
+                onSave={handleSave}
+              />
             </div>
             <div className="order-3">
               <Notice title="Privasi tetap utama">
                 <p>
-                  <span>Hanya kirim ke pelanggan yang setuju.</span>{' '}
-                  <span className="lg:block">Tidak memakai integrasi WhatsApp otomatis.</span>
+                  <span>Hanya kirim ke pelanggan yang setuju.</span>{" "}
+                  <span className="lg:block">
+                    Tidak memakai integrasi WhatsApp otomatis.
+                  </span>
                 </p>
               </Notice>
             </div>
