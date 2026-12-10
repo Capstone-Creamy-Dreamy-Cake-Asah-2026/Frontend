@@ -1,5 +1,4 @@
 import logoObject from "../../assets/admin/logo-object.png";
-import iconMenu from "../../assets/admin/icon-menu.svg";
 import ikonDashboardActive from "../../assets/admin/ikon-dashboard.svg";
 import ikonDashboardIdle from "../../assets/admin/ikon-dashboard-idle.svg";
 import ikonPesananIdle from "../../assets/admin/ikon-pesanan.svg";
@@ -24,21 +23,22 @@ const focusClass =
 export default function AdminSidebar({
   activeKey,
   onNavigate,
-  showAccountFooter = false,
   onLogout,
   desktopOpen = true,
   mobileOpen = false,
-  onClose,
+  animateOnLoad = false,
 }) {
   return (
     <aside
       id="admin-sidebar"
-      className={`fixed inset-y-0 left-0 z-50 w-60 max-w-[calc(100%-3rem)] flex-col overflow-y-auto bg-primary shadow-2xl lg:z-30 lg:max-w-none lg:shadow-none ${
+      className={`admin-sidebar fixed inset-y-0 left-0 z-50 w-72 max-w-[calc(100%-3rem)] flex-col overflow-y-auto bg-primary shadow-2xl lg:z-30 lg:max-w-none lg:shadow-none ${
         mobileOpen ? "flex" : "hidden"
-      } ${desktopOpen ? "lg:flex" : "lg:hidden"}`}
+      } ${desktopOpen ? "lg:flex lg:w-72" : "lg:flex lg:w-20"} ${animateOnLoad ? "admin-sidebar-enter" : ""}`}
     >
-      <div className="shrink-0 mt-5">
-        <div className="flex items-center gap-3 px-4 pt-1 pb-6">
+      <div className="shrink-0">
+        <div
+          className={`flex items-center pt-3.5 pb-6 ${desktopOpen ? "gap-3 px-4" : "justify-center gap-0 px-1"}`}
+        >
           <div className="relative h-[42px] w-[34px] shrink-0">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               <img
@@ -48,30 +48,19 @@ export default function AdminSidebar({
               />
             </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-[20px] leading-[1.2] text-white">
+          <div className={`min-w-0 flex-1 ${desktopOpen ? "" : "lg:hidden"}`}>
+            <p className="font-display text-[26px] leading-[1.2] text-white">
               Creamy Dreamy
             </p>
             <p className="mt-0.5 text-[11px] font-bold leading-[1.45] text-surface">
               ADMIN STUDIO
             </p>
           </div>
-          <div className="flex justify-end ">
-            <button
-              type="button"
-              onClick={() => onClose?.()}
-              aria-label="Sembunyikan sidebar"
-              title="Sembunyikan sidebar"
-              className={`flex size-9 cursor-pointer items-center justify-center rounded-xl text-white hover:bg-white/15 ${focusClass}`}
-            >
-              <img alt="" src={iconMenu} className="size-6" />
-            </button>
-          </div>
         </div>
       </div>
 
       <nav aria-label="Navigasi admin">
-        <ul className="flex flex-col gap-4 px-4">
+        <ul className={`flex flex-col gap-4 ${desktopOpen ? "px-4" : "px-2"}`}>
           {navItems.map(({ key, label }) => {
             const isActive = key === activeKey;
             const icon = isActive ? icons[key].active : icons[key].idle;
@@ -82,12 +71,17 @@ export default function AdminSidebar({
                   type="button"
                   onClick={() => onNavigate?.(key)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left text-sm font-bold ${focusClass} ${
+                  title={desktopOpen ? undefined : label}
+                  className={`flex h-12 w-full cursor-pointer items-center rounded-xl text-sm font-bold ${desktopOpen ? "gap-3 px-4 text-left" : "justify-center px-2"} ${focusClass} ${
                     isActive ? "bg-surface text-primary" : "text-white"
                   }`}
                 >
                   <img alt="" src={icon} className="size-5 shrink-0" />
-                  <span className="whitespace-nowrap">{label}</span>
+                  <span
+                    className={`whitespace-nowrap ${desktopOpen ? "" : "lg:sr-only"}`}
+                  >
+                    {label}
+                  </span>
                 </button>
               </li>
             );
@@ -95,22 +89,24 @@ export default function AdminSidebar({
         </ul>
       </nav>
 
-      {showAccountFooter && (
-        <div className="mt-auto px-4 pb-[26px] pt-8">
-          <p className="mb-[33px] px-2 text-[13px] leading-[1.45] text-surface">
-            <span className="block">Kelola setiap cerita manis,</span>
-            <span className="block">dari pesanan hingga perayaan.</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => onLogout?.()}
-            className={`flex h-12 w-full cursor-pointer items-center gap-3 rounded-xl px-4 text-left text-sm font-bold text-white ${focusClass}`}
+      <div
+        className={`mt-auto pb-[26px] pt-8 ${desktopOpen ? "px-4" : "px-2"}`}
+      >
+        <button
+          type="button"
+          onClick={() => onLogout?.()}
+          aria-label="Keluar dari akun"
+          title={desktopOpen ? undefined : "Keluar dari akun"}
+          className={`flex h-12 w-full cursor-pointer items-center rounded-xl text-sm font-bold text-white transition hover:bg-white/10 ${desktopOpen ? "gap-3 px-4 text-left" : "justify-center px-2"} ${focusClass}`}
+        >
+          <img alt="" src={ikonLogout} className="size-5 shrink-0" />
+          <span
+            className={`whitespace-nowrap ${desktopOpen ? "" : "lg:sr-only"}`}
           >
-            <img alt="" src={ikonLogout} className="size-5 shrink-0" />
-            <span className="whitespace-nowrap">Keluar dari akun</span>
-          </button>
-        </div>
-      )}
+            Keluar dari akun
+          </span>
+        </button>
+      </div>
     </aside>
   );
 }

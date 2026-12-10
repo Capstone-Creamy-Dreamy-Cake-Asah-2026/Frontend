@@ -19,8 +19,8 @@ import exportOrdersCsv from "../../utils/exportOrdersCsv";
 
 const filterClass = "min-w-0 flex-1 lg:w-full";
 
-export default function AdminPesanan({ onNavigate }) {
-  const [query, setQuery] = useState("");
+export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
+  const [query, setQuery] = useState('');
   const [range, setRange] = useState(rangeOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
   const [page, setPage] = useState(1);
@@ -60,7 +60,7 @@ export default function AdminPesanan({ onNavigate }) {
 
         <section
           aria-label="Ringkasan status pesanan"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-5"
+          className="admin-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-5"
         >
           {orderStats.map(({ id, ...stat }) => (
             <StatCard key={id} {...stat} />

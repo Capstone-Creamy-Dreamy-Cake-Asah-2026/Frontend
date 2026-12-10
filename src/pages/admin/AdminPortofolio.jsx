@@ -18,8 +18,8 @@ import {
 const FOOTER_TEXT =
   "Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace\u00A0\u00A0•\u00A0\u00A0Data simulasi";
 
-export default function AdminPortofolio({ onNavigate }) {
-  const [query, setQuery] = useState("");
+export default function AdminPortofolio({ onNavigate, onLogout, animateSidebar }) {
+  const [query, setQuery] = useState('');
   const [sort, setSort] = useState(sortOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
   const [page, setPage] = useState(1);
@@ -80,7 +80,7 @@ export default function AdminPortofolio({ onNavigate }) {
               />
             </div>
 
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="admin-stagger grid min-w-0 gap-4 sm:grid-cols-2">
               {visibleWorks.map(({ id, ...work }) => (
                 <WorkCard key={id} {...work} />
               ))}

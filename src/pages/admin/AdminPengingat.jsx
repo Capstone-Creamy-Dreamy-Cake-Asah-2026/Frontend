@@ -50,7 +50,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
           <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
             <section
               aria-label="Ringkasan pengingat"
-              className="order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4"
+              className="admin-stagger order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4"
             >
               {reminderStats.map(({ id, ...stat }, index) => (
                 <StatCard
