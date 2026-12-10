@@ -17,9 +17,11 @@ import AdminDetailPesanan from './pages/admin/AdminDetailPesanan.jsx'
 import AdminPortofolio from './pages/admin/AdminPortofolio.jsx'
 import AdminPengingat from './pages/admin/AdminPengingat.jsx'
 import AdminMenu from './pages/admin/AdminMenu.jsx'
-import { useIsDesktop } from './hooks/useMediaQuery.js'
 import OrderReady from './pages/OrderReady.jsx'
+import AdminLogin from './pages/admin/AdminLogin.jsx'
 import { useOrder } from './context/order.js'
+import { useIsDesktop } from './hooks/useMediaQuery.js'
+import { AdminAuthProvider, useAdminAuth } from './context/adminAuth.jsx'
 
 function ConfirmationRedirect() {
   const { order } = useOrder()
@@ -44,9 +46,19 @@ const adminPaths = {
   menu: '/admin/menu',
 }
 
+function RequireAdmin({ children }) {
+  const { isAuthenticated } = useAdminAuth()
+  const location = useLocation()
+  if (!isAuthenticated) {
+    return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />
+  }
+  return children
+}
+
 function AdminApp() {
   const navigate = useNavigate()
   const { pathname, state } = useLocation()
+  const { logout } = useAdminAuth()
   const isDesktop = useIsDesktop()
 
   const handleNavigate = (key) => {
@@ -62,21 +74,62 @@ function AdminApp() {
     if (path) navigate(path)
   }
 
-  const handleLogout = () => navigate('/')
+  const handleLogout = () => {
+    logout()
+    navigate('/admin/login', { replace: true })
+  }
 
   return (
     <Routes>
-      <Route index element={<AdminDashboard onNavigate={handleNavigate} />} />
-      <Route path="pesanan" element={<AdminPesanan onNavigate={handleNavigate} />} />
-      <Route path="pesanan/detail" element={<AdminDetailPesanan onNavigate={handleNavigate} />} />
-      <Route path="galeri" element={<AdminPortofolio onNavigate={handleNavigate} />} />
-      <Route path="pengingat" element={<AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} />} />
+      <Route path="login" element={<AdminLogin />} />
+      <Route
+        index
+        element={
+          <RequireAdmin>
+            <AdminDashboard onNavigate={handleNavigate} onLogout={handleLogout} />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="pesanan"
+        element={
+          <RequireAdmin>
+            <AdminPesanan onNavigate={handleNavigate} onLogout={handleLogout} />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="pesanan/detail"
+        element={
+          <RequireAdmin>
+            <AdminDetailPesanan onNavigate={handleNavigate} onLogout={handleLogout} />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="galeri"
+        element={
+          <RequireAdmin>
+            <AdminPortofolio onNavigate={handleNavigate} onLogout={handleLogout} />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="pengingat"
+        element={
+          <RequireAdmin>
+            <AdminPengingat onNavigate={handleNavigate} onLogout={handleLogout} />
+          </RequireAdmin>
+        }
+      />
       <Route
         path="menu"
         element={
-          isDesktop
-            ? <Navigate to={state?.from || '/admin'} replace />
-            : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} />
+          <RequireAdmin>
+            {isDesktop
+              ? <Navigate to={state?.from || '/admin'} replace />
+              : <AdminMenu onNavigate={handleNavigate} onLogout={handleLogout} />}
+          </RequireAdmin>
         }
       />
       <Route path="*" element={<Navigate to="/admin" replace />} />
@@ -143,14 +196,14 @@ useEffect(() => {
     }
   }, [pathname])
 
-  if (isAdminRoute) {
+if (isAdminRoute) {
     return (
-      <>
+      <AdminAuthProvider>
         <ScrollManager />
         <Routes>
           <Route path="/admin/*" element={<AdminApp />} />
         </Routes>
-      </>
+      </AdminAuthProvider>
     )
   }
 
