@@ -3,9 +3,9 @@ import clipboardTask from '../../assets/admin/clipboard-task.svg';
 const BORDER = { accent: 'border-accent', primary: 'border-accent lg:border-primary' };
 
 // Mobile: judul 12px tanpa ikon. Tanpa `caption`, angka ditampilkan di tengah.
-export default function StatCard({ title, value, caption, tone = 'accent' }) {
+export default function StatCard({ title, value, caption, tone = 'accent', className = '' }) {
     return (
-        <div className={`flex min-w-0 flex-col rounded-2xl border bg-primary ${BORDER[tone]}`}>
+        <div className={`flex min-w-0 flex-col rounded-2xl border bg-primary ${BORDER[tone]} ${className}`}>
             <div className="flex items-end">
                 <div className="hidden p-2.5 lg:block">
                     <img alt="" src={clipboardTask} className="h-[20.667px] w-[19.333px] shrink-0" />

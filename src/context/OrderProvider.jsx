@@ -211,7 +211,11 @@ export default function OrderProvider({ children }) {
 
   const getItemPricing = (item) => {
     const prod = products.find((p) => p.id === item.productId) ?? products[0] ?? { id: '', name: '-', sizes: [] }
-    const sz = prod?.sizes?.[item.sizeIndex] ?? prod?.sizes?.[0] ?? { label: '-', price: 0, detail: '' }
+    const requestedIndex = Number.isInteger(item.sizeIndex) ? item.sizeIndex : 0
+    const safeIndex = requestedIndex >= 0 && requestedIndex < (prod?.sizes?.length || 0)
+      ? requestedIndex
+      : 0
+    const sz = prod?.sizes?.[safeIndex] ?? { label: '-', price: 0, detail: '' }
     const spExtra = sponges.find((s) => s.name === item.sponge)?.extra ?? 0
     const flExtra = flavours.find((f) => f.name === item.flavour)?.extra ?? 0
     const qty = Math.max(1, Number(item.quantity) || 1)
@@ -246,6 +250,7 @@ export default function OrderProvider({ children }) {
         rawOptions,
         products,
         loadingCatalog,
+        size: activePricing.size,
         estimate,
       }}
     >

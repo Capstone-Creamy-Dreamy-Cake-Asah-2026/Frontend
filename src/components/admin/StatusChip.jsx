@@ -2,7 +2,7 @@ import { STATUS_CLASS, STATUS_LABELS } from './statusLabels';
 
 const SIZE = {
   sm: 'px-3 py-[5px] text-xs leading-[normal] text-white lg:px-4 lg:pb-[5px] lg:pt-1.5 lg:leading-[1.45]',
-  lg: 'px-4 pb-[5px] pt-1.5 text-base leading-[1.45] text-primary',
+  lg: 'px-3 py-[5px] text-xs leading-[normal] text-white lg:px-4 lg:pb-[5px] lg:pt-1.5 lg:text-base lg:leading-[1.45] lg:text-primary',
 };
 
 export default function StatusChip({ status, size = 'sm' }) {

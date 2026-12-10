@@ -1,14 +1,15 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DotBand from '../components/DotBand.jsx'
 import Faq from '../components/Faq.jsx'
 import PriceCarousel from '../components/PriceCarousel.jsx'
 import WorkCard from '../components/WorkCard.jsx'
-import { flavours, sponges } from '../data/products.js'
-import { works } from '../data/works.js'
+import { useOrder } from '../context/order.js'
+import { works as fallbackWorks } from '../data/works.js'
+import { fetchPortfolios } from '../services/portfolioService.js'
 import heroPhoto from '../assets/hero-photo.jpg'
 
 const steps = ['Pilih Jenis Cake dan Ukuran', 'Kirim Desain Referensi', 'Tunggu Admin Konfirmasi Harga', 'Bayar dan Tunggu Kue Selesai']
-const storyWorks = [...works.slice(1), ...works.slice(0, 1)]
 const flavourShapePath =
   "M 0.015 0.50 " +
   "C 0.015 0.20, 0.09 0.02, 0.22 0.02 " +
@@ -103,12 +104,44 @@ function Hero() {
 }
 
 export default function Home() {
+  const { sponges, flavours } = useOrder()
+  const [galleryWorks, setGalleryWorks] = useState(fallbackWorks)
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadHomePortfolios() {
+      try {
+        const data = await fetchPortfolios()
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          setGalleryWorks(data)
+        }
+      } catch {
+        // tetap gunakan fallbackWorks jika backend tidak aktif
+      }
+    }
+
+    loadHomePortfolios()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const limitedWorks = galleryWorks.slice(0, 12)
+  const orderedWorks = limitedWorks.length > 1
+    ? [...limitedWorks.slice(1), ...limitedWorks.slice(0, 1)]
+    : limitedWorks
+
+  // Ulangi daftar karya jika jumlahnya < 6 agar marquee penuh selebar layar tanpa celah kosong
+  const repeatCount = orderedWorks.length > 0 ? Math.max(1, Math.ceil(6 / orderedWorks.length)) : 1
+  const marqueeWorks = Array.from({ length: repeatCount }, () => orderedWorks).flat()
+
   return (
     <>
       <Hero />
       <DotBand className="relative z-10 mt-2 lg:-mt-[6.89vw] 2xl:-mt-[89px]" />
 
-      <section id="galeri" className="scroll-mt-24 pt-2 pb-8 text-center" data-reveal>
+<section id="galeri" className="scroll-mt-24 pt-2 pb-8 text-center" data-reveal>
         <div className="container-page">
           <h2 className="font-display text-[40px] leading-tight md:text-5xl">Setiap Kue Punya Cerita</h2>
           <p className="mx-auto max-w-[699px] md:text-xl md:leading-8 md:font-medium">Dibuat khusus sesuai momen dan keinginan pemesannya. Lihat sebagian karya kami dan temukan inspirasi untuk perayaanmu.</p>
@@ -119,11 +152,10 @@ export default function Home() {
               <ul
                 key={copy}
                 aria-hidden={copy === 1 ? 'true' : undefined}
-                inert={copy === 1}
                 className="flex shrink-0 gap-3 pr-3 md:gap-4 md:pr-4"
               >
-                {storyWorks.map((work, i) => (
-                  <li key={`${copy}-${work.id}`} data-pop style={{ '--pop-delay': `${i * 80}ms` }} className="w-[calc((100vw-3rem)/2)] max-w-[288px] shrink-0">
+                {marqueeWorks.map((work, i) => (
+                  <li key={`${copy}-${i}-${work.id}`} data-pop style={{ '--pop-delay': `${(i % 6) * 80}ms` }} className="w-[calc((100vw-3rem)/2)] max-w-[288px] shrink-0">
                     <WorkCard work={work} className="h-full" />
                   </li>
                 ))}
@@ -167,6 +199,10 @@ export default function Home() {
                     <img
                       src={s.image}
                       alt={`Sponge ${s.name}`}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src = '/img/sponge.webp'
+                      }}
                       className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                     />
                   </div>

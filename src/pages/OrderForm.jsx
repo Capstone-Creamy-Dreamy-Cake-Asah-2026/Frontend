@@ -237,6 +237,9 @@ export default function OrderForm() {
         console.error('Gagal membuat pesanan:', err)
         const msg =
           err.response?.data?.message ||
+        (err.code === 'ERR_NETWORK'
+          ? 'Tidak dapat terhubung ke server. Pastikan backend berjalan di http://localhost:3000.'
+          : '') ||
           err.message ||
           'Gagal mengirim pesanan. Pastikan semua data wajib & koneksi server sudah aktif.'
         setSubmitError(msg)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import downArrow from '../assets/admin/down-arrow.svg'
 
 const items = [
   ['Apakah semua kue dibuat custom?', 'Ya. Kue dibuat sesuai permintaan. Karya di portofolio dapat menjadi referensi desainmu.'],
@@ -20,9 +21,11 @@ export default function Faq() {
             <button type="button" aria-expanded={isOpen} aria-controls={`faq-${i}`} onClick={() => setOpen(isOpen ? null : i)}
               className="flex w-full cursor-pointer items-center justify-between gap-4 px-4 py-4 text-left font-bold md:px-6 md:text-xl">
               {q}
-              <svg width="16" height="10" viewBox="0 0 16 10" fill="none" stroke="currentColor" strokeWidth="2.5" className={`shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}>
-                <path d="M1 1l7 7 7-7" />
-              </svg>
+              <img
+                alt=""
+                src={downArrow}
+                className={`size-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+              />
             </button>
             <div id={`faq-${i}`} inert={!isOpen} className={`grid transition-[grid-template-rows] duration-300 ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
               <div className="overflow-hidden">

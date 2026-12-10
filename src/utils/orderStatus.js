@@ -127,23 +127,26 @@ export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavou
 export function getSummaryRows(record) {
   const items = Array.isArray(record.items) && record.items.length > 0 ? record.items : null
 
+  const formatReferenceCount = (value) => {
+    if (!value || value === '-') return '-'
+    const urls = value.split(',').map((url) => url.trim()).filter(Boolean)
+    return urls.length > 1 ? `${urls.length} gambar referensi` : '1 gambar referensi'
+  }
+
   const itemRows = items
     ? items.flatMap((it, idx) => {
-        const prefix = items.length > 1 ? `Kue #${idx + 1} · ` : ''
+        const group = items.length > 1 ? idx + 1 : null
+        const meta = group ? { group } : null
+        const extras = (it.spongeExtra + it.flavourExtra) * it.quantity
+
         return [
-          [
-            `${prefix}Jenis kue`,
-            it.quantity > 1 ? `${it.cake} (×${it.quantity})` : it.cake,
-            rupiah(it.basePrice * it.quantity),
-          ],
-          [
-            `${prefix}Kue dasar & rasa`,
-            `${it.sponge}, ${it.flavour}`,
-            (it.spongeExtra + it.flavourExtra) > 0
-              ? rupiah((it.spongeExtra + it.flavourExtra) * it.quantity)
-              : '0',
-          ],
-          ...(it.text && it.text !== '-' ? [[`${prefix}Tulisan di kue`, it.text]] : []),
+          ['Jenis kue', it.quantity > 1 ? `${it.cake} (×${it.quantity})` : it.cake, rupiah(it.basePrice * it.quantity), meta],
+          ['Kue dasar', it.sponge, it.spongeExtra ? rupiah(it.spongeExtra * it.quantity) : '0', meta],
+          ['Rasa kue', it.flavour, it.flavourExtra ? rupiah(it.flavourExtra * it.quantity) : '0', meta],
+          ...(it.color && it.color !== '-' ? [['Warna', it.color, '0', meta]] : []),
+          ...(it.text && it.text !== '-' ? [['Tulisan di kue', it.text, undefined, meta]] : []),
+          ...(items.length > 1 && it.referenceImageUrl ? [['Referensi desain', formatReferenceCount(it.referenceImageUrl), undefined, meta]] : []),
+          ...(extras === 0 ? [] : []),
         ]
       })
     : [
@@ -156,7 +159,7 @@ export function getSummaryRows(record) {
   return [
     ...itemRows,
     ['Tema/warna', [record.theme, record.color].filter(Boolean).join('/'), '0'],
-    ['Referensi desain', record.reference || '-'],
+    ...(!items || items.length <= 1 ? [['Referensi desain', record.reference || '-']] : []),
     ['Tanggal penerimaan', record.formattedDate || formatOrderDate(record.date)],
     ['Jam', formatOrderTime(record.time)],
     ['Jenis penerimaan', record.method],

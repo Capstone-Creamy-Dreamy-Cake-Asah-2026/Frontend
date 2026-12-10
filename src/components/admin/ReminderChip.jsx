@@ -6,7 +6,7 @@ const TONE_CLASS = {
 export default function ReminderChip({ tone, label }) {
   return (
     <span
-      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary px-4 pb-[5px] pt-1.5 text-xs font-bold leading-[1.45] text-primary ${TONE_CLASS[tone]}`}
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary px-3 py-[5px] text-xs font-bold leading-[normal] text-primary lg:px-4 lg:pb-[5px] lg:pt-1.5 lg:leading-[1.45] ${TONE_CLASS[tone]}`}
     >
       {label}
     </span>

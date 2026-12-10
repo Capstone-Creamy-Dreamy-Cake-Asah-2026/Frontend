@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
@@ -6,6 +6,7 @@ import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { useOrder } from '../context/order.js'
 import { demoTrackOrders } from '../data/trackOrders.js'
+import { fetchOrderByCode } from '../services/orderService.js'
 import {
   getCurrentOrderRecord,
   getOrderSteps,
@@ -20,15 +21,47 @@ export default function Track() {
   const navigate = useNavigate()
   const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
   const [demoOverrides, setDemoOverrides] = useState({})
+  const [apiState, setApiState] = useState({ code: '', record: null })
+
   const normalizedId = normalizeOrderId(id ?? '')
+  const isDemoId = Boolean(normalizedId && demoTrackOrders[normalizedId])
+
+  useEffect(() => {
+    if (!normalizedId || isDemoId) return
+
+    let isMounted = true
+
+    async function loadTrackedOrder() {
+      try {
+        const fetched = await fetchOrderByCode(normalizedId)
+        if (!isMounted) return
+        setApiState({ code: normalizedId, record: fetched ?? null })
+      } catch {
+        if (isMounted) {
+          setApiState({ code: normalizedId, record: null })
+        }
+      }
+    }
+
+    loadTrackedOrder()
+    return () => {
+      isMounted = false
+    }
+  }, [normalizedId, isDemoId])
+
+  const loadingOrder = Boolean(normalizedId && !isDemoId && apiState.code !== normalizedId)
+  const apiRecord = !isDemoId && apiState.code === normalizedId ? apiState.record : null
 
   const currentOrder = getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra)
-  const { record, isContextOrder } = resolveOrderRecord(
+  const fallbackResolved = resolveOrderRecord(
     normalizedId,
     currentOrder,
     demoTrackOrders,
     demoOverrides[normalizedId],
   )
+
+  const record = apiRecord ?? fallbackResolved.record
+  const isContextOrder = !apiRecord && fallbackResolved.isContextOrder
 
   const status = record ? statusDetails[record.status] : null
   const hasRecord = Boolean(record && status)
@@ -43,6 +76,10 @@ export default function Track() {
   }
 
   const handlePay = () => {
+    if (apiRecord) {
+      navigate(`/pembayaran/${encodeURIComponent(apiRecord.id)}`)
+      return
+    }
     if (isContextOrder) {
       update({ status: 'paid' })
       return
@@ -84,7 +121,7 @@ export default function Track() {
                 id="order-id"
                 name="order-id"
                 defaultValue={id ?? ''}
-                placeholder="C-12345"
+                placeholder="CDC-XXXX-XXX"
                 required
                 className="min-w-0 flex-1 rounded-full bg-surface px-5 py-3 outline-none focus:ring-2 focus:ring-accent"
               />
@@ -115,7 +152,13 @@ export default function Track() {
             </div>
           </form>
 
-          {id && hasRecord && (
+          {id && loadingOrder && (
+            <section data-pop style={{ '--pop-delay': '120ms' }} className="panel" role="status">
+              <p className="text-sm text-accent">Mencari data pesanan #{normalizedId}...</p>
+            </section>
+          )}
+
+          {id && !loadingOrder && hasRecord && (
             <>
               <OrderStatusBanner record={record} status={status} />
               <OrderSummary
@@ -128,7 +171,7 @@ export default function Track() {
             </>
           )}
 
-          {id && !hasRecord && (
+          {id && !loadingOrder && !hasRecord && (
             <section
               data-pop
               style={{ '--pop-delay': '120ms' }}
@@ -151,7 +194,7 @@ export default function Track() {
             />
           </div>
 
-          {id && hasRecord && (
+          {id && !loadingOrder && hasRecord && (
             <OrderStatusCard record={record} onPay={handlePay} />
           )}
 
