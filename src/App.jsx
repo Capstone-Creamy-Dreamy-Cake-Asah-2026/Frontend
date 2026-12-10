@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -145,6 +145,11 @@ function AdminApp() {
 export default function App() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
+
+useLayoutEffect(() => {
+    document.documentElement.classList.toggle('admin-zoom', isAdminRoute)
+    return () => document.documentElement.classList.remove('admin-zoom')
+  }, [isAdminRoute])
 
 useEffect(() => {
     const timers = []

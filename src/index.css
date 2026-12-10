@@ -15,10 +15,10 @@ html {
   scroll-behavior: smooth;
 }
 @media (min-width: 768px) {
-  html {
+  html.admin-zoom {
     zoom: 0.9;
   }
-  .min-h-screen {
+  html.admin-zoom .min-h-screen {
     min-height: calc(100vh / 0.9);
   }
 }
