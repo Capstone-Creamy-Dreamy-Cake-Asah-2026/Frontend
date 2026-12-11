@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
@@ -9,17 +9,20 @@ import { createMidtransPayment, fetchOrderByCode } from '../services/orderServic
 import { getSummaryRows } from '../utils/orderStatus.js'
 
 export default function Payment() {
-  const { order, update, estimate } = useOrder()
+  const { order, estimate } = useOrder()
   const navigate = useNavigate()
-  const [record, setRecord] = useState(null)
+  const location = useLocation()
+  const { id: paymentOrderId } = useParams()
+  const [record, setRecord] = useState(() => location.state?.record || null)
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState('')
 
   useEffect(() => {
     let isMounted = true
-    if (!order.id) return
+    const orderCode = location.state?.record?.id || order.id
+    if (!orderCode) return
 
-    fetchOrderByCode(order.id)
+    fetchOrderByCode(orderCode)
       .then((data) => {
         if (isMounted && data) setRecord(data)
       })
@@ -28,11 +31,12 @@ export default function Payment() {
     return () => {
       isMounted = false
     }
-  }, [order.id])
+  }, [location.state, order.id])
 
   const total = record ? record.total : estimate
   const extra = record ? record.extra : 0
-  const orderUuid = record?.uuid || order.uuid
+  const orderUuid = paymentOrderId || record?.uuid || order.uuid
+  const orderCode = record?.id || order.id
 
   const handleMidtransPay = async () => {
     if (!orderUuid) {
@@ -50,11 +54,10 @@ export default function Payment() {
       if (window.snap && snapToken) {
         window.snap.pay(snapToken, {
           onSuccess: () => {
-            update({ status: 'paid' })
-            navigate(order.id ? `/pesan/${encodeURIComponent(order.id)}` : '/lacak')
+            navigate(orderCode ? `/pesan/${encodeURIComponent(orderCode)}` : '/lacak')
           },
           onPending: () => {
-            navigate(order.id ? `/pesan/${encodeURIComponent(order.id)}` : '/lacak')
+            navigate(orderCode ? `/pesan/${encodeURIComponent(orderCode)}` : '/lacak')
           },
           onError: () => {
             setPayError('Pembayaran gagal diproses oleh Midtrans. Silakan coba lagi.')
@@ -81,7 +84,7 @@ export default function Payment() {
   }
 
   return (
-    <PageShell crumbs={[['Pesanan saya', '/lacak'], [`#${order.id || 'C-12345'}`], ['Pembayaran']]} title="Selangkah lagi menuju kue impianmu">
+    <PageShell crumbs={[['Pesanan saya', '/lacak'], [`#${orderCode || record?.id || 'Pesanan'}`], ['Pembayaran']]} title="Selangkah lagi menuju kue impianmu">
       <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
         <OrderSteps current={4} variant="mobile" />
       </div>

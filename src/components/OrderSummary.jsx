@@ -62,11 +62,6 @@ export default function OrderSummary({
         ["Jenis kue", size.label, rupiah(size.price)],
         ["Kue dasar", order.sponge, spongeExtra ? rupiah(spongeExtra) : "0"],
         ["Rasa kue", order.flavour, flavourExtra ? rupiah(flavourExtra) : "0"],
-        [
-          "Tema/warna",
-          [order.theme, order.color].filter(Boolean).join("/"),
-          "0",
-        ],
         ["Tulisan di kue", order.text || "-"],
         ["Referensi desain", order.files.join(", ") || order.reference || "-"],
         ["Tanggal penerimaan", dateText(order.date)],
