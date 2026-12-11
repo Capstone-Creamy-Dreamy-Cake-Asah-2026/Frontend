@@ -116,6 +116,9 @@ export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavou
     method: order.method,
     address: order.address || '-',
     note: order.note || '-',
+    customerName: order.name || '',
+    customerPhone: order.whatsapp || '',
+    customerEmail: order.email || '',
     extra: status === 'waiting' ? 0 : EXTRA,
     total: status === 'waiting' ? estimate : estimate + EXTRA,
     paymentStatus: paymentIsComplete ? 'Lunas' : status === 'waiting' ? 'Belum tersedia' : 'Belum dibayar',
@@ -124,48 +127,192 @@ export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavou
   }
 }
 
-export function getSummaryRows(record) {
-  const items = Array.isArray(record.items) && record.items.length > 0 ? record.items : null
-
-  const formatReferenceCount = (value) => {
-    if (!value || value === '-') return '-'
-    const urls = value.split(',').map((url) => url.trim()).filter(Boolean)
-    return urls.length > 1 ? `${urls.length} gambar referensi` : '1 gambar referensi'
+export function extractPerCakeThemesAndNote(rawNote) {
+  const text = String(rawNote || '').trim()
+  if (!text || text === '-') {
+    return { themesByCake: {}, generalNote: '' }
   }
 
-  const itemRows = items
-    ? items.flatMap((it, idx) => {
-        const group = items.length > 1 ? idx + 1 : null
-        const meta = group ? { group } : null
-        const extras = (it.spongeExtra + it.flavourExtra) * it.quantity
+  const themesByCake = {}
+  const remainingParts = []
 
-        return [
-          ['Jenis kue', it.quantity > 1 ? `${it.cake} (×${it.quantity})` : it.cake, rupiah(it.basePrice * it.quantity), meta],
-          ['Kue dasar', it.sponge, it.spongeExtra ? rupiah(it.spongeExtra * it.quantity) : '0', meta],
-          ['Rasa kue', it.flavour, it.flavourExtra ? rupiah(it.flavourExtra * it.quantity) : '0', meta],
-          ...(it.color && it.color !== '-' ? [['Warna', it.color, '0', meta]] : []),
-          ...(it.text && it.text !== '-' ? [['Tulisan di kue', it.text, undefined, meta]] : []),
-          ...(items.length > 1 && it.referenceImageUrl ? [['Referensi desain', formatReferenceCount(it.referenceImageUrl), undefined, meta]] : []),
-          ...(extras === 0 ? [] : []),
-        ]
-      })
+  text.split('|').forEach((segment) => {
+    const part = segment.trim()
+    if (!part) return
+    const match = part.match(/^Kue\s*#(\d+)\s*\([^)]*\):\s*tema\s+(.+)$/i)
+    if (match) {
+      themesByCake[Number(match[1])] = match[2].trim()
+    } else {
+      remainingParts.push(part)
+    }
+  })
+
+  return {
+    themesByCake,
+    generalNote: remainingParts.join(' | ').trim(),
+  }
+}
+
+export function getSummaryRows(record) {
+  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(record.note)
+
+  const formatReferenceSummary = (value) => {
+    if (!value || value === '-') return null
+    const parts = String(value).split(',').map((item) => item.trim()).filter(Boolean)
+    if (parts.length === 0) return null
+    const urlParts = parts.filter((item) => /^https?:\/\//i.test(item))
+    if (urlParts.length > 0) {
+      return {
+        value: urlParts.length > 1 ? `${urlParts.length} gambar referensi` : 'Lihat referensi desain',
+        href: urlParts[0],
+        externalLinkLabel: urlParts.length > 1 ? `${urlParts.length} gambar referensi` : 'Lihat referensi desain',
+      }
+    }
+    return {
+      value: parts.join(', '),
+    }
+  }
+
+  const normalizedItems = Array.isArray(record.items) && record.items.length > 0
+    ? record.items
     : [
-        ['Jenis kue', record.cake, rupiah(record.basePrice)],
-        ['Kue dasar', record.sponge, record.spongeExtra ? rupiah(record.spongeExtra) : '0'],
-        ['Rasa kue', record.flavour, record.flavourExtra ? rupiah(record.flavourExtra) : '0'],
-        ['Tulisan di kue', record.text || '-'],
+        {
+          cake: record.cake,
+          basePrice: record.basePrice,
+          quantity: 1,
+          sponge: record.sponge,
+          spongeExtra: record.spongeExtra,
+          flavour: record.flavour,
+          flavourExtra: record.flavourExtra,
+          theme: record.theme,
+          color: record.color,
+          text: record.text,
+          referenceImageUrl: record.reference,
+        },
       ]
 
-  return [
-    ...itemRows,
-    ['Tema/warna', [record.theme, record.color].filter(Boolean).join('/'), '0'],
-    ...(!items || items.length <= 1 ? [['Referensi desain', record.reference || '-']] : []),
-    ['Tanggal penerimaan', record.formattedDate || formatOrderDate(record.date)],
-    ['Jam', formatOrderTime(record.time)],
-    ['Jenis penerimaan', record.method],
-    ['Alamat', record.address || '-'],
-    ['Catatan tambahan', record.note || '-'],
+  const cakeNodes = normalizedItems.map((it, idx) => {
+    const qty = Math.max(1, Number(it.quantity) || 1)
+    const basePrice = Number(it.basePrice || 0)
+    const spongeTotal = Number(it.spongeExtra || 0) * qty
+    const flavourTotal = Number(it.flavourExtra || 0) * qty
+    const itemTheme = (it.theme && String(it.theme).trim())
+      || themesByCake[idx + 1]
+      || (normalizedItems.length === 1 ? record.theme : '')
+    const itemColor = it.color && it.color !== '-' ? it.color : (normalizedItems.length === 1 ? record.color : '')
+    const themeColor = [itemTheme, itemColor].filter((v) => v && String(v).trim() && String(v).trim() !== '-').join('/')
+    const refInfo = formatReferenceSummary(it.referenceImageUrl || (normalizedItems.length === 1 ? record.reference : ''))
+    const itemNote = it.note && String(it.note).trim() && String(it.note).trim() !== '-' ? String(it.note).trim() : ''
+
+    const children = [
+      {
+        key: `cake-${idx}-sponge`,
+        label: 'Kue Dasar',
+        value: it.sponge || '-',
+        amount: spongeTotal ? rupiah(spongeTotal) : '0',
+      },
+      {
+        key: `cake-${idx}-flavour`,
+        label: 'Rasa Kue',
+        value: it.flavour || '-',
+        amount: flavourTotal ? rupiah(flavourTotal) : '0',
+      },
+      {
+        key: `cake-${idx}-theme`,
+        label: 'Tema/Warna',
+        value: themeColor || '-',
+        amount: '0',
+      },
+      {
+        key: `cake-${idx}-text`,
+        label: 'Tulisan di Kue',
+        value: it.text && it.text !== '-' ? it.text : '-',
+      },
+    ]
+
+    if (refInfo) {
+      children.push({
+        key: `cake-${idx}-reference`,
+        label: 'Referensi Desain',
+        ...refInfo,
+      })
+    }
+
+    if (itemNote) {
+      children.push({
+        key: `cake-${idx}-note`,
+        label: 'Catatan Tambahan',
+        value: itemNote,
+      })
+    }
+
+    return {
+      key: `cake-${idx + 1}`,
+      label: `Kue #${idx + 1}`,
+      value: qty > 1 ? `${it.cake} (×${qty})` : (it.cake || '-'),
+      amount: rupiah(basePrice * qty),
+      children,
+    }
+  })
+
+  const rows = [
+    {
+      key: 'customer-name',
+      label: 'Nama Pemesan',
+      value: record.customerName?.trim() || '-',
+    },
+    {
+      key: 'customer-contact',
+      label: 'Kontak Pemesan',
+      children: [
+        {
+          key: 'customer-phone',
+          label: 'Nomor HP',
+          value: record.customerPhone?.trim() || '-',
+        },
+        {
+          key: 'customer-email',
+          label: 'Alamat Email',
+          value: record.customerEmail?.trim() || '-',
+        },
+      ],
+    },
+    {
+      key: 'ordered-products',
+      label: 'Produk yang Dipesan',
+      children: cakeNodes,
+    },
+    {
+      key: 'pickup-date',
+      label: 'Tanggal Penerimaan',
+      value: record.formattedDate || formatOrderDate(record.date),
+    },
+    {
+      key: 'pickup-time',
+      label: 'Jam Penerimaan',
+      value: formatOrderTime(record.time),
+    },
+    {
+      key: 'delivery-method',
+      label: 'Jenis Penerimaan',
+      value: record.method || '-',
+    },
+    {
+      key: 'delivery-address',
+      label: 'Alamat',
+      value: record.address?.trim() || '-',
+    },
   ]
+
+  if (generalNote) {
+    rows.push({
+      key: 'general-note',
+      label: 'Catatan Tambahan',
+      value: generalNote,
+    })
+  }
+
+  return rows
 }
 
 export function getOrderSteps(record, current) {

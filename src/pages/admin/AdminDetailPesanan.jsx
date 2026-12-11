@@ -13,6 +13,7 @@ import {
   getAdminOrders,
   updateAdminOrder,
 } from "../../services/adminPesanan";
+import { extractPerCakeThemesAndNote } from "../../utils/orderStatus";
 
 const backendToAdminStatus = {
   pending_confirmation: "konfirmasi",
@@ -125,8 +126,12 @@ function mapRawOrderToDetail(raw) {
     });
   });
 
+  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(
+    raw.customer_notes,
+  );
+
   let itemsAndOptionsTotal = 0;
-  const itemRows = items.flatMap((it, idx) => {
+  const cakeChildren = items.map((it, idx) => {
     const opts = Array.isArray(it.options) ? it.options : [];
     const spongeOpt = opts.find((o) =>
       ["base_cake", "sponge", "base"].includes(
@@ -147,44 +152,77 @@ function mapRawOrderToDetail(raw) {
     const flavourTotal = flavourPrice * qty;
     itemsAndOptionsTotal += itemBaseTotal + spongeTotal + flavourTotal;
 
-    const suffix = items.length > 1 ? ` (Kue #${idx + 1})` : "";
     const cakeLabel = formatItemCakeLabel(it);
     const cakeDisplay = qty > 1 ? `${cakeLabel} (×${qty})` : cakeLabel;
-    const themeColor = [raw.occasion_type, it.dominant_color]
+    const itemTheme =
+      themesByCake[idx + 1] || (items.length === 1 ? raw.occasion_type : "");
+    const themeColor = [itemTheme, it.dominant_color]
       .filter((v) => v && String(v).trim() && String(v).trim() !== "-")
       .join("/");
 
-    return [
+    const itemRefUrls = String(it.reference_image_url || "")
+      .split(",")
+      .map((u) => resolveAttachmentUrl(u))
+      .filter(Boolean);
+    const itemNote =
+      it.note && String(it.note).trim() && String(it.note).trim() !== "-"
+        ? String(it.note).trim()
+        : "";
+
+    const children = [
       {
-        key: `cake-${idx}`,
-        label: `Jenis kue${suffix}`,
-        value: cakeDisplay,
-        amount: formatRp(itemBaseTotal),
-      },
-      {
-        key: `sponge-${idx}`,
-        label: `Kue dasar${suffix}`,
+        key: `cake-${idx}-sponge`,
+        label: "Kue Dasar",
         value: spongeOpt?.name || "-",
         amount: spongeTotal > 0 ? formatRp(spongeTotal) : "0",
       },
       {
-        key: `flavour-${idx}`,
-        label: `Rasa kue${suffix}`,
+        key: `cake-${idx}-flavour`,
+        label: "Rasa Kue",
         value: flavourOpt?.name || "-",
         amount: flavourTotal > 0 ? formatRp(flavourTotal) : "0",
       },
       {
-        key: `theme-${idx}`,
-        label: `Tema/warna${suffix}`,
+        key: `cake-${idx}-theme`,
+        label: "Tema/Warna",
         value: themeColor || "-",
         amount: "0",
       },
       {
-        key: `text-${idx}`,
-        label: `Tulisan di kue${suffix}`,
+        key: `cake-${idx}-text`,
+        label: "Tulisan di Kue",
         value: it.cake_text?.trim() || "-",
       },
     ];
+
+    if (itemRefUrls.length > 0) {
+      children.push({
+        key: `cake-${idx}-reference`,
+        label: "Referensi Desain",
+        value:
+          itemRefUrls.length === 1
+            ? extractFileName(itemRefUrls[0], idx)
+            : `${itemRefUrls.length} foto referensi`,
+        href: itemRefUrls[0],
+        isReferenceLink: true,
+      });
+    }
+
+    if (itemNote) {
+      children.push({
+        key: `cake-${idx}-note`,
+        label: "Catatan Tambahan",
+        value: itemNote,
+      });
+    }
+
+    return {
+      key: `cake-${idx + 1}`,
+      label: `Kue #${idx + 1}`,
+      value: cakeDisplay,
+      amount: formatRp(itemBaseTotal),
+      children,
+    };
   });
 
   const shippingFee = Number(raw.shipping_fee || 0);
@@ -194,42 +232,43 @@ function mapRawOrderToDetail(raw) {
   const invoiceRows = [
     {
       key: "customer-name",
-      label: "Nama pemesan",
+      label: "Nama Pemesan",
       value: raw.customer_name?.trim() || "-",
     },
     {
       key: "customer-contact",
-      label: "Kontak pemesan",
-      value:
-        [raw.customer_phone, raw.customer_email]
-          .filter((v) => v && String(v).trim())
-          .join(" · ") || "-",
+      label: "Kontak Pemesan",
+      children: [
+        {
+          key: "customer-phone",
+          label: "Nomor HP",
+          value: raw.customer_phone?.trim() || "-",
+        },
+        {
+          key: "customer-email",
+          label: "Alamat Email",
+          value: raw.customer_email?.trim() || "-",
+        },
+      ],
     },
-    ...itemRows,
     {
-      key: "references",
-      label: "Referensi desain",
-      value:
-        references.length === 0
-          ? "-"
-          : references.length === 1
-            ? references[0].fileName
-            : `${references.length} foto referensi`,
-      isReferenceLink: references.length > 0,
+      key: "ordered-products",
+      label: "Produk yang Dipesan",
+      children: cakeChildren,
     },
     {
       key: "pickup-date",
-      label: "Tanggal penerimaan",
+      label: "Tanggal Penerimaan",
       value: formatDateIndo(raw.delivery_date_iso || raw.delivery_date),
     },
     {
       key: "pickup-time",
-      label: "Jam",
+      label: "Jam Penerimaan",
       value: formatTimeIndo(raw.delivery_time),
     },
     {
       key: "delivery-method",
-      label: "Jenis penerimaan",
+      label: "Jenis Penerimaan",
       value:
         raw.delivery_method === "self_pickup" ? "Ambil Sendiri" : "Kurir",
       amount: shippingFee > 0 ? formatRp(shippingFee) : "0",
@@ -239,12 +278,15 @@ function mapRawOrderToDetail(raw) {
       label: "Alamat",
       value: raw.delivery_address?.trim() || "-",
     },
-    {
-      key: "customer-notes",
-      label: "Catatan tambahan",
-      value: raw.customer_notes?.trim() || "-",
-    },
   ];
+
+  if (generalNote) {
+    invoiceRows.push({
+      key: "general-note",
+      label: "Catatan Tambahan",
+      value: generalNote,
+    });
+  }
 
   const orderCode = (raw.order_code || raw.id || "").toUpperCase();
   const displayId = orderCode.startsWith("#") ? orderCode : `#${orderCode}`;

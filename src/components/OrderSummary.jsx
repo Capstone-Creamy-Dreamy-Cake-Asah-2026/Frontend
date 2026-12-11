@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useOrder } from "../context/order.js";
 import { rupiah } from "../data/format.js";
+import { extractPerCakeThemesAndNote } from "../utils/orderStatus.js";
 
 const dateText = (d) =>
   d
@@ -36,6 +37,255 @@ async function copyText(text) {
   }
 }
 
+const GRID_BY_LEVEL = {
+  0: "md:grid-cols-[180px_minmax(0,1fr)_auto]",
+  1: "md:grid-cols-[160px_minmax(0,1fr)_auto]",
+  2: "md:grid-cols-[140px_minmax(0,1fr)_auto]",
+};
+
+function buildContextSummaryRows({
+  order,
+  itemSummaries,
+  size,
+  spongeExtra,
+  flavourExtra,
+}) {
+  const { generalNote } = extractPerCakeThemesAndNote(order.note);
+
+  const rawItems =
+    Array.isArray(itemSummaries) && itemSummaries.length > 0
+      ? itemSummaries.map(({ item, size: itemSize, spongeExtra: spEx, flavourExtra: flEx, quantity }) => ({
+          cake: itemSize?.label || "-",
+          basePrice: Number(itemSize?.price || 0),
+          quantity: Math.max(1, Number(quantity) || 1),
+          sponge: item.sponge,
+          spongeExtra: Number(spEx || 0),
+          flavour: item.flavour,
+          flavourExtra: Number(flEx || 0),
+          theme: item.theme,
+          color: item.color,
+          text: item.text,
+          reference:
+            (Array.isArray(item.files) && item.files.length ? item.files.join(", ") : "") ||
+            item.referenceImage ||
+            item.reference ||
+            "",
+          note: item.note,
+        }))
+      : [
+          {
+            cake: size?.label || "-",
+            basePrice: Number(size?.price || 0),
+            quantity: 1,
+            sponge: order.sponge,
+            spongeExtra: Number(spongeExtra || 0),
+            flavour: order.flavour,
+            flavourExtra: Number(flavourExtra || 0),
+            theme: order.theme,
+            color: order.color,
+            text: order.text,
+            reference:
+              (Array.isArray(order.files) && order.files.length ? order.files.join(", ") : "") ||
+              order.referenceImage ||
+              order.reference ||
+              "",
+            note: "",
+          },
+        ];
+
+  const cakeNodes = rawItems.map((it, idx) => {
+    const qty = it.quantity;
+    const spongeTotal = it.spongeExtra * qty;
+    const flavourTotal = it.flavourExtra * qty;
+    const themeColor = [it.theme, it.color]
+      .filter((v) => v && String(v).trim() && String(v).trim() !== "-")
+      .join("/");
+    const refText = String(it.reference || "").trim();
+    const isRefUrl = /^https?:\/\//i.test(refText);
+    const itemNote =
+      it.note && String(it.note).trim() && String(it.note).trim() !== "-"
+        ? String(it.note).trim()
+        : "";
+
+    const children = [
+      {
+        key: `ctx-cake-${idx}-sponge`,
+        label: "Kue Dasar",
+        value: it.sponge || "-",
+        amount: spongeTotal ? rupiah(spongeTotal) : "0",
+      },
+      {
+        key: `ctx-cake-${idx}-flavour`,
+        label: "Rasa Kue",
+        value: it.flavour || "-",
+        amount: flavourTotal ? rupiah(flavourTotal) : "0",
+      },
+      {
+        key: `ctx-cake-${idx}-theme`,
+        label: "Tema/Warna",
+        value: themeColor || "-",
+        amount: "0",
+      },
+      {
+        key: `ctx-cake-${idx}-text`,
+        label: "Tulisan di Kue",
+        value: it.text?.trim() || "-",
+      },
+    ];
+
+    if (refText && refText !== "-") {
+      children.push({
+        key: `ctx-cake-${idx}-reference`,
+        label: "Referensi Desain",
+        value: isRefUrl ? "Lihat referensi desain" : refText,
+        ...(isRefUrl ? { href: refText, externalLinkLabel: "Lihat referensi desain" } : {}),
+      });
+    }
+
+    if (itemNote) {
+      children.push({
+        key: `ctx-cake-${idx}-note`,
+        label: "Catatan Tambahan",
+        value: itemNote,
+      });
+    }
+
+    return {
+      key: `ctx-cake-${idx + 1}`,
+      label: `Kue #${idx + 1}`,
+      value: qty > 1 ? `${it.cake} (×${qty})` : it.cake,
+      amount: rupiah(it.basePrice * qty),
+      children,
+    };
+  });
+
+  const rows = [
+    {
+      key: "customer-name",
+      label: "Nama Pemesan",
+      value: order.name?.trim() || "-",
+    },
+    {
+      key: "customer-contact",
+      label: "Kontak Pemesan",
+      children: [
+        {
+          key: "customer-phone",
+          label: "Nomor HP",
+          value: order.whatsapp?.trim() || "-",
+        },
+        {
+          key: "customer-email",
+          label: "Alamat Email",
+          value: order.email?.trim() || "-",
+        },
+      ],
+    },
+    {
+      key: "ordered-products",
+      label: "Produk yang Dipesan",
+      children: cakeNodes,
+    },
+    {
+      key: "pickup-date",
+      label: "Tanggal Penerimaan",
+      value: dateText(order.date),
+    },
+    {
+      key: "pickup-time",
+      label: "Jam Penerimaan",
+      value: order.time ? `${order.time.replace(":", ".")} WIB` : "-",
+    },
+    {
+      key: "delivery-method",
+      label: "Jenis Penerimaan",
+      value: order.method || "-",
+    },
+    {
+      key: "delivery-address",
+      label: "Alamat",
+      value: order.address?.trim() || "-",
+    },
+  ];
+
+  if (generalNote) {
+    rows.push({
+      key: "general-note",
+      label: "Catatan Tambahan",
+      value: generalNote,
+    });
+  }
+
+  return rows;
+}
+
+function SummaryNode({ node, level = 0 }) {
+  const { label, value, amount, href, externalLinkLabel, children } = node;
+  const hasChildren = Array.isArray(children) && children.length > 0;
+  const isGroupOnly = value === undefined;
+  const isUrl = typeof href === "string" && /^https?:\/\//i.test(href.trim());
+  const desktopGridClass = GRID_BY_LEVEL[Math.min(level, 2)];
+  const labelWeightClass = level === 0 || hasChildren ? "font-semibold" : "font-normal";
+
+  return (
+    <div>
+      {isGroupOnly ? (
+        <div className="text-xs font-semibold md:text-sm">{label}</div>
+      ) : (
+        <div className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 ${desktopGridClass} md:gap-x-4 md:gap-y-0`}>
+          <div className={`col-start-1 row-start-1 min-w-0 text-xs ${labelWeightClass} md:text-sm`}>
+            {label}
+          </div>
+          <div className="col-span-2 row-start-2 min-w-0 break-words text-xs font-medium md:col-span-1 md:col-start-2 md:row-start-1 md:text-sm md:font-normal">
+            {isUrl ? (
+              <a
+                href={href.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-primary underline decoration-primary/60 underline-offset-2 transition hover:text-primary-hover"
+              >
+                <span>{externalLinkLabel || "Lihat referensi desain"}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              value || "-"
+            )}
+          </div>
+          {amount !== undefined && (
+            <div className="col-start-2 row-start-1 min-w-0 whitespace-nowrap text-right text-xs font-bold md:col-start-3 md:text-sm">
+              {amount}
+            </div>
+          )}
+        </div>
+      )}
+
+      {hasChildren && (
+        <ul role="list" className="mt-0.5">
+          {children.map((child, index) => {
+            const isLast = index === children.length - 1;
+            const connectorClass = [
+              "relative pl-5 pt-1.5",
+              "before:pointer-events-none before:absolute before:left-1.5 before:w-px before:bg-primary/25",
+              isLast
+                ? index === 0
+                  ? "before:top-1 before:h-[11px]"
+                  : "before:top-0 before:h-[15px]"
+                : `${index === 0 ? "before:top-1" : "before:top-0"} before:bottom-0`,
+              "after:pointer-events-none after:absolute after:left-1.5 after:top-[15px] after:h-px after:w-[9px] after:bg-primary/25",
+            ].join(" ");
+
+            return (
+              <li key={child.key ?? `${child.label}-${index}`} className={connectorClass}>
+                <SummaryNode node={child} level={level + 1} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export default function OrderSummary({
   totalLabel,
   total,
@@ -45,7 +295,7 @@ export default function OrderSummary({
   orderIdNotice = null,
   summaryRows,
 }) {
-  const { order, size, spongeExtra, flavourExtra } = useOrder();
+  const { order, itemSummaries, size, spongeExtra, flavourExtra } = useOrder();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
 
@@ -58,68 +308,22 @@ export default function OrderSummary({
 
   const rows = summaryRows
     ? [...summaryRows]
-    : [
-        ["Jenis kue", size.label, rupiah(size.price)],
-        ["Kue dasar", order.sponge, spongeExtra ? rupiah(spongeExtra) : "0"],
-        ["Rasa kue", order.flavour, flavourExtra ? rupiah(flavourExtra) : "0"],
-        [
-          "Tema/warna",
-          [order.theme, order.color].filter(Boolean).join("/"),
-          "0",
-        ],
-        ["Tulisan di kue", order.text || "-"],
-        ["Referensi desain", order.files.join(", ") || order.reference || "-"],
-        ["Tanggal penerimaan", dateText(order.date)],
-        ["Jam", order.time ? `${order.time.replace(":", ".")} WIB` : "-"],
-        ["Jenis penerimaan", order.method],
-        ["Alamat", order.address || "-"],
-        ["Catatan tambahan", order.note || "-"],
-      ];
-  if (extra)
-    rows.push([
-      "Tambahan lain",
-      "Kesulitan desain, warna, dan dekorasi",
-      rupiah(extra),
-    ]);
+    : buildContextSummaryRows({
+        order,
+        itemSummaries,
+        size,
+        spongeExtra,
+        flavourExtra,
+      });
+  if (extra) {
+    rows.push({
+      key: "extra-fee",
+      label: "Tambahan lain",
+      value: "Kesulitan desain, warna, dan dekorasi",
+      amount: rupiah(extra),
+    });
+  }
   const displayOrderId = orderIdOverride ?? (order.id || "C-12345");
-  const groupedRows = rows.filter((row) => row[3]?.group);
-  const commonRows = rows.filter((row) => !row[3]?.group);
-  const itemGroups = [...new Set(groupedRows.map((row) => row[3].group))];
-
-  const renderRow = ([label, value, price], index, prefix) => {
-    const isReference = label === "Referensi desain";
-    const isUrl =
-      typeof value === "string" && /^https?:\/\//i.test(value.trim());
-
-    return (
-      <div
-        key={`${prefix}-${label}-${index}`}
-        className="grid grid-cols-[1fr_auto] gap-x-3 md:grid-cols-[1fr_1.4fr_7rem]"
-      >
-        <dt className="text-xs md:text-sm">{label}</dt>
-        <dd className="col-start-1 break-words text-xs md:col-start-2 md:text-sm">
-          {isReference && isUrl ? (
-            <a
-              href={value.trim()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-primary underline decoration-primary/60 underline-offset-2 transition hover:text-primary-hover"
-            >
-              <span>Lihat referensi desain</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            value || "-"
-          )}
-        </dd>
-        {price !== undefined && (
-          <dd className="col-start-2 row-start-1 text-right font-bold md:col-start-3">
-            {price}
-          </dd>
-        )}
-      </div>
-    );
-  };
 
   const handleCopy = async () => {
     const ok = await copyText(displayOrderId);
@@ -192,39 +396,11 @@ export default function OrderSummary({
         className="rounded-2xl border border-primary bg-white p-4"
       >
         <h2 className="mb-3 font-bold">RINCIAN PESANAN</h2>
-        {itemGroups.length > 0 && (
-          <div className="space-y-3">
-            {itemGroups.map((group) => {
-              const groupRows = groupedRows.filter(
-                (row) => row[3].group === group,
-              );
-              return (
-                <dl
-                  key={group}
-                  className="space-y-2 rounded-xl border border-blush bg-soft/40 p-3"
-                >
-                  <dt className="text-sm font-extrabold text-primary">
-                    Kue #{group}
-                  </dt>
-                  {groupRows.map((row, index) =>
-                    renderRow(row, index, `cake-${group}`),
-                  )}
-                </dl>
-              );
-            })}
-          </div>
-        )}
-        {commonRows.length > 0 && (
-          <dl
-            className={
-              itemGroups.length > 0
-                ? "mt-3 space-y-2 border-t border-blush pt-3"
-                : "space-y-2"
-            }
-          >
-            {commonRows.map((row, index) => renderRow(row, index, "common"))}
-          </dl>
-        )}
+        <div className="flex flex-col gap-2.5">
+          {rows.map((row, index) => (
+            <SummaryNode key={row.key ?? `${row.label}-${index}`} node={row} level={0} />
+          ))}
+        </div>
         <p className="mt-4 flex justify-between font-bold">
           <span>{totalLabel}</span>
           <span>{rupiah(total)}</span>
