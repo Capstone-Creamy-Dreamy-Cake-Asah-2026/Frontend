@@ -66,13 +66,22 @@ function AdminApp() {
   }
   const animateSidebar = pathname === sidebarAnimationPath
 
-  const handleNavigate = (key) => {
+  const handleNavigate = (key, param) => {
     if (key === 'menu') {
       if (pathname === '/admin/menu') {
         navigate(state?.from || '/admin')
       } else {
         navigate('/admin/menu', { state: { from: pathname } })
       }
+      return
+    }
+    if (key === 'detail-pesanan' && param) {
+      try {
+        sessionStorage.setItem('adminLastOrderId', String(param))
+      } catch {
+        // abaikan jika sessionStorage diblokir
+      }
+      navigate(`/admin/pesanan/detail/${encodeURIComponent(param)}`)
       return
     }
     const path = adminPaths[key]
@@ -105,6 +114,14 @@ function AdminApp() {
       />
       <Route
         path="pesanan/detail"
+        element={
+          <RequireAdmin>
+            <AdminDetailPesanan onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />
+          </RequireAdmin>
+        }
+      />
+      <Route
+        path="pesanan/detail/:orderId"
         element={
           <RequireAdmin>
             <AdminDetailPesanan onNavigate={handleNavigate} onLogout={handleLogout} animateSidebar={animateSidebar} />

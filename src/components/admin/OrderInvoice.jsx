@@ -8,17 +8,17 @@ export default function OrderInvoice({ rows, estimate, mobileEstimate = estimate
       <h2 className="text-sm font-bold lg:pb-2 lg:text-base">RINCIAN PESANAN</h2>
 
       <dl className="admin-stagger flex flex-col gap-2.5 lg:gap-2">
-        {rows.map((row) => {
+        {rows.map((row, index) => {
           const { label, value, amount, isReferenceLink } = isDesktop ? row : { ...row, ...row.mobile };
 
           return (
             <div
-              key={row.label}
+              key={row.key ?? `${row.label}-${index}`}
               className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 lg:grid-cols-3 lg:gap-x-4 lg:gap-y-0"
             >
               <dt className="col-start-1 row-start-1 min-w-0 text-xs lg:text-sm">{label}</dt>
               <dd className="col-span-2 row-start-2 min-w-0 break-words font-medium lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:font-normal">
-                {isReferenceLink ? (
+                {isReferenceLink && referenceHref ? (
                   <a href={referenceHref} target="_blank" rel="noreferrer" className="lg:underline">
                     {value}
                   </a>

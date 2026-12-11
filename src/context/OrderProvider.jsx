@@ -93,11 +93,35 @@ export default function OrderProvider({ children }) {
         setFlavours(customOpts.flavours)
         setRawOptions(customOpts.rawOptions)
 
-        if (apiProducts.length) {
+        if (apiProducts.length || customOpts.sponges.length || customOpts.flavours.length) {
           setOrder((prev) => {
             const updatedItems = prev.items.map((item) => {
-              const exists = apiProducts.some((p) => p.id === item.productId)
-              return exists ? item : { ...item, productId: apiProducts[0].id, sizeIndex: 0 }
+              let next = item
+              if (apiProducts.length) {
+                const exists = apiProducts.some((p) => p.id === next.productId)
+                if (!exists) {
+                  next = { ...next, productId: apiProducts[0].id, sizeIndex: 0 }
+                }
+              }
+              if (customOpts.sponges.length) {
+                const matchedSponge = customOpts.sponges.find(
+                  (s) => s.name.toLowerCase() === String(next.sponge || '').toLowerCase()
+                )
+                const nextSponge = matchedSponge ? matchedSponge.name : customOpts.sponges[0].name
+                if (nextSponge !== next.sponge) {
+                  next = { ...next, sponge: nextSponge }
+                }
+              }
+              if (customOpts.flavours.length) {
+                const matchedFlavour = customOpts.flavours.find(
+                  (f) => f.name.toLowerCase() === String(next.flavour || '').toLowerCase()
+                )
+                const nextFlavour = matchedFlavour ? matchedFlavour.name : customOpts.flavours[0].name
+                if (nextFlavour !== next.flavour) {
+                  next = { ...next, flavour: nextFlavour }
+                }
+              }
+              return next
             })
             return { ...prev, items: updatedItems }
           })

@@ -21,6 +21,8 @@ export function mapBackendStatus(backendStatus) {
       return 'paid';
     case 'ready':
       return 'ready';
+    case 'shipped':
+      return 'shipped';
     case 'completed':
       return 'completed';
     case 'cancelled':
@@ -114,12 +116,14 @@ export async function submitOrderToBackend({ order, itemSummaries, products = []
   const themes = itemSummaries.map(({ item }) => item.theme).filter(Boolean);
   const occasionSummary = [...new Set(themes)].join(', ');
 
-  const itemNotes = itemSummaries
-    .map(({ index, item, product }) =>
-      item.theme ? `Kue #${index + 1} (${product.name}): tema ${item.theme}` : ''
-    )
-    .filter(Boolean);
-  const combinedNotes = [order.note, ...itemNotes].filter(Boolean).join(' | ');
+  const itemNotes = itemSummaries.length > 1
+    ? itemSummaries
+        .map(({ index, item, product }) =>
+          item.theme ? `Kue #${index + 1} (${product.name}): tema ${item.theme}` : ''
+        )
+        .filter(Boolean)
+    : [];
+  const combinedNotes = [order.note?.trim(), ...itemNotes].filter(Boolean).join(' | ');
 
   const payloadItems = itemSummaries.map(({ item, product, size }) => {
     // Pastikan productId & variantId adalah UUID asli dari Supabase (fallback cari berdasarkan nama jika ID lama masih 'bento')
@@ -137,8 +141,12 @@ export async function submitOrderToBackend({ order, itemSummaries, products = []
       );
     }
 
-    const spongeObj = sponges.find((s) => s.name === item.sponge);
-    const flavourObj = flavours.find((f) => f.name === item.flavour);
+    const spongeObj = sponges.find(
+      (s) => s.name.toLowerCase() === String(item.sponge || '').toLowerCase()
+    );
+    const flavourObj = flavours.find(
+      (f) => f.name.toLowerCase() === String(item.flavour || '').toLowerCase()
+    );
 
     const options = [];
     if (spongeObj && isUuid(spongeObj.id)) {
@@ -163,6 +171,7 @@ export async function submitOrderToBackend({ order, itemSummaries, products = []
       quantity: qty,
       dominantColor: item.color || 'Cerah',
       cakeText: item.text || '',
+      referenceImageUrl: item.referenceImage || '',
       unitPrice,
       subtotal: unitPrice * qty,
       options,
