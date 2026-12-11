@@ -105,28 +105,8 @@ function mapRawOrderToDetail(raw) {
   const items = Array.isArray(raw.items) ? raw.items : [];
   const adminStatus = backendToAdminStatus[raw.order_status] || "konfirmasi";
 
-  const seenUrls = new Set();
-  const references = [];
-  items.forEach((it) => {
-    const rawUrls = String(it.reference_image_url || "")
-      .split(",")
-      .map((u) => resolveAttachmentUrl(u))
-      .filter(Boolean);
-    rawUrls.forEach((src) => {
-      if (seenUrls.has(src)) return;
-      seenUrls.add(src);
-      const idx = references.length;
-      references.push({
-        id: `ref-${idx}`,
-        fileName: extractFileName(src, idx),
-        src,
-        alt: `Referensi desain ${idx + 1}`,
-      });
-    });
-  });
-
   let itemsAndOptionsTotal = 0;
-  const itemRows = items.flatMap((it, idx) => {
+  const cakeGroups = items.map((it, idx) => {
     const opts = Array.isArray(it.options) ? it.options : [];
     const spongeOpt = opts.find((o) =>
       ["base_cake", "sponge", "base"].includes(
@@ -147,51 +127,80 @@ function mapRawOrderToDetail(raw) {
     const flavourTotal = flavourPrice * qty;
     itemsAndOptionsTotal += itemBaseTotal + spongeTotal + flavourTotal;
 
-    const suffix = items.length > 1 ? ` (Kue #${idx + 1})` : "";
     const cakeLabel = formatItemCakeLabel(it);
     const cakeDisplay = qty > 1 ? `${cakeLabel} (×${qty})` : cakeLabel;
     const themeColor = [raw.occasion_type, it.dominant_color]
       .filter((v) => v && String(v).trim() && String(v).trim() !== "-")
       .join("/");
 
-    return [
+    const seenUrls = new Set();
+    const references = String(it.reference_image_url || "")
+      .split(",")
+      .map((url) => resolveAttachmentUrl(url))
+      .filter((src) => {
+        if (!src || seenUrls.has(src)) return false;
+        seenUrls.add(src);
+        return true;
+      })
+      .map((src, referenceIndex) => ({
+        id: `cake-${idx}-ref-${referenceIndex}`,
+        fileName: extractFileName(src, referenceIndex),
+        src,
+        alt: `Referensi kue ${idx + 1}, gambar ${referenceIndex + 1}`,
+      }));
+
+    return {
+      id: `cake-${idx}`,
+      title: `Kue #${idx + 1}`,
+      cakeName: cakeDisplay,
+      references,
+      rows: [
       {
-        key: `cake-${idx}`,
-        label: `Jenis kue${suffix}`,
+        key: "cake-type",
+        label: "Jenis kue",
         value: cakeDisplay,
         amount: formatRp(itemBaseTotal),
       },
       {
-        key: `sponge-${idx}`,
-        label: `Kue dasar${suffix}`,
+        key: "sponge",
+        label: "Kue dasar",
         value: spongeOpt?.name || "-",
         amount: spongeTotal > 0 ? formatRp(spongeTotal) : "0",
       },
       {
-        key: `flavour-${idx}`,
-        label: `Rasa kue${suffix}`,
+        key: "flavour",
+        label: "Rasa kue",
         value: flavourOpt?.name || "-",
         amount: flavourTotal > 0 ? formatRp(flavourTotal) : "0",
       },
       {
-        key: `theme-${idx}`,
-        label: `Tema/warna${suffix}`,
+        key: "theme",
+        label: "Tema/warna",
         value: themeColor || "-",
         amount: "0",
       },
       {
-        key: `text-${idx}`,
-        label: `Tulisan di kue${suffix}`,
+        key: "text",
+        label: "Tulisan di kue",
         value: it.cake_text?.trim() || "-",
       },
-    ];
+      {
+        key: "references",
+        label: "Referensi desain",
+        value:
+          references.length === 0
+            ? "Belum ada"
+            : `${references.length} gambar referensi`,
+      },
+      ],
+    };
   });
 
   const shippingFee = Number(raw.shipping_fee || 0);
   const additionalFee = Number(raw.additional_fee || 0);
   const totalExtra = additionalFee + shippingFee;
 
-  const invoiceRows = [
+  const customerRows = [
     {
       key: "customer-name",
       label: "Nama pemesan",
@@ -205,18 +214,9 @@ function mapRawOrderToDetail(raw) {
           .filter((v) => v && String(v).trim())
           .join(" · ") || "-",
     },
-    ...itemRows,
-    {
-      key: "references",
-      label: "Referensi desain",
-      value:
-        references.length === 0
-          ? "-"
-          : references.length === 1
-            ? references[0].fileName
-            : `${references.length} foto referensi`,
-      isReferenceLink: references.length > 0,
-    },
+  ];
+
+  const deliveryRows = [
     {
       key: "pickup-date",
       label: "Tanggal penerimaan",
@@ -259,8 +259,9 @@ function mapRawOrderToDetail(raw) {
     estimate: formatRp(itemsAndOptionsTotal),
     mobileEstimate: formatRp(itemsAndOptionsTotal),
     priceSent: raw.order_status !== "pending_confirmation",
-    references,
-    invoiceRows,
+    cakeGroups,
+    customerRows,
+    deliveryRows,
   };
 }
 
@@ -451,11 +452,6 @@ export default function AdminDetailPesanan({
           </div>
         </div>
 
-        <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:mt-[54px] lg:items-center lg:text-xl lg:leading-[1.45]">
-          <p>ID Pesanan</p>
-          <p>{loading ? "Memuat..." : detail?.id || "-"}</p>
-        </div>
-
         {errorMsg && !loading ? (
           <div className="mt-4">
             <Notice>{errorMsg}</Notice>
@@ -469,16 +465,24 @@ export default function AdminDetailPesanan({
             }`}
           >
             <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:items-center lg:text-xl lg:leading-[1.45]">
+                <p>ID Pesanan</p>
+                <p>{loading ? "Memuat..." : detail?.id || "-"}</p>
+              </div>
               <OrderInvoice
-                rows={detail.invoiceRows}
+                customerRows={detail.customerRows}
+                cakeGroups={detail.cakeGroups}
+                deliveryRows={detail.deliveryRows}
                 estimate={detail.estimate}
                 mobileEstimate={detail.mobileEstimate}
-                referenceHref={detail.references[0]?.src}
               />
-              <ReferenceGallery references={detail.references} />
+              <ReferenceGallery cakeGroups={detail.cakeGroups} />
             </div>
 
-            <div className="flex min-w-0 flex-col gap-4">
+            <aside
+              aria-label="Pengelolaan pesanan"
+              className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4"
+            >
               <PriceConfirmationCard
                 basePrice={basePrice}
                 extraFee={extraFee}
@@ -500,7 +504,7 @@ export default function AdminDetailPesanan({
                     : "Perubahan status aktif setelah pembayaran terkonfirmasi."}
                 </Notice>
               )}
-            </div>
+            </aside>
           </div>
         )}
 

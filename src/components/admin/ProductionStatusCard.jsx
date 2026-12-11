@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import ikonRefresh from '../../assets/admin/ikon-refresh.svg';
+import DropdownSelect from '../DropdownSelect';
 import { PRODUCTION_STATUS_LABELS, STATUS_CLASS } from './statusLabels';
 
 export default function ProductionStatusCard({ status, disabled, onUpdate }) {
   const [draft, setDraft] = useState(status);
+  const statusOptions = Object.entries(PRODUCTION_STATUS_LABELS).map(
+    ([value, label]) => ({ value, label }),
+  );
 
   return (
     <section className="flex flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 lg:gap-4 lg:p-4">
@@ -11,19 +15,29 @@ export default function ProductionStatusCard({ status, disabled, onUpdate }) {
         Status produksi
       </h2>
 
-      <select
-        aria-label="Status produksi"
+      <DropdownSelect
+        label="Status produksi"
         value={draft}
+        options={statusOptions}
+        onChange={setDraft}
         disabled={disabled}
-        onChange={(event) => setDraft(event.target.value)}
-        className={`w-full appearance-none overflow-hidden rounded-full border border-primary px-3 py-3 text-center text-xs font-bold leading-[normal] text-white [text-align-last:center] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed lg:px-[27px] lg:py-2.5 lg:text-base lg:leading-[1.45] ${STATUS_CLASS[draft]}`}
-      >
-        {Object.entries(PRODUCTION_STATUS_LABELS).map(([value, label]) => (
-          <option key={value} value={value} className="text-primary">
-            {label}
-          </option>
-        ))}
-      </select>
+        wrapperClassName="w-full"
+        buttonClassName={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-full border border-primary px-4 py-3 text-sm font-bold text-[#4a1b22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70 lg:px-5 lg:py-2.5 lg:text-base ${STATUS_CLASS[draft]}`}
+        renderIcon={(open) => (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`size-4 shrink-0 text-[#4a1b22] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          >
+            <path d="M5 7.5L10 12.5L15 7.5" />
+          </svg>
+        )}
+      />
 
       <button
         type="button"
