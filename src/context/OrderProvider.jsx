@@ -12,6 +12,7 @@ function createDefaultItem(productId = '') {
     sizeIndex: 0,
     quantity: 1,
     reference: '',
+    referenceImage: '',
     sponge: 'Vanilla',
     flavour: 'Cookies n Cream',
     theme: '',
@@ -66,7 +67,7 @@ function load() {
   }
 }
 
-const ITEM_KEYS = ['productId', 'sizeIndex', 'quantity', 'reference', 'sponge', 'flavour', 'theme', 'color', 'text', 'files']
+const ITEM_KEYS = ['productId', 'sizeIndex', 'quantity', 'reference', 'referenceImage', 'sponge', 'flavour', 'theme', 'color', 'text', 'files']
 
 export default function OrderProvider({ children }) {
   const [order, setOrder] = useState(load)

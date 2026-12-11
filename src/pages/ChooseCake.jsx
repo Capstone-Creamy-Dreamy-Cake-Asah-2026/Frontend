@@ -8,10 +8,35 @@ import { rupiah } from '../data/format.js'
 
 const arrow = 'grid size-8 cursor-pointer place-items-center rounded-full border border-accent text-accent disabled:cursor-default disabled:opacity-40'
 
+function findProductSelection(products, productId, cakeType) {
+  const normalize = (value) => String(value || '').trim().toLowerCase()
+  const normalizedType = normalize(cakeType)
+
+  if (normalizedType) {
+    for (let productIndex = 0; productIndex < products.length; productIndex += 1) {
+      const sizeIndex = (products[productIndex].sizes || []).findIndex(
+        (size) => normalize(size.label) === normalizedType,
+      )
+      if (sizeIndex !== -1) return { productIndex, sizeIndex }
+    }
+  }
+
+  const productIndex = products.findIndex(
+    (product) =>
+      String(product.id) === String(productId) ||
+      normalize(product.name) === normalize(productId),
+  )
+  return productIndex === -1 ? null : { productIndex, sizeIndex: 0 }
+}
+
 export default function ChooseCake() {
-  const { order, update, product, size, products } = useOrder()
+  const { order, update, product, size, products, loadingCatalog } = useOrder()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const jenis = params.get('jenis')
+  const cakeType = params.get('tipe')
+  const ref = params.get('ref')
+  const referenceImage = params.get('foto')
   const [isMobile, setIsMobile] = useState(() => (
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   ))
@@ -25,19 +50,31 @@ export default function ChooseCake() {
 
   const perPage = isMobile ? 5 : 8
   const pageCount = Math.ceil(products.length / perPage)
-  const [page, setPage] = useState(() => {
-    const initialIndex = Math.max(0, products.findIndex((p) => p.id === (params.get('jenis') ?? order.productId)))
-    return Math.floor(initialIndex / perPage)
-  })
-  const safePage = Math.min(page, pageCount - 1)
+  const [page, setPage] = useState(null)
+  const selection = findProductSelection(products, jenis || order.productId, cakeType)
+  const initialPage = Math.floor((selection?.productIndex ?? 0) / perPage)
+  const safePage = Math.min(page ?? initialPage, pageCount - 1)
 
-  // Pilihan dari kartu harga / galeri ikut terbawa lewat URL
-const jenis = params.get('jenis')
-  const ref = params.get('ref')
   useEffect(() => {
-    if (jenis) update({ productId: jenis, sizeIndex: 0, reference: ref ?? '' })
+    if (loadingCatalog) return
+
+    const selection = findProductSelection(products, jenis || order.productId, cakeType)
+    if (selection) {
+      const selectedProduct = products[selection.productIndex]
+      update({
+        productId: selectedProduct.id,
+        sizeIndex: selection.sizeIndex,
+        ...(ref ? { reference: ref } : {}),
+        ...(referenceImage ? { referenceImage } : {}),
+      })
+    } else if (ref) {
+      update({
+        reference: ref,
+        ...(referenceImage ? { referenceImage } : {}),
+      })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jenis, ref])
+  }, [jenis, cakeType, ref, referenceImage, loadingCatalog, products, perPage])
 
   return (
     <PageShell crumbs={[['Custom Kue']]} title="Pilih Jenis Cake dan Ukuran">

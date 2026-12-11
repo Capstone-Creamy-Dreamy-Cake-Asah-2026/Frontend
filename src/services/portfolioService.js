@@ -12,12 +12,40 @@ function formatDateIndo(dateString) {
   });
 }
 
+function parseImageUrls(value) {
+  if (Array.isArray(value)) {
+    return value.filter((url) => typeof url === 'string' && url.trim());
+  }
+  if (typeof value !== 'string' || !value.trim()) return [];
+
+  const raw = value.trim();
+  if (raw.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((url) => typeof url === 'string' && url.trim())
+        : [];
+    } catch {
+      return [];
+    }
+  }
+  if (raw.startsWith('{') && raw.endsWith('}')) {
+    return raw
+      .slice(1, -1)
+      .split(',')
+      .map((url) => url.replace(/^"|"$/g, '').trim())
+      .filter(Boolean);
+  }
+  return [raw];
+}
+
 // Menyamakan struktur response backend ke format yang dipakai WorkCard & WorkDetail
 function mapPortfolioItem(item) {
+  const responseImages = parseImageUrls(item.images);
+  const images =
+    responseImages.length > 0 ? responseImages : parseImageUrls(item.image_url);
   const imageUrl =
-    Array.isArray(item.images) && item.images.length > 0
-      ? item.images[0]
-      : item.image || item.imageUrl || '/img/karya-strawberry.webp';
+    images[0] || item.image || item.imageUrl || '/img/karya-strawberry.webp';
 
   const typeSpec = item.cakeTypeSpec || item.cake_type_spec || item.type || 'Custom Cake';
   const rawDate = item.completionDate || item.completion_date || item.createdAt || '';
@@ -27,7 +55,7 @@ function mapPortfolioItem(item) {
     id: String(item.id),
     name: item.name || 'Kue Tanpa Nama',
     image: imageUrl,
-    images: Array.isArray(item.images) ? item.images : [imageUrl],
+    images: images.length > 0 ? images : [imageUrl],
     meta: [typeSpec, formattedDate].filter(Boolean).join(' · '),
     type: item.categoryName || item.category?.name || typeSpec,
     size: typeSpec,

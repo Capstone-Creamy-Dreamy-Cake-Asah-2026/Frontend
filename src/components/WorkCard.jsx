@@ -10,7 +10,7 @@ export default function WorkCard({ work, className = '' }) {
         <div className="absolute inset-0 hidden bg-black/25 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:block">
           <p className="absolute top-3.5 left-3.5 text-xl font-bold text-white">{rupiah(work.price)}</p>
           <Link
-            to={`/pesan?jenis=${work.productId}&ref=${encodeURIComponent(work.name)}`}
+            to={`/pesan?jenis=${encodeURIComponent(work.productId || '')}&tipe=${encodeURIComponent(work.size || work.type || '')}&ref=${encodeURIComponent(work.name)}&foto=${encodeURIComponent(work.image || '')}`}
             className="btn-secondary absolute right-3 bottom-3 z-10 px-4 lg:px-6"
           >
             Pesan desain serupa

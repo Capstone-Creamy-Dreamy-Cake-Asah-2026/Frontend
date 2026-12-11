@@ -426,6 +426,23 @@ export default function OrderForm() {
                   )}
                 </div>
                 {order.reference && <p className="mb-2 text-xs">Terinspirasi dari karya: <b>{order.reference}</b></p>}
+                {order.referenceImage && (
+                  <a
+                    href={order.referenceImage}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mb-3 inline-flex max-w-full items-center gap-3 rounded-xl border border-primary bg-white p-2 text-left transition hover:bg-soft"
+                  >
+                    <img
+                      src={order.referenceImage}
+                      alt={`Referensi desain ${order.reference || 'pilihan'}`}
+                      className="size-20 rounded-lg object-cover"
+                    />
+                    <span className="text-sm font-semibold text-primary">
+                      Desain pilihan dari galeri
+                    </span>
+                  </a>
+                )}
 
                 <input
                   ref={fileInputRef}
