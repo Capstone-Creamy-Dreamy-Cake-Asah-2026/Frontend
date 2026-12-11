@@ -29,6 +29,10 @@ export default function WorkCard({
             src={image}
             alt={title}
             loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/img/harga-cake.webp';
+            }}
             className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
 
@@ -80,7 +84,7 @@ export default function WorkCard({
                   }}
                   title="Hapus karya"
                   aria-label={`Hapus karya ${title}`}
-                  className="grid size-9 cursor-pointer place-items-center rounded-full bg-red-600 text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="grid size-9 cursor-pointer place-items-center rounded-full bg-accent text-white shadow-sm transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <svg
                     width="16"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/admin/AdminLayout";
 import FilterSelect from "../../components/admin/FilterSelect";
 import Notice from "../../components/admin/Notice";
@@ -7,14 +7,17 @@ import SearchInput from "../../components/admin/SearchInput";
 import WorkCard from "../../components/admin/WorkCard";
 import WorkUploadForm from "../../components/admin/WorkUploadForm";
 import { cakeTypeOptions } from "../../data/adminDashboard";
+import { PAGE_SIZE, sortOptions } from "../../data/adminPortofolio";
 import {
-  PAGE_SIZE,
-  sortOptions,
-  works as initialWorks,
-} from "../../data/adminPortofolio";
+  createPortfolioApi,
+  deletePortfolioApi,
+  fetchPortfolioOptions,
+  fetchPortfolios,
+  updatePortfolioApi,
+} from "../../services/portfolioApi";
 
 const FOOTER_TEXT =
-  "Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace\u00A0\u00A0•\u00A0\u00A0Data simulasi";
+  "Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace";
 
 export default function AdminPortofolio({ onNavigate, onLogout }) {
   const [query, setQuery] = useState("");
@@ -22,38 +25,103 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
   const [page, setPage] = useState(1);
 
-  const [workList, setWorkList] = useState(initialWorks);
+  const [workList, setWorkList] = useState([]);
+  const [formOptions, setFormOptions] = useState({
+    categories: [],
+    products: [],
+    variants: [],
+    customizationOptions: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingWork, setEditingWork] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
   const [announcement, setAnnouncement] = useState("");
 
+  const categories = formOptions.categories || [];
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setErrorMsg("");
+      const [portfolioResult, optionsResult] = await Promise.allSettled([
+        fetchPortfolios(),
+        fetchPortfolioOptions(),
+      ]);
+
+      if (portfolioResult.status === "fulfilled") {
+        setWorkList(portfolioResult.value);
+      } else {
+        setErrorMsg(
+          portfolioResult.reason?.message || "Gagal memuat data portofolio."
+        );
+      }
+
+      if (optionsResult.status === "fulfilled" && optionsResult.value) {
+        setFormOptions({
+          categories: optionsResult.value.categories || [],
+          products: optionsResult.value.products || [],
+          variants: optionsResult.value.variants || [],
+          customizationOptions: optionsResult.value.customizationOptions || [],
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
   const closeDrawer = () => {
+    if (submitting) return;
     setDrawerOpen(false);
     setEditingWork(null);
+    setErrorMsg("");
   };
 
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!drawerOpen && !pendingDelete) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") closeDrawer();
+      if (e.key === "Escape") {
+        if (pendingDelete && !submitting) {
+          setPendingDelete(null);
+        } else if (!pendingDelete) {
+          closeDrawer();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [drawerOpen]);
+  }, [drawerOpen, pendingDelete, submitting]);
 
   const openCreateDrawer = () => {
+    setErrorMsg("");
     setEditingWork(null);
     setDrawerOpen(true);
   };
 
   const openEditDrawer = (work) => {
+    setErrorMsg("");
     setEditingWork(work);
     setDrawerOpen(true);
   };
 
+  const filterCakeOptions = useMemo(() => {
+    if (categories.length === 0) return cakeTypeOptions;
+    const names = categories
+      .map((c) => c.name || c.title)
+      .filter(Boolean);
+    return [cakeTypeOptions[0], ...Array.from(new Set(names))];
+  }, [categories]);
+
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const isAllTypes = cakeType === cakeTypeOptions[0];
+    const isAllTypes = cakeType === filterCakeOptions[0];
 
     const filtered = workList.filter((item) => {
       const matchQuery =
@@ -62,77 +130,82 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
         item.detail?.toLowerCase().includes(q) ||
         item.category?.toLowerCase().includes(q);
 
+      const matchedCatObj = categories.find(
+        (c) => (c.name || c.title)?.toLowerCase() === cakeType.toLowerCase()
+      );
+
       const matchType =
         isAllTypes ||
-        item.category?.toLowerCase() === cakeType.toLowerCase() ||
+        (matchedCatObj && String(item.categoryId) === String(matchedCatObj.id)) ||
+        item.category?.toLowerCase().includes(cakeType.toLowerCase()) ||
         item.detail?.toLowerCase().includes(cakeType.toLowerCase());
 
       return matchQuery && matchType;
     });
 
     if (sort === "Terlama") return [...filtered].reverse();
-    if (sort === "A - Z") return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+    if (sort === "A - Z") {
+      return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+    }
     return filtered;
-  }, [workList, query, cakeType, sort]);
+  }, [workList, query, cakeType, sort, filterCakeOptions, categories]);
 
   const pageCount = Math.max(1, Math.ceil(filteredWorks.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const visibleWorks = filteredWorks.slice(
     (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
+    safePage * PAGE_SIZE
   );
 
-  const handleSaveWork = (formData) => {
-    const { title, baseCake, flavor, finishedDate, photo, category, price, visibility } = formData;
-    const detailText = [baseCake, finishedDate].filter(Boolean).join(" · ");
+  const handleSaveWork = async (formData) => {
+    try {
+      setSubmitting(true);
+      setErrorMsg("");
 
-    if (editingWork) {
-      setWorkList((current) =>
-        current.map((item) =>
-          item.id === editingWork.id
-            ? {
-                ...item,
-                title: title || item.title,
-                detail: detailText || item.detail,
-                category: category || item.category,
-                baseCake: baseCake ?? item.baseCake,
-                flavor: flavor ?? item.flavor,
-                finishedDate: finishedDate ?? item.finishedDate,
-                price: price ?? item.price,
-                visibility: visibility || item.visibility,
-                image: photo?.src || item.image,
-              }
-            : item,
-        ),
-      );
-      setAnnouncement(`Perubahan pada karya "${title}" disimpan.`);
-    } else {
-      const newWork = {
-        id: `karya-baru-${Date.now()}`,
-        title,
-        detail: detailText,
-        category: category || (cakeType !== cakeTypeOptions[0] ? cakeType : "Custom Cake"),
-        baseCake,
-        flavor,
-        finishedDate,
-        price: price ?? null,
-        visibility: visibility || "terbit",
-        image: photo?.src || "/img/harga-cake.webp",
-      };
-      setWorkList((current) => [newWork, ...current]);
-      setPage(1);
-      setAnnouncement(`Karya "${title}" ditambahkan ke portofolio.`);
+      if (editingWork) {
+        await updatePortfolioApi(editingWork.id, formData);
+        setAnnouncement(`Perubahan pada karya "${formData.title}" disimpan.`);
+      } else {
+        await createPortfolioApi(formData);
+        setPage(1);
+        setAnnouncement(`Karya "${formData.title}" ditambahkan ke portofolio.`);
+      }
+
+      await loadData();
+      setDrawerOpen(false);
+      setEditingWork(null);
+    } catch (err) {
+      setErrorMsg(err.message || "Gagal menyimpan karya.");
+    } finally {
+      setSubmitting(false);
     }
-
-    closeDrawer();
   };
 
   const handleDeleteWork = (work) => {
-    const ok = window.confirm(`Hapus karya "${work.title}" dari portofolio?`);
-    if (!ok) return;
-    setWorkList((current) => current.filter((item) => item.id !== work.id));
-    if (editingWork?.id === work.id) closeDrawer();
-    setAnnouncement(`Karya "${work.title}" dihapus dari portofolio.`);
+    setPendingDelete(work);
+  };
+
+  const confirmDeleteWork = async () => {
+    if (!pendingDelete || submitting) return;
+    const work = pendingDelete;
+
+    try {
+      setSubmitting(true);
+      setErrorMsg("");
+      await deletePortfolioApi(work.id);
+      await loadData();
+      if (editingWork?.id === work.id) {
+        setDrawerOpen(false);
+        setEditingWork(null);
+      }
+      setAnnouncement(`Karya "${work.title}" dihapus dari portofolio.`);
+      setPendingDelete(null);
+    } catch (err) {
+      setErrorMsg(err.message || "Gagal menghapus karya.");
+      setPendingDelete(null);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -198,7 +271,7 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
               <FilterSelect
                 label="Jenis kue"
                 value={cakeType}
-                options={cakeTypeOptions}
+                options={filterCakeOptions}
                 onChange={(val) => {
                   setCakeType(val);
                   setPage(1);
@@ -207,7 +280,19 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
               />
             </div>
 
-            {visibleWorks.length > 0 ? (
+            {errorMsg && !drawerOpen && (
+              <div className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-bold text-red-700">
+                {errorMsg}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="rounded-2xl bg-white/95 px-6 py-12 text-center">
+                <p className="text-sm font-bold text-primary">
+                  Memuat portofolio karya...
+                </p>
+              </div>
+            ) : visibleWorks.length > 0 ? (
               <ul
                 className={`admin-stagger grid min-w-0 grid-cols-2 gap-3 lg:gap-4 ${
                   drawerOpen
@@ -226,9 +311,15 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
               </ul>
             ) : (
               <div className="rounded-2xl bg-white/95 px-6 py-12 text-center">
-                <p className="text-lg font-bold text-primary">Karya tidak ditemukan</p>
+                <p className="text-lg font-bold text-primary">
+                  {workList.length === 0
+                    ? "Belum ada karya"
+                    : "Karya tidak ditemukan"}
+                </p>
                 <p className="mt-1 text-xs text-accent">
-                  Coba ubah kata kunci pencarian atau pilih jenis kue lain.
+                  {workList.length === 0
+                    ? 'Klik tombol "+ Tambah Karya" untuk mengunggah karya pertama.'
+                    : "Coba ubah kata kunci pencarian atau pilih jenis kue lain."}
                 </p>
               </div>
             )}
@@ -258,6 +349,9 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
                 <WorkUploadForm
                   key={editingWork ? editingWork.id : "new-work"}
                   initialData={editingWork}
+                  formOptions={formOptions}
+                  submitting={submitting}
+                  errorMessage={errorMsg}
                   onSubmit={handleSaveWork}
                   onCancel={closeDrawer}
                   onDelete={handleDeleteWork}
@@ -276,6 +370,51 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
           {announcement}
         </p>
       </div>
+
+      {pendingDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !submitting) {
+              setPendingDelete(null);
+            }
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-work-title"
+            aria-describedby="delete-work-description"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <h2 id="delete-work-title" className="font-display text-2xl text-primary">
+              Hapus karya?
+            </h2>
+            <p id="delete-work-description" className="mt-2 text-sm text-primary">
+              Yakin ingin menghapus “{pendingDelete.title}” dari portofolio? Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                autoFocus
+                disabled={submitting}
+                onClick={() => setPendingDelete(null)}
+                className="cursor-pointer rounded-full border border-primary px-5 py-2.5 text-sm font-bold text-primary transition hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={confirmDeleteWork}
+                className="cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+              >
+                {submitting ? "Menghapus..." : "Ya, hapus"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </AdminLayout>
   );
 }

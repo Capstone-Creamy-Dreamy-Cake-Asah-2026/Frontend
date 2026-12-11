@@ -26,6 +26,7 @@ export function AdminAuthProvider({ children }) {
       const payload = { email, password };
       const res = await api.post("/auth/login", payload);
       const data = res.data?.data ?? res.data;
+      const profile = data?.Profile ?? data?.profile ?? data;
       const token = data?.accessToken || data?.token;
 
       if (!token) {
@@ -33,8 +34,8 @@ export function AdminAuthProvider({ children }) {
       }
 
       const session = {
-        email: data.email || email,
-        name: data.fullName || data.name || "Admin",
+        email: data.email || profile.email || email,
+        name: data.fullName || profile.fullName || profile.full_name || "Admin",
         token,
         loggedInAt: new Date().toISOString(),
       };
@@ -45,7 +46,8 @@ export function AdminAuthProvider({ children }) {
       return session;
     } catch (error) {
       console.error("Login gagal:", error);
-      throw error;
+      const serverMessage = error?.response?.data?.message;
+      throw new Error(serverMessage || error?.message || "Gagal masuk ke dashboard admin.");
     }
   };
 
