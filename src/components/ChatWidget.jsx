@@ -1009,6 +1009,22 @@ function expandSummaryTableToPerCakeSections(text, prefersDarkColor = false) {
   return out.join('\n')
 }
 
+function splitNumberedSectionAfterVariant(section) {
+  const lines = String(section || '').split('\n')
+  const variantIndex = lines.findIndex((line) =>
+    /^\s*(?:[-•*]\s*)?(?:\*\*)?varian(?:\s+yang\s+pas)?\s*:?\*{0,2}/i.test(line),
+  )
+
+  if (variantIndex < 0) {
+    return { beforeVariant: section, afterVariant: '' }
+  }
+
+  return {
+    beforeVariant: lines.slice(0, variantIndex + 1).join('\n'),
+    afterVariant: lines.slice(variantIndex + 1).join('\n'),
+  }
+}
+
 function renderMessageWithInlineCards(
   rawText,
   cakes = [],
@@ -1095,12 +1111,13 @@ function renderMessageWithInlineCards(
         return
       }
       const cake = remaining.shift() || null
+      const { beforeVariant, afterVariant } = splitNumberedSectionAfterVariant(cleanedSection)
       elements.push(
         <div
           key={`num-${sIdx}`}
           className="space-y-1.5 border-t border-primary/15 pt-2.5 first:border-t-0 first:pt-0"
         >
-          <div>{renderMessageText(cleanedSection)}</div>
+          <div>{renderMessageText(beforeVariant)}</div>
           {cake && (
             <CakeInspirationCard
               cake={cake}
@@ -1109,6 +1126,7 @@ function renderMessageWithInlineCards(
               onPreview={onPreviewCake}
             />
           )}
+          {afterVariant.trim() && <div>{renderMessageText(afterVariant)}</div>}
         </div>,
       )
     })
