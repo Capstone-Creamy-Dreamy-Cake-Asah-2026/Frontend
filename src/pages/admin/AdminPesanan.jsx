@@ -7,7 +7,7 @@ import Pagination from "../../components/admin/Pagination";
 import SearchInput from "../../components/admin/SearchInput";
 import StatCard from "../../components/admin/StatCard";
 import { matchesCakeTypeFilter } from "../../utils/cakeType";
-import { rangeOptions } from "../../data/adminDashboard";
+import { rangeOptions, cakeTypeOptions } from "../../data/adminDashboard";
 import { MOBILE_PAGE_SIZE, PAGE_SIZE } from "../../data/adminPesanan";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
 import {
@@ -17,19 +17,6 @@ import {
 import exportOrdersCsv from "../../utils/exportOrdersCsv";
 
 const filterClass = "min-w-0 flex-1 lg:w-full";
-
-const cakeTypeOptions = [
-  { label: "Semua jenis", value: "all" },
-  { label: "Bento Cake", value: "bento" },
-  { label: "Boucake", value: "boucake" },
-  { label: "Cupcake", value: "cupcake" },
-  { label: "Midi & Large", value: "midi_large" },
-  { label: "Whole Cake", value: "whole" },
-  { label: "2-Tier / Tingkat", value: "tier" },
-  { label: "Custom Cake", value: "custom" },
-  { label: "Jar & Cheese Cake", value: "dessert_cake" },
-  { label: "Snack / Isi Pcs", value: "pcs" },
-];
 
 const orderStatusMap = {
   pending_confirmation: "konfirmasi",

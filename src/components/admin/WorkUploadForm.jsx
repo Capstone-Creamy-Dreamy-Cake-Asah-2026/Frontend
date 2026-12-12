@@ -1,27 +1,28 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import ikonPlus from '../../assets/admin/ikon-plus.svg';
-import ikonUpload from '../../assets/admin/ikon-upload.svg';
-import { formatRupiah, parseRupiah } from '../../utils/formatRupiah';
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import ikonPlus from "../../assets/admin/ikon-plus.svg";
+import ikonUpload from "../../assets/admin/ikon-upload.svg";
+import { formatRupiah, parseRupiah } from "../../utils/formatRupiah";
+import { X } from "lucide-react";
 
 const inputClass =
-  'w-full rounded-xl border border-primary bg-white px-4 py-[13px] text-sm leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-3.5 lg:py-0 lg:leading-[1.45]';
+  "w-full rounded-xl border border-primary bg-white px-4 py-[13px] text-sm leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-3.5 lg:py-0 lg:leading-[1.45]";
 
 const FALLBACK_BASE_OPTIONS = [
-  'Chocolate',
-  'Vanilla',
-  'Red Velvet',
-  'Matcha',
-  'Mocca',
-  'Cheese',
+  "Chocolate",
+  "Vanilla",
+  "Red Velvet",
+  "Matcha",
+  "Mocca",
+  "Cheese",
 ];
 
 const FALLBACK_FLAVOR_OPTIONS = [
-  'Cookies n Cream',
-  'Strawberry Cream',
-  'Chocolate Ganache',
-  'Tiramisu',
-  'Lotus Biscoff',
-  'Blueberry Cream',
+  "Cookies n Cream",
+  "Strawberry Cream",
+  "Chocolate Ganache",
+  "Tiramisu",
+  "Lotus Biscoff",
+  "Blueberry Cream",
 ];
 
 function withCurrentOption(options, currentValue) {
@@ -34,7 +35,10 @@ function Field({ label, children }) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-bold leading-[normal] text-primary lg:leading-[1.45]">
+      <label
+        htmlFor={id}
+        className="text-sm font-bold leading-[normal] text-primary lg:leading-[1.45]"
+      >
         {label}
       </label>
       {children(id)}
@@ -42,7 +46,13 @@ function Field({ label, children }) {
   );
 }
 
-function SelectField({ label, value, options = [], onChange, placeholder = 'Pilih opsi' }) {
+function SelectField({
+  label,
+  value,
+  options = [],
+  onChange,
+  placeholder = "Pilih opsi",
+}) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
@@ -50,7 +60,7 @@ function SelectField({ label, value, options = [], onChange, placeholder = 'Pili
   const normalizedOptions = useMemo(
     () =>
       options.map((opt) =>
-        typeof opt === 'string' ? { value: opt, label: opt } : opt,
+        typeof opt === "string" ? { value: opt, label: opt } : opt,
       ),
     [options],
   );
@@ -63,23 +73,26 @@ function SelectField({ label, value, options = [], onChange, placeholder = 'Pili
     if (!open) return;
 
     const handleClickOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         event.stopPropagation();
         setOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown, true);
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown, true);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [open]);
 
@@ -99,10 +112,12 @@ function SelectField({ label, value, options = [], onChange, placeholder = 'Pili
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-primary bg-white px-4 py-[13px] text-left text-sm leading-[normal] text-primary transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-4 lg:py-0 lg:leading-[1.45] ${
-          open ? 'ring-2 ring-primary/25' : ''
+          open ? "ring-2 ring-primary/25" : ""
         }`}
       >
-        <span className={`truncate ${selectedOption ? 'text-primary' : 'text-primary/50'}`}>
+        <span
+          className={`truncate ${selectedOption ? "text-primary" : "text-primary/50"}`}
+        >
           {selectedOption?.label || placeholder}
         </span>
 
@@ -113,7 +128,7 @@ function SelectField({ label, value, options = [], onChange, placeholder = 'Pili
           fill="none"
           aria-hidden="true"
           className={`shrink-0 text-primary transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
+            open ? "rotate-180" : ""
           }`}
         >
           <path
@@ -143,13 +158,16 @@ function SelectField({ label, value, options = [], onChange, placeholder = 'Pili
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2 text-left text-sm transition ${
                     isSelected
-                      ? 'border border-primary/25 bg-surface font-medium text-primary'
-                      : 'text-primary hover:bg-surface/60'
+                      ? "border border-primary/25 bg-surface font-medium text-primary"
+                      : "text-primary hover:bg-surface/60"
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
                   {isSelected && (
-                    <span aria-hidden="true" className="ml-2 text-xs text-primary">
+                    <span
+                      aria-hidden="true"
+                      className="ml-2 text-xs text-primary"
+                    >
                       ›
                     </span>
                   )}
@@ -169,17 +187,17 @@ function buildInitialValues(initialData, formOptions) {
   const variants = formOptions?.variants || [];
   const customOptions = formOptions?.customizationOptions || [];
 
-  const defaultCategoryId = categories[0]?.id || '';
+  const defaultCategoryId = categories[0]?.id || "";
 
   // Saat mode Tambah Baru (!initialData), biarkan kosong agar placeholder tampil
   if (!initialData) {
     return {
-      title: '',
-      productId: '',
+      title: "",
+      productId: "",
       categoryId: defaultCategoryId,
-      category: '',
-      baseCake: '',
-      flavor: '',
+      category: "",
+      baseCake: "",
+      flavor: "",
       finishedDate: new Date().toISOString().slice(0, 10),
       price: 0,
     };
@@ -189,25 +207,36 @@ function buildInitialValues(initialData, formOptions) {
   let initialProduct = null;
   if (initialData?.category && variants.length > 0 && products.length > 0) {
     const matchedVariant = variants.find(
-      (v) => v.variant_name?.toLowerCase() === initialData.category.toLowerCase(),
+      (v) =>
+        v.variant_name?.toLowerCase() === initialData.category.toLowerCase(),
     );
     if (matchedVariant) {
       initialProduct =
-        products.find((p) => String(p.id) === String(matchedVariant.product_id)) || null;
+        products.find(
+          (p) => String(p.id) === String(matchedVariant.product_id),
+        ) || null;
     }
   }
 
-  const firstBase = customOptions.find((o) => /base|sponge|cake/i.test(o.option_group || ''));
-  const firstFlavor = customOptions.find((o) => /flavor|rasa|filling/i.test(o.option_group || ''));
+  const firstBase = customOptions.find((o) =>
+    /base|sponge|cake/i.test(o.option_group || ""),
+  );
+  const firstFlavor = customOptions.find((o) =>
+    /flavor|rasa|filling/i.test(o.option_group || ""),
+  );
 
   return {
-    title: initialData.title || '',
-    productId: initialProduct?.id || '',
-    categoryId: initialData.categoryId || initialProduct?.category_id || defaultCategoryId,
-    category: initialData.category || '',
-    baseCake: initialData.baseCake || firstBase?.name || '',
-    flavor: initialData.flavor || firstFlavor?.name || '',
-    finishedDate: initialData.finishedDate || new Date().toISOString().slice(0, 10),
+    title: initialData.title || "",
+    productId: initialProduct?.id || "",
+    categoryId:
+      initialData.categoryId ||
+      initialProduct?.category_id ||
+      defaultCategoryId,
+    category: initialData.category || "",
+    baseCake: initialData.baseCake || firstBase?.name || "",
+    flavor: initialData.flavor || firstFlavor?.name || "",
+    finishedDate:
+      initialData.finishedDate || new Date().toISOString().slice(0, 10),
     price: initialData.price ?? 0,
   };
 }
@@ -221,18 +250,23 @@ function buildInitialPhotos(initialData) {
       : [];
 
   return urls.map((src, idx) => ({
-    id: `existing-${initialData.id || 'photo'}-${idx}`,
-    name: `${initialData.title || 'foto-karya'}-${idx + 1}.jpg`,
-    size: 'Tersimpan',
+    id: `existing-${initialData.id || "photo"}-${idx}`,
+    name: `${initialData.title || "foto-karya"}-${idx + 1}.jpg`,
+    size: "Tersimpan",
     src,
   }));
 }
 
 export default function WorkUploadForm({
   initialData = null,
-  formOptions = { categories: [], products: [], variants: [], customizationOptions: [] },
+  formOptions = {
+    categories: [],
+    products: [],
+    variants: [],
+    customizationOptions: [],
+  },
   submitting = false,
-  errorMessage = '',
+  errorMessage = "",
   onSubmit,
   onCancel,
   onDelete,
@@ -243,18 +277,26 @@ export default function WorkUploadForm({
   const variants = formOptions?.variants || [];
   const customOptions = formOptions?.customizationOptions || [];
 
-  const [values, setValues] = useState(() => buildInitialValues(initialData, formOptions));
+  const [values, setValues] = useState(() =>
+    buildInitialValues(initialData, formOptions),
+  );
   const [photos, setPhotos] = useState(() => buildInitialPhotos(initialData));
-  const [localError, setLocalError] = useState('');
+  const [localError, setLocalError] = useState("");
   const fileInputRef = useRef(null);
   const replaceTargetRef = useRef(null);
 
-  const effectiveProductId = values.productId || '';
-  const selectedProduct = products.find((p) => String(p.id) === String(effectiveProductId));
+  const effectiveProductId = values.productId || "";
+  const selectedProduct = products.find(
+    (p) => String(p.id) === String(effectiveProductId),
+  );
   const effectiveCategoryId =
-    selectedProduct?.category_id || values.categoryId || categories[0]?.id || '';
+    selectedProduct?.category_id ||
+    values.categoryId ||
+    categories[0]?.id ||
+    "";
 
-  const setField = (name, value) => setValues((current) => ({ ...current, [name]: value }));
+  const setField = (name, value) =>
+    setValues((current) => ({ ...current, [name]: value }));
 
   const productOptions = useMemo(
     () => products.map((prod) => ({ value: prod.id, label: prod.name })),
@@ -263,7 +305,9 @@ export default function WorkUploadForm({
 
   const productVariants = useMemo(() => {
     if (!effectiveProductId) return variants;
-    const filtered = variants.filter((v) => String(v.product_id) === String(effectiveProductId));
+    const filtered = variants.filter(
+      (v) => String(v.product_id) === String(effectiveProductId),
+    );
     return filtered.length > 0 ? filtered : variants;
   }, [variants, effectiveProductId]);
 
@@ -278,7 +322,7 @@ export default function WorkUploadForm({
     const dbList = Array.from(
       new Set(
         customOptions
-          .filter((o) => /base|sponge|cake/i.test(o.option_group || ''))
+          .filter((o) => /base|sponge|cake/i.test(o.option_group || ""))
           .map((o) => o.name)
           .filter(Boolean),
       ),
@@ -291,7 +335,7 @@ export default function WorkUploadForm({
     const dbList = Array.from(
       new Set(
         customOptions
-          .filter((o) => /flavor|rasa|filling/i.test(o.option_group || ''))
+          .filter((o) => /flavor|rasa|filling/i.test(o.option_group || ""))
           .map((o) => o.name)
           .filter(Boolean),
       ),
@@ -307,21 +351,23 @@ export default function WorkUploadForm({
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
-    event.target.value = '';
+    event.target.value = "";
     if (!file) return;
 
-    setLocalError('');
+    setLocalError("");
     const target = replaceTargetRef.current;
     const photo = {
       id: `${Date.now()}-${file.name}`,
       name: file.name,
-      size: `${(file.size / 1048576).toFixed(1).replace('.', ',')} MB`,
+      size: `${(file.size / 1048576).toFixed(1).replace(".", ",")} MB`,
       src: URL.createObjectURL(file),
       file,
     };
 
     setPhotos((current) =>
-      target ? current.map((item) => (item.id === target ? photo : item)) : [...current, photo],
+      target
+        ? current.map((item) => (item.id === target ? photo : item))
+        : [...current, photo],
     );
   };
 
@@ -331,20 +377,23 @@ export default function WorkUploadForm({
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    setLocalError('');
+    setLocalError("");
 
-    if (!isEditing && photos.filter((p) => p.file instanceof File).length === 0) {
-      setLocalError('Minimal 1 foto portofolio wajib diunggah.');
+    if (
+      !isEditing &&
+      photos.filter((p) => p.file instanceof File).length === 0
+    ) {
+      setLocalError("Minimal 1 foto portofolio wajib diunggah.");
       return;
     }
 
     if (!values.category) {
-      setLocalError('Silakan pilih jenis cake dan ukurannya terlebih dahulu.');
+      setLocalError("Silakan pilih jenis cake dan ukurannya terlebih dahulu.");
       return;
     }
 
     if (!values.baseCake || !values.flavor) {
-      setLocalError('Silakan pilih base cake dan rasa terlebih dahulu.');
+      setLocalError("Silakan pilih base cake dan rasa terlebih dahulu.");
       return;
     }
 
@@ -367,12 +416,12 @@ export default function WorkUploadForm({
       <div className="flex shrink-0 items-start justify-between gap-2 pb-3 leading-[normal] text-primary lg:border-b lg:border-blush/70 lg:leading-[1.45]">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-2xl lg:text-[30px]">
-            {isEditing ? 'Edit karya' : 'Unggah karya baru'}
+            {isEditing ? "Edit karya" : "Unggah karya baru"}
           </h2>
           <p className="mt-0.5 text-xs lg:text-[13px]">
             {isEditing
-              ? 'Perbarui detail kue, foto, atau harga realisasi pada portofolio.'
-              : 'Foto & informasi tampil di portofolio pelanggan.'}
+              ? "Perbarui detail kue, foto, atau harga realisasi pada portofolio."
+              : "Foto & informasi tampil di portofolio pelanggan."}
           </p>
         </div>
 
@@ -383,7 +432,7 @@ export default function WorkUploadForm({
               disabled={submitting}
               onClick={() => onDelete(initialData)}
               title="Hapus karya"
-              aria-label={`Hapus karya ${initialData?.title || ''}`}
+              aria-label={`Hapus karya ${initialData?.title || ""}`}
               className="grid size-8 cursor-pointer place-items-center rounded-full bg-red-50 text-red-600 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
             >
               <svg
@@ -414,7 +463,7 @@ export default function WorkUploadForm({
               aria-label="Tutup form"
               className="grid size-8 cursor-pointer place-items-center rounded-full bg-surface text-base font-bold text-primary transition hover:bg-primary hover:text-white disabled:opacity-50"
             >
-              ×
+              <X />
             </button>
           )}
         </div>
@@ -430,10 +479,17 @@ export default function WorkUploadForm({
 
         <div className="admin-stagger flex flex-col gap-2.5 lg:gap-2">
           {photos.map((photo) => (
-            <div key={photo.id} className="rounded-xl border border-primary bg-surface p-2.5 lg:p-3">
+            <div
+              key={photo.id}
+              className="rounded-xl border border-primary bg-surface p-2.5 lg:p-3"
+            >
               <div className="flex items-center gap-2.5 lg:gap-3">
                 <div className="size-14 shrink-0 overflow-hidden rounded-xl lg:size-14 lg:rounded-xl">
-                  <img src={photo.src} alt={`Pratinjau ${photo.name}`} className="size-full object-cover" />
+                  <img
+                    src={photo.src}
+                    alt={`Pratinjau ${photo.name}`}
+                    className="size-full object-cover"
+                  />
                 </div>
                 <div className="min-w-0 flex-1 leading-[normal] text-primary">
                   <p className="truncate text-sm font-bold">{photo.name}</p>
@@ -488,14 +544,24 @@ export default function WorkUploadForm({
               <span aria-hidden="true" className="lg:hidden">
                 +
               </span>
-              <img alt="" src={ikonPlus} className="hidden size-4 shrink-0 lg:block" />
+              <img
+                alt=""
+                src={ikonPlus}
+                className="hidden size-4 shrink-0 lg:block"
+              />
               <span className="whitespace-nowrap">
-                {photos.length === 0 ? 'Pilih foto karya' : 'Tambah foto lain'}
+                {photos.length === 0 ? "Pilih foto karya" : "Tambah foto lain"}
               </span>
             </button>
           </div>
 
-          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
         </div>
 
         <Field label="Judul karya">
@@ -507,7 +573,7 @@ export default function WorkUploadForm({
               maxLength={100}
               placeholder="Contoh: Vintage Strawberry"
               value={values.title}
-              onChange={(event) => setField('title', event.target.value)}
+              onChange={(event) => setField("title", event.target.value)}
               className={inputClass}
             />
           )}
@@ -519,15 +585,19 @@ export default function WorkUploadForm({
           value={effectiveProductId}
           options={productOptions}
           onChange={(nextProdId) => {
-            const nextProd = products.find((p) => String(p.id) === String(nextProdId));
-            const nextVars = variants.filter((v) => String(v.product_id) === String(nextProdId));
+            const nextProd = products.find(
+              (p) => String(p.id) === String(nextProdId),
+            );
+            const nextVars = variants.filter(
+              (v) => String(v.product_id) === String(nextProdId),
+            );
             const firstVar = nextVars[0];
 
             setValues((curr) => ({
               ...curr,
               productId: nextProdId,
               categoryId: nextProd?.category_id || curr.categoryId,
-              category: firstVar?.variant_name || nextProd?.name || '',
+              category: firstVar?.variant_name || nextProd?.name || "",
               price:
                 !isEditing && firstVar?.base_price
                   ? Number(firstVar.base_price)
@@ -542,7 +612,9 @@ export default function WorkUploadForm({
           value={values.category}
           options={sizeOptions}
           onChange={(nextVariantName) => {
-            const matchedVar = productVariants.find((v) => v.variant_name === nextVariantName);
+            const matchedVar = productVariants.find(
+              (v) => v.variant_name === nextVariantName,
+            );
             setValues((curr) => ({
               ...curr,
               category: nextVariantName,
@@ -559,7 +631,7 @@ export default function WorkUploadForm({
           placeholder="Pilih base cake"
           value={values.baseCake}
           options={baseOptions}
-          onChange={(val) => setField('baseCake', val)}
+          onChange={(val) => setField("baseCake", val)}
         />
 
         <SelectField
@@ -567,7 +639,7 @@ export default function WorkUploadForm({
           placeholder="Pilih rasa"
           value={values.flavor}
           options={flavorOptions}
-          onChange={(val) => setField('flavor', val)}
+          onChange={(val) => setField("flavor", val)}
         />
 
         <Field label="Tanggal pesanan selesai">
@@ -577,7 +649,7 @@ export default function WorkUploadForm({
               type="date"
               required
               value={values.finishedDate}
-              onChange={(event) => setField('finishedDate', event.target.value)}
+              onChange={(event) => setField("finishedDate", event.target.value)}
               className={inputClass}
             />
           )}
@@ -591,7 +663,9 @@ export default function WorkUploadForm({
               inputMode="numeric"
               required
               value={formatRupiah(values.price)}
-              onChange={(event) => setField('price', parseRupiah(event.target.value))}
+              onChange={(event) =>
+                setField("price", parseRupiah(event.target.value))
+              }
               className={inputClass}
             />
           )}
@@ -608,10 +682,10 @@ export default function WorkUploadForm({
           <img alt="" src={ikonUpload} className="size-4 shrink-0" />
           <span className="whitespace-nowrap">
             {submitting
-              ? 'Menyimpan...'
+              ? "Menyimpan..."
               : isEditing
-                ? 'Simpan perubahan'
-                : 'Unggah & terbitkan karya'}
+                ? "Simpan perubahan"
+                : "Unggah & terbitkan karya"}
           </span>
         </button>
       </div>

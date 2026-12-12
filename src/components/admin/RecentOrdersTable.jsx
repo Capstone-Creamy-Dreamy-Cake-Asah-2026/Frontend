@@ -1,6 +1,7 @@
 import { useState } from "react";
 import rightArrow from "../../assets/admin/right-arrow.svg";
 import StatusChip from "./StatusChip";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const PAGE_SIZE = 4;
 
@@ -14,11 +15,7 @@ const columns = [
 ];
 
 // Desktop lebar (xl+): tabel di dalam panel burgundy. Mobile & tablet/laptop kecil (<xl): kartu pesanan.
-export default function RecentOrdersTable({
-  title,
-  orders = [],
-  onViewOrder,
-}) {
+export default function RecentOrdersTable({ title, orders = [], onViewOrder }) {
   const [page, setPage] = useState(0);
 
   const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
@@ -49,7 +46,7 @@ export default function RecentOrdersTable({
                 aria-label="Pesanan sebelumnya"
                 className="grid size-7 cursor-pointer place-items-center rounded-full border border-primary bg-white text-sm font-bold text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 xl:border-white/40 xl:bg-white/10 xl:text-white xl:hover:bg-white/20"
               >
-                ‹
+                <ChevronLeft />
               </button>
               <span className="px-1 text-xs font-semibold text-primary xl:text-white">
                 {currentPage + 1}/{totalPages}
@@ -61,7 +58,7 @@ export default function RecentOrdersTable({
                 aria-label="Pesanan berikutnya"
                 className="grid size-7 cursor-pointer place-items-center rounded-full border border-primary bg-white text-sm font-bold text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 xl:border-white/40 xl:bg-white/10 xl:text-white xl:hover:bg-white/20"
               >
-                ›
+                <ChevronRight />
               </button>
             </div>
           )}

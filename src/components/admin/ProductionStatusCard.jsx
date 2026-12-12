@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import ikonRefresh from '../../assets/admin/ikon-refresh.svg';
-import DropdownSelect from '../DropdownSelect';
-import { PRODUCTION_STATUS_LABELS, STATUS_CLASS } from './statusLabels';
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
+import DropdownSelect from "../DropdownSelect";
+import { PRODUCTION_STATUS_LABELS, STATUS_CLASS } from "./statusLabels";
 
 export default function ProductionStatusCard({ status, disabled, onUpdate }) {
   const [draft, setDraft] = useState(status);
@@ -32,7 +32,7 @@ export default function ProductionStatusCard({ status, disabled, onUpdate }) {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={`size-4 shrink-0 text-[#4a1b22] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+            className={`size-4 shrink-0 text-[#4a1b22] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           >
             <path d="M5 7.5L10 12.5L15 7.5" />
           </svg>
@@ -45,7 +45,7 @@ export default function ProductionStatusCard({ status, disabled, onUpdate }) {
         onClick={() => onUpdate(draft)}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-primary bg-white px-6 py-[13px] text-sm font-bold leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed lg:h-[46px] lg:border-2 lg:px-5 lg:py-0 lg:text-accent"
       >
-        <img alt="" src={ikonRefresh} className="hidden size-5 shrink-0 lg:block" />
+        <RefreshCw className="hidden size-5 shrink-0 lg:block" />
         <span className="whitespace-nowrap">Perbarui status</span>
       </button>
     </section>

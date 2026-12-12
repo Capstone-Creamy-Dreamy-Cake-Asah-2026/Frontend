@@ -6,6 +6,7 @@ import Pagination from "../../components/admin/Pagination";
 import SearchInput from "../../components/admin/SearchInput";
 import WorkCard from "../../components/admin/WorkCard";
 import WorkUploadForm from "../../components/admin/WorkUploadForm";
+import { matchesCakeTypeFilter } from "../../utils/cakeType";
 import { cakeTypeOptions } from "../../data/adminDashboard";
 import { PAGE_SIZE, sortOptions } from "../../data/adminPortofolio";
 import {
@@ -15,6 +16,66 @@ import {
   fetchPortfolios,
   updatePortfolioApi,
 } from "../../services/portfolioApi";
+import { Plus } from "lucide-react";
+
+const ID_MONTH_MAP = {
+  jan: 0,
+  januari: 0,
+  feb: 1,
+  februari: 1,
+  mar: 2,
+  maret: 2,
+  apr: 3,
+  april: 3,
+  mei: 4,
+  jun: 5,
+  juni: 5,
+  jul: 6,
+  juli: 6,
+  agu: 7,
+  agt: 7,
+  agustus: 7,
+  sep: 8,
+  september: 8,
+  okt: 9,
+  oktober: 9,
+  nov: 10,
+  november: 10,
+  des: 11,
+  desember: 11,
+};
+
+function getWorkTimestamp(item) {
+  // 1. Prioritaskan field tanggal mentah/ISO dari backend jika ada
+  const rawDate =
+    item.completedAt ||
+    item.completed_at ||
+    item.orderDate ||
+    item.order_date ||
+    item.date ||
+    item.createdAt ||
+    item.created_at;
+
+  if (rawDate) {
+    const parsed = new Date(rawDate).getTime();
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+
+  // 2. Fallback: ekstrak tanggal dari teks detail (contoh: "Large 18 cm · 9 Jul 2025")
+  const match = String(item.detail || "").match(
+    /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/,
+  );
+  if (match) {
+    const day = Number(match[1]);
+    const monthIndex = ID_MONTH_MAP[match[2].toLowerCase()];
+    const year = Number(match[3]);
+    if (monthIndex !== undefined) {
+      return new Date(year, monthIndex, day).getTime();
+    }
+  }
+
+  return 0;
+}
 
 const FOOTER_TEXT =
   "Creamy Dreamy Cake\u00A0\u00A0•\u00A0\u00A0Admin workspace";
@@ -41,8 +102,6 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [announcement, setAnnouncement] = useState("");
 
-  const categories = formOptions.categories || [];
-
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
@@ -56,7 +115,7 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
         setWorkList(portfolioResult.value);
       } else {
         setErrorMsg(
-          portfolioResult.reason?.message || "Gagal memuat data portofolio."
+          portfolioResult.reason?.message || "Gagal memuat data portofolio.",
         );
       }
 
@@ -111,17 +170,10 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
     setDrawerOpen(true);
   };
 
-  const filterCakeOptions = useMemo(() => {
-    if (categories.length === 0) return cakeTypeOptions;
-    const names = categories
-      .map((c) => c.name || c.title)
-      .filter(Boolean);
-    return [cakeTypeOptions[0], ...Array.from(new Set(names))];
-  }, [categories]);
-
   const filteredWorks = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const isAllTypes = cakeType === filterCakeOptions[0];
+    const sortValue =
+      typeof sort === "object" ? sort.value || sort.label : sort;
 
     const filtered = workList.filter((item) => {
       const matchQuery =
@@ -130,31 +182,38 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
         item.detail?.toLowerCase().includes(q) ||
         item.category?.toLowerCase().includes(q);
 
-      const matchedCatObj = categories.find(
-        (c) => (c.name || c.title)?.toLowerCase() === cakeType.toLowerCase()
-      );
+      const searchableCakeText = [item.category, item.detail, item.title]
+        .filter(Boolean)
+        .join(" ");
 
-      const matchType =
-        isAllTypes ||
-        (matchedCatObj && String(item.categoryId) === String(matchedCatObj.id)) ||
-        item.category?.toLowerCase().includes(cakeType.toLowerCase()) ||
-        item.detail?.toLowerCase().includes(cakeType.toLowerCase());
+      const matchType = matchesCakeTypeFilter(searchableCakeText, cakeType);
 
       return matchQuery && matchType;
     });
 
-    if (sort === "Terlama") return [...filtered].reverse();
-    if (sort === "A - Z") {
-      return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+    if (sortValue === "A - Z") {
+      return [...filtered].sort((a, b) =>
+        (a.title || "").localeCompare(b.title || "", "id"),
+      );
     }
-    return filtered;
-  }, [workList, query, cakeType, sort, filterCakeOptions, categories]);
+
+    if (sortValue === "Terlama") {
+      return [...filtered].sort(
+        (a, b) => getWorkTimestamp(a) - getWorkTimestamp(b),
+      );
+    }
+
+    // Default: "Terbaru" (tanggal paling baru di urutan pertama)
+    return [...filtered].sort(
+      (a, b) => getWorkTimestamp(b) - getWorkTimestamp(a),
+    );
+  }, [workList, query, cakeType, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filteredWorks.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const visibleWorks = filteredWorks.slice(
     (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE
+    safePage * PAGE_SIZE,
   );
 
   const handleSaveWork = async (formData) => {
@@ -234,7 +293,9 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
             disabled={drawerOpen && !editingWork}
             className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-default disabled:opacity-75"
           >
-            <span aria-hidden="true" className="text-base leading-none">+</span>
+            <span aria-hidden="true" className="text-base leading-none">
+              <Plus />
+            </span>
             <span>Tambah Karya</span>
           </button>
         </div>
@@ -271,7 +332,7 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
               <FilterSelect
                 label="Jenis kue"
                 value={cakeType}
-                options={filterCakeOptions}
+                options={cakeTypeOptions}
                 onChange={(val) => {
                   setCakeType(val);
                   setPage(1);
@@ -336,7 +397,9 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
 
           {/* Panel Aside Geser di Kanan */}
           <aside
-            aria-label={editingWork ? "Edit karya portofolio" : "Unggah karya baru"}
+            aria-label={
+              editingWork ? "Edit karya portofolio" : "Unggah karya baru"
+            }
             aria-hidden={!drawerOpen}
             className={`transition-all duration-300 ease-out ${
               drawerOpen
@@ -358,8 +421,8 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
                 />
 
                 <Notice>
-                  Publikasikan hanya foto yang sudah mendapat izin pelanggan. Harga
-                  ini adalah riwayat pesanan.
+                  Publikasikan hanya foto yang sudah mendapat izin pelanggan.
+                  Harga ini adalah riwayat pesanan.
                 </Notice>
               </>
             )}
@@ -387,11 +450,18 @@ export default function AdminPortofolio({ onNavigate, onLogout }) {
             aria-describedby="delete-work-description"
             className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
           >
-            <h2 id="delete-work-title" className="font-display text-2xl text-primary">
+            <h2
+              id="delete-work-title"
+              className="font-display text-2xl text-primary"
+            >
               Hapus karya?
             </h2>
-            <p id="delete-work-description" className="mt-2 text-sm text-primary">
-              Yakin ingin menghapus “{pendingDelete.title}” dari portofolio? Tindakan ini tidak dapat dibatalkan.
+            <p
+              id="delete-work-description"
+              className="mt-2 text-sm text-primary"
+            >
+              Yakin ingin menghapus “{pendingDelete.title}” dari portofolio?
+              Tindakan ini tidak dapat dibatalkan.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <button

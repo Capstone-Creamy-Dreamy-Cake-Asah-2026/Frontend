@@ -1,5 +1,5 @@
 import { useId } from "react";
-import ikonSend from "../../assets/admin/ikon-send.svg";
+import { Send } from "lucide-react";
 import { formatRupiah, parseRupiah } from "../../utils/formatRupiah";
 
 function PriceField({ label, mobileLabel = label, value, onChange, readOnly }) {
@@ -71,11 +71,7 @@ export default function PriceConfirmationCard({
         disabled={confirmed}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-primary bg-primary px-6 py-[13px] text-sm font-bold leading-[normal] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60 lg:h-[46px] lg:border-2 lg:px-5 lg:py-0"
       >
-        <img
-          alt=""
-          src={ikonSend}
-          className="hidden size-5 shrink-0 lg:block"
-        />
+        <Send className="hidden size-5 shrink-0 lg:block" />
         <span className="whitespace-nowrap">Konfirmasi &amp; kirim harga</span>
       </button>
     </section>

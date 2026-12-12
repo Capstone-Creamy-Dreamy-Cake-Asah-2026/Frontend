@@ -4,11 +4,12 @@ import AdminLayout from "../../components/admin/AdminLayout";
 import FavoriteCakesChart from "../../components/admin/FavoriteCakesChart";
 import FilterSelect from "../../components/admin/FilterSelect";
 import OrderTrendChart from "../../components/admin/OrderTrendChart";
-import RecentOrdersTable from "../../components/admin/RecentOrdersTable";
-import ReminderPanel from "../../components/admin/ReminderPanel";
-import StatCard from "../../components/admin/StatCard";
+import RecentOrdersTable from "../../../src/components/admin/RecentOrdersTable";
+import ReminderPanel from "../../../src/components/admin/ReminderPanel";
+import StatCard from "../../../src/components/admin/StatCard";
 import { cakeTypeOptions, rangeOptions } from "../../data/adminDashboard";
 import { getAdminDashboard } from "../../services/adminDashboard";
+import { matchesCakeTypeFilter } from "../../utils/cakeType";
 
 const filterClass = "min-w-0 flex-1 lg:w-[250px] lg:flex-none";
 
@@ -211,26 +212,28 @@ export default function AdminDashboard({
     }));
   }, [dashboardData]);
 
-  // 4. Tabel Pesanan Terbaru
+  // 4. Tabel Pesanan Terbaru (diselaraskan dengan matchesCakeTypeFilter)
   const mappedRecentOrders = useMemo(() => {
     const orders = dashboardData?.recentOrders ?? [];
 
-    return orders.map((order) => {
-      const formattedPickup = formatIndonesianDate(order.delivery_date);
-      return {
-        id: order.order_code,
-        uuid: order.id,
-        name: order.customer_name,
-        cake: order.cake_type,
-        pickup: formattedPickup,
-        status: orderStatusMap[order.order_status] || order.order_status,
-        mobile: {
+    return orders
+      .filter((order) => matchesCakeTypeFilter(order.cake_type, cakeType))
+      .map((order) => {
+        const formattedPickup = formatIndonesianDate(order.delivery_date);
+        return {
           id: order.order_code,
-          summary: `${order.customer_name} • ${order.cake_type}`,
-        },
-      };
-    });
-  }, [dashboardData]);
+          uuid: order.id,
+          name: order.customer_name,
+          cake: order.cake_type,
+          pickup: formattedPickup,
+          status: orderStatusMap[order.order_status] || order.order_status,
+          mobile: {
+            id: order.order_code,
+            summary: `${order.customer_name} • ${order.cake_type}`,
+          },
+        };
+      });
+  }, [dashboardData, cakeType]);
 
   // 5. Panel Pengingat
   const mappedReminders = useMemo(() => {
@@ -268,7 +271,7 @@ export default function AdminDashboard({
           <button
             type="button"
             onClick={() => onNavigate?.("pesanan")}
-            className="flex w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-full bg-primary px-6 py-[13px] text-sm font-bold leading-[normal] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:w-56 lg:justify-start lg:bg-primary-hover lg:py-3 lg:font-semibold lg:leading-5 lg:tracking-[0.14px]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#7E2F36] px-[24px] py-[12px] text-[14px] font-semibold leading-[20px] tracking-[0.14px] text-white transition-colors hover:bg-[#9B3842]"
           >
             <span className="lg:flex-1 lg:text-left">Lihat Semua Pesanan</span>
             <span aria-hidden="true" className="lg:hidden">
@@ -280,7 +283,7 @@ export default function AdminDashboard({
 
         <section
           aria-label="Ringkasan hari ini"
-          className={`admin-stagger grid grid-cols-2 gap-3 lg:mt-[26px] lg:gap-4 xl:grid-cols-4 data-reveal transition-opacity ${
+          className={`admin-stagger data-reveal grid grid-cols-2 gap-3 transition-opacity lg:mt-[26px] lg:gap-4 xl:grid-cols-4 ${
             loading ? "opacity-70" : "opacity-100"
           }`}
         >
@@ -308,7 +311,7 @@ export default function AdminDashboard({
           </div>
 
           <div
-            className={`admin-stagger grid grid-cols-1 gap-4 lg:grid-cols-2 transition-opacity ${
+            className={`admin-stagger grid grid-cols-1 gap-4 transition-opacity lg:grid-cols-2 ${
               loading ? "opacity-70" : "opacity-100"
             }`}
           >
@@ -324,7 +327,7 @@ export default function AdminDashboard({
           </div>
 
           <div
-            className={`admin-stagger flex flex-col gap-4 lg:flex-row lg:items-start transition-opacity ${
+            className={`admin-stagger flex flex-col gap-4 transition-opacity lg:flex-row lg:items-start ${
               loading ? "opacity-70" : "opacity-100"
             }`}
           >

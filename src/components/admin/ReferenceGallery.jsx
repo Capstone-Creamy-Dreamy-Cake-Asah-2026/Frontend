@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import eyeFilled from '../../assets/admin/eye-filled.svg';
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import eyeFilled from "../../assets/admin/eye-filled.svg";
 
 export default function ReferenceGallery({ cakeGroups }) {
   const [previewItem, setPreviewItem] = useState(null);
@@ -22,25 +23,25 @@ export default function ReferenceGallery({ cakeGroups }) {
 
     // Kunci scroll halaman di belakang modal saat pop-up terbuka
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setPreviewItem(null);
-      } else if (event.key === 'ArrowRight' && allReferences.length > 1) {
+      } else if (event.key === "ArrowRight" && allReferences.length > 1) {
         const nextIdx = (activeIndex + 1) % allReferences.length;
         setPreviewItem(allReferences[nextIdx]);
-      } else if (event.key === 'ArrowLeft' && allReferences.length > 1) {
+      } else if (event.key === "ArrowLeft" && allReferences.length > 1) {
         const prevIdx =
           (activeIndex - 1 + allReferences.length) % allReferences.length;
         setPreviewItem(allReferences[prevIdx]);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [previewItem, activeIndex, allReferences]);
 
@@ -69,7 +70,9 @@ export default function ReferenceGallery({ cakeGroups }) {
               className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-blush bg-surface/40 p-3"
             >
               <div className="min-w-0 border-b border-blush/80 pb-2">
-                <h3 className="text-sm font-bold text-primary">{group.title}</h3>
+                <h3 className="text-sm font-bold text-primary">
+                  {group.title}
+                </h3>
                 <p
                   className="truncate text-xs text-primary/80"
                   title={group.cakeName}
@@ -167,7 +170,7 @@ export default function ReferenceGallery({ cakeGroups }) {
                     aria-label="Tutup pratinjau"
                     className="grid size-8 cursor-pointer place-items-center rounded-full bg-surface text-base font-bold text-primary transition hover:bg-primary hover:text-white"
                   >
-                    ×
+                    <X />
                   </button>
                 </div>
               </div>
@@ -199,7 +202,8 @@ export default function ReferenceGallery({ cakeGroups }) {
                       type="button"
                       aria-label="Foto berikutnya"
                       onClick={() => {
-                        const nextIdx = (activeIndex + 1) % allReferences.length;
+                        const nextIdx =
+                          (activeIndex + 1) % allReferences.length;
                         setPreviewItem(allReferences[nextIdx]);
                       }}
                       className="absolute right-3 top-1/2 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-primary bg-white/95 text-xl font-bold text-primary shadow transition hover:bg-primary hover:text-white"
@@ -213,7 +217,7 @@ export default function ReferenceGallery({ cakeGroups }) {
               {/* Footer Indikator Halaman Foto */}
               {allReferences.length > 1 && (
                 <div className="shrink-0 border-t border-blush bg-white px-4 py-2 text-center text-xs font-bold text-primary">
-                  {activeIndex + 1} dari {allReferences.length} referensi 
+                  {activeIndex + 1} dari {allReferences.length} referensi
                 </div>
               )}
             </div>

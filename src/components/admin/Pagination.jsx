@@ -1,5 +1,6 @@
 import pagerNext from "../../assets/admin/pager-next.svg";
 import pagerPrev from "../../assets/admin/pager-prev.svg";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Mobile: teks tengah dengan tanda ‹ › . Desktop: baris dengan tombol bulat berikon.
 const navButtonClass =
@@ -34,7 +35,7 @@ export default function Pagination({
           className={navButtonClass}
         >
           <span aria-hidden="true" className="lg:hidden">
-            ‹
+            <ChevronLeft />
           </span>
           <img alt="" src={pagerPrev} className="hidden size-4 lg:block" />
         </button>
@@ -52,7 +53,7 @@ export default function Pagination({
           className={navButtonClass}
         >
           <span aria-hidden="true" className="lg:hidden">
-            ›
+            <ChevronRight />
           </span>
           <img alt="" src={pagerNext} className="hidden size-4 lg:block" />
         </button>
