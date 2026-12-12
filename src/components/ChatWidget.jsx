@@ -25,8 +25,301 @@ const VARIANT_PRICE_OVERRIDES = {
   'karakter warna gelap': 75000,
 }
 
-function isUnrecognizedReply(text) {
-  return /(tidak dikenali|di luar layanan|bukan kue|tidak tersedia di katalog|tidak dapat mengenali)/i.test(
+/**
+ * Menu khusus resmi Creamy Dreamy Cake yang tersedia di halaman /pesan,
+ * namun belum masuk atau sering tertukar di klasifikasi model AI.
+ */
+const CATALOG_SPECIAL_MENUS = [
+  {
+    id: 'bento-cupcake',
+    keywords:
+      /\b(bento\s*(?:\+|&|dan|mix|campur|plus|dengan)\s*\d*\s*cup\s*cake|cup\s*cake\s*(?:\+|&|dan|mix|campur|plus|dengan)\s*bento|paket\s*bento\s*cup\s*cake)\b/i,
+    label: 'Bento + Cupcake',
+    description:
+      'Paket kombinasi 1 Bento Cake cantik dengan tambahan Cupcake senada dalam satu box, cocok untuk hadiah ulang tahun atau anniversary.',
+    variants: [
+      { nama: 'Bento + 2 cupcake', harga: 100000, match: /\b2\s*cup\s*cake/i },
+      { nama: 'Bento + 5 cupcake', harga: 170000, match: /\b5\s*cup\s*cake/i },
+    ],
+    gambar: '/img/bento-cupcake.webp',
+  },
+  {
+    id: 'boucake-cupcake',
+    keywords:
+      /\b(boucake\s*(?:\+|&|dan|mix|campur|plus|dengan)\s*cup\s*cake|buket\s*(?:\+|&|dan|mix|campur|plus|dengan)\s*cup\s*cake)\b/i,
+    label: 'Boucake + Cupcake',
+    description:
+      'Kombinasi buket kue bunga (Boucake) dengan Cupcake cantik dalam satu rangkaian hadiah spesial.',
+    variants: [{ nama: '10 cm - 15 cm', harga: 140000 }],
+    gambar: '/img/boucake-cupcake.webp',
+  },
+  {
+    id: 'boucupcake',
+    keywords: /\b(bou\s*cup\s*cake|buket\s*cup\s*cake)\b/i,
+    label: 'BouCupcake',
+    description:
+      'Rangkaian buket cantik berisi 7 pcs cupcake berhias krim bunga, pas untuk hadiah wisuda atau ulang tahun.',
+    variants: [{ nama: '7 pcs', harga: 150000 }],
+    gambar: '/img/boucupcake.webp',
+  },
+  {
+    id: 'custom-cake',
+    keywords: /\b(custom\s*cake|kue\s*custom\s*khusus)\b/i,
+    label: 'Custom Cake',
+    description:
+      'Kue custom desain spesial sesuai request tema, karakter, maupun detail dekorasi yang kamu inginkan.',
+    variants: [
+      { nama: 'Custom 15 cm', harga: 280000, match: /\b15\s*cm/i },
+      { nama: 'Custom 18 cm', harga: 400000, match: /\b18\s*cm/i },
+    ],
+    gambar: '/img/custom-cake.webp',
+  },
+  {
+    id: 'jar-cake',
+    keywords: /\b(jar\s*cake|dessert\s*jar|kue\s*jar|toples)\b/i,
+    label: 'Jar Cake',
+    description:
+      'Dessert cake lembut dalam kemasan jar praktis, cocok untuk hampers, suguhan acara, maupun camilan manis.',
+    variants: [{ nama: '15 cm', harga: 80000 }],
+    gambar: '/img/jar-cake.webp',
+  },
+  {
+    id: 'boucake-buah',
+    keywords: /\b(boucake\s*buah|buket\s*buah|fruit\s*boucake)\b/i,
+    label: 'Boucake Buah',
+    description:
+      'Rangkaian buket kue dengan topping buah segar pilihan yang cantik dan segar untuk hadiah spesial.',
+    variants: [{ nama: '15 cm', harga: 270000 }],
+    gambar: '/img/boucake-buah.webp',
+  },
+  {
+    id: 'dimsum-mentai',
+    keywords: /\b(dimsum|mentai|dimsum\s*mentai)\b/i,
+    label: 'Dimsum Mentai',
+    description:
+      'Dimsum gurih dengan saus mentai creamy panggang, tersedia pilihan box isi 8 pcs maupun isi 20 pcs.',
+    variants: [
+      { nama: 'Isi 8 pcs', harga: 35000, match: /\b8\s*pcs/i },
+      { nama: 'Isi 20 pcs', harga: 100000, match: /\b20\s*pcs/i },
+    ],
+    gambar: '/img/dimsum-mentai.webp',
+  },
+  {
+    id: 'kue-kering',
+    keywords: /\b(kue\s*kering|cookies|nastar|kastengel|putri\s*salju|hampers\s*lebaran)\b/i,
+    label: 'Kue Kering & Hampers',
+    description:
+      'Aneka kue kering rumahan & paket hampers musiman tersedia berdasarkan pemesanan (pre-order).',
+    variants: [{ nama: 'Pre-Order / Custom Paket', harga: null }],
+    gambar: '',
+  },
+]
+
+/**
+ * Katalog varian premium / ukuran besar resmi dari halaman /pesan
+ * untuk menangani query budget di atas nominal tertentu (misal > 200.000 / > 300.000).
+ */
+const PREMIUM_CATALOG_TIERS = [
+  {
+    label: 'Whole & Large',
+    displayTitle: 'Whole & Large Cake',
+    description:
+      'Kue ulang tahun ukuran besar dengan dekorasi elegan, cocok untuk acara keluarga atau pesta.',
+    gambar: '/img/whole-large.webp',
+    variants: [
+      { nama: 'Whole 18 cm (12 porsi)', harga: 250000 },
+      { nama: 'Whole 20 cm (16 porsi)', harga: 300000 },
+      { nama: 'Large 18 cm (tinggi 12-15 cm)', harga: 350000 },
+      { nama: 'Large 20 cm (tinggi 12-15 cm)', harga: 410000 },
+    ],
+  },
+  {
+    label: '2 Tier Cake',
+    displayTitle: '2 Tier Cake',
+    description:
+      'Kue tingkat dua mewah untuk perayaan ulang tahun spesial, pertunangan, atau acara besar.',
+    gambar: '/img/2-tier.webp',
+    variants: [
+      { nama: '15 + 10 cm', harga: 300000 },
+      { nama: '18 + 12 cm', harga: 500000 },
+      { nama: '20 + 14 cm', harga: 600000 },
+    ],
+  },
+  {
+    label: 'Custom Cake',
+    displayTitle: 'Custom Cake',
+    description:
+      'Kue custom desain spesial sesuai request tema, karakter, maupun detail dekorasi rumit.',
+    gambar: '/img/custom-cake.webp',
+    variants: [
+      { nama: 'Custom 15 cm', harga: 280000 },
+      { nama: 'Custom 18 cm', harga: 400000 },
+    ],
+  },
+  {
+    label: 'Boucake Buah',
+    displayTitle: 'Boucake Buah',
+    description:
+      'Rangkaian buket kue dengan topping buah segar pilihan yang cantik untuk hadiah.',
+    gambar: '/img/boucake-buah.webp',
+    variants: [{ nama: '15 cm', harga: 270000 }],
+  },
+]
+
+function parseNominalAmount(rawNum, unit = '') {
+  const cleaned = String(rawNum || '').replace(/[.,]/g, '')
+  const val = Number(cleaned)
+  if (!Number.isFinite(val) || val <= 0) return null
+  if (/^(?:rb|ribu|k)$/i.test(unit)) return val * 1000
+  if (/^(?:jt|juta)$/i.test(unit)) return val * 1000000
+  if (val < 1000) return val * 1000
+  return val
+}
+
+function parseMinBudgetFromPrompt(text) {
+  const match = String(text || '').match(
+    /(?:di\s*atas|lebih\s*dari|minimal|mulai|>=?)\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?/i,
+  )
+  if (!match) return null
+  return parseNominalAmount(match[1], match[2])
+}
+
+function buildHighBudgetCatalogResponse(minBudget) {
+  const matchingItems = PREMIUM_CATALOG_TIERS.map((item) => {
+    const qualifyingVariants = item.variants.filter((v) => v.harga >= minBudget)
+    return qualifyingVariants.length > 0 ? { ...item, qualifyingVariants } : null
+  }).filter(Boolean)
+
+  const formattedBudget = `Rp${Number(minBudget).toLocaleString('id-ID')}`
+
+  if (matchingItems.length === 0) {
+    return {
+      role: 'assistant',
+      content: `Untuk budget di atas **${formattedBudget}**, kamu bisa memilih **2 Tier Cake (20 + 14 cm)** atau request dekorasi khusus melalui **Custom Cake** agar sesuai dengan tema acaramu! 🎂✨`,
+      cakes: [
+        {
+          label: '2 Tier Cake',
+          displayTitle: '2 Tier Cake',
+          gambar: '/img/2-tier.webp',
+          varian_cocok: { nama: '20 + 14 cm', harga: 600000 },
+          varian: [{ nama: '20 + 14 cm', harga: 600000 }],
+        },
+      ],
+      classification: null,
+    }
+  }
+
+  const intro = `Berikut pilihan kue dari **Creamy Dreamy Cake** dengan estimasi harga di atas **${formattedBudget}** 🎂✨`
+
+  const itemsText = matchingItems
+    .map((item, idx) => {
+      const variantLines = item.qualifyingVariants
+        .map((v) => `• Varian: ${v.nama} (mulai Rp${Number(v.harga).toLocaleString('id-ID')})`)
+        .join('\n')
+      return `${idx + 1}. **${item.displayTitle}** — ${item.description}\n${variantLines}`
+    })
+    .join('\n\n')
+
+  const closing =
+    'Kamu bisa langsung klik **Pilih Referensi** di bawah untuk memesan ukuran tersebut, atau atur tema & detail dekorasinya lewat **Custom Kue Sendiri**!'
+
+  const cakes = matchingItems.map((item) => ({
+    label: item.label,
+    displayTitle: item.displayTitle,
+    gambar: item.gambar,
+    varian_cocok: item.qualifyingVariants[0],
+    varian: item.qualifyingVariants,
+  }))
+
+  return {
+    role: 'assistant',
+    content: `${intro}\n\n${itemsText}\n\n${closing}`,
+    cakes,
+    classification: null,
+  }
+}
+
+function findMatchingCatalogSpecialMenus(text) {
+  const cleaned = String(text || '').trim()
+  if (!cleaned) return []
+  return CATALOG_SPECIAL_MENUS.filter((item) => item.keywords.test(cleaned))
+}
+
+function buildSpecialMenuAssistantResponse(matchedMenus, userPrompt = '') {
+  const isSingle = matchedMenus.length === 1
+  const intro = isSingle
+    ? `Ada! **${matchedMenus[0].label}** tersedia di menu **Creamy Dreamy Cake** 🎂✨`
+    : `Menu yang kamu tanyakan tersedia di **Creamy Dreamy Cake** 🎂✨`
+
+  const itemsText = matchedMenus
+    .map((item, idx) => {
+      const variantLines = item.variants
+        .map((v) => {
+          const priceNote =
+            v.harga != null ? ` (mulai Rp${Number(v.harga).toLocaleString('id-ID')})` : ''
+          return `• Varian: ${v.nama}${priceNote}`
+        })
+        .join('\n')
+      return `${idx + 1}. **${item.label}** — ${item.description}\n${variantLines}`
+    })
+    .join('\n\n')
+
+  const closing =
+    'Kamu bisa langsung klik **Pilih Referensi** di bawah untuk mengisi form pemesanan dengan menu ini, atau sesuaikan detail pesanan lewat tombol **Custom Kue Sendiri**!'
+
+  const cakes = matchedMenus.map((item) => {
+    const preferredVariant =
+      item.variants.find((v) => v.match && v.match.test(userPrompt)) || item.variants[0]
+    const cleanVariants = item.variants.map(({ nama, harga }) => ({ nama, harga }))
+    return {
+      label: item.label,
+      displayTitle: item.label,
+      gambar: item.gambar,
+      varian_cocok: { nama: preferredVariant.nama, harga: preferredVariant.harga },
+      varian: cleanVariants,
+    }
+  })
+
+  return {
+    role: 'assistant',
+    content: `${intro}\n\n${itemsText}\n\n${closing}`,
+    cakes,
+    classification: null,
+  }
+}
+
+const KEYCAP_DIGIT_MAP = {
+  '1️⃣': '1.',
+  '2️⃣': '2.',
+  '3️⃣': '3.',
+  '4️⃣': '4.',
+  '5️⃣': '5.',
+  '6️⃣': '6.',
+  '7️⃣': '7.',
+  '8️⃣': '8.',
+  '9️⃣': '9.',
+}
+
+function normalizeNumberedMarkers(text) {
+  return String(text || '')
+    .replace(
+      /^(\s*(?:---\s*\n+)?(?:#{1,4}\s*)?(?:\*{1,2}\s*)?)(1️⃣|2️⃣|3️⃣|4️⃣|5️⃣|6️⃣|7️⃣|8️⃣|9️⃣)\s*/gm,
+      (_, prefix, emoji) => `${prefix}${KEYCAP_DIGIT_MAP[emoji] || emoji} `,
+    )
+    .replace(/^(\s*(?:---\s*\n+)?(?:#{1,4}\s*)?(?:\*{1,2}\s*)?)(\d+)\)\s+/gm, '$1$2. ')
+}
+
+function isClassificationRecognized(classification) {
+  if (!classification) return false
+  if (typeof classification === 'string') return Boolean(classification.trim())
+  return classification.recognized !== false
+}
+
+function isUnrecognizedReply(text, classification = null) {
+  if (classification && typeof classification === 'object' && classification.recognized === false) {
+    return true
+  }
+  return /(tidak dikenali|di luar layanan|bukan kue|tidak tersedia di katalog|tidak dapat mengenali|belum memiliki varian)/i.test(
     String(text || ''),
   )
 }
@@ -44,7 +337,8 @@ function buildApiPromptWithImageContext(userDisplayText, hasImage) {
 }
 
 function formatInlineMarkdown(text) {
-  const parts = String(text || '').split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
+  const cleanedStr = String(text || '').replace(/^\*{1,2}\s*$/g, '')
+  const parts = cleanedStr.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
@@ -88,14 +382,25 @@ function parseTableCells(line) {
 
 function stripDuplicatePriceText(str = '') {
   return String(str || '')
-    .replace(/\(?\s*(?:harga\s*)?mulai\s*(?:dari\s*)?Rp\s*[\d.,]+\s*\)?/gi, '')
-    .replace(/\(\s*Rp\s*[\d.,]+\s*\)/gi, '')
-    .replace(/(?:\s*dengan)?\s*[–—-]\s*Rp\s*[\d.,]+/gi, '')
+    .replace(/<\/?[^>]+>/g, ' ')
+    .replace(
+      /(?:\s+dengan)?\s*(?:harga\s*)?mulai\s*(?:dari\s*)?\*{0,2}\s*Rp\s*[\d.,]+\s*\*{0,2}\.?/gi,
+      ' ',
+    )
+    .replace(/\(\s*\*{0,2}\s*(?:harga\s*)?(?:mulai\s*(?:dari\s*)?)?Rp\s*[\d.,]+\s*\*{0,2}\s*\)/gi, ' ')
+    .replace(/(?:\s+dengan)?\s*[–—-]\s*\*{0,2}\s*Rp\s*[\d.,]+\s*\*{0,2}\.?/gi, ' ')
+    .replace(/\*{0,2}\s*Rp\s*[\d.,]+\s*\*{0,2}/gi, ' ')
+    .replace(/\(\s*\*{1,3}\s*\)/g, ' ')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/\s*[–—-]\s*\*{2,}\s*/g, ' ')
+    .replace(/\*{4,}/g, '')
+    .replace(/\bdengan\s*(?=(?:Silakan|Kalau|Jika|Mau|Apakah|[.!?,]|$))/gi, '. ')
     .replace(/[–—-]\s*,\s*/g, '— ')
     .replace(/\bVarian\s*&\s*Harga\s*(?:\([^)]*\))?\s*:?/gi, 'Pilihan Varian & Ukuran:')
+    .replace(/([.!?])([A-Za-zÀ-ÿ])/g, '$1 $2')
     .replace(/\s{2,}/g, ' ')
-    .replace(/\s+\./g, '.')
-    .replace(/\s+,/g, ',')
+    .replace(/\s+([.,!?])/g, '$1')
+    .replace(/\.{2,}/g, '.')
     .trim()
 }
 
@@ -127,7 +432,12 @@ function formatChatText(text) {
     const rawLine = lines[i]
     const trimmed = rawLine.trim()
 
-    if (/^-{3,}$/.test(trimmed) || /^\*{3,}$/.test(trimmed)) {
+    if (/^\*{1,3}$/.test(trimmed)) {
+      i += 1
+      continue
+    }
+
+    if (/^-{3,}$/.test(trimmed)) {
       blocks.push(<hr key={`hr-${i}`} className="my-2 border-primary/20" />)
       i += 1
       continue
@@ -174,6 +484,13 @@ function formatChatText(text) {
           .map((cell) => stripDuplicatePriceText(cell)),
       )
 
+      if (bodyRows.length > 0 && bodyRows[0].length >= 3) {
+        if (headerCells && headerCells.length >= 3) {
+          headerCells = [headerCells[0], `${headerCells[1]} & ${headerCells[2]}`]
+        }
+        bodyRows = bodyRows.map((r) => [r[0], r[2] ? `${r[1]} (${r[2]})` : r[1]])
+      }
+
       const isSecondColEmpty =
         bodyRows.length > 0 &&
         bodyRows[0].length === 2 &&
@@ -186,7 +503,7 @@ function formatChatText(text) {
 
       const colCount = headerCells?.length || bodyRows[0]?.length || 1
       const gridTemplateColumns =
-        colCount === 2 ? 'minmax(0, 1.1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)'
+        colCount === 2 ? 'minmax(0, 1fr) minmax(0, 1.2fr)' : 'minmax(0, 1fr)'
 
       blocks.push(
         <div
@@ -234,7 +551,16 @@ function formatChatText(text) {
     if (!trimmed) {
       blocks.push(<span key={`sp-${i}`} className="block h-1" />)
     } else {
-      const cleanLine = stripDuplicatePriceText(rawLine.replace(/^\s*[-•*]\s+/, '• '))
+      let lineToClean = rawLine.replace(/^\s*[-•*]\s+/, '• ')
+      const boldMarkerCount = (lineToClean.match(/\*\*/g) || []).length
+      if (boldMarkerCount === 1) {
+        lineToClean = lineToClean.replace(/\*\*/g, '')
+        if (/^\s*\d+\.\s+/.test(lineToClean)) {
+          lineToClean = `**${lineToClean.trim()}**`
+        }
+      }
+
+      const cleanLine = stripDuplicatePriceText(lineToClean)
       if (cleanLine && cleanLine !== '•') {
         blocks.push(
           <span key={`ln-${i}`} className="block">
@@ -262,6 +588,8 @@ function resolveCakeImage(item) {
         item.filename
 
   if (!raw || typeof raw !== 'string') return ''
+
+  if (raw.startsWith('/img/')) return raw
 
   if (raw.startsWith('http') && !raw.includes('localhost:8080/images/')) {
     return raw
@@ -365,6 +693,7 @@ function normalizeCakeVariantForType(
   cakeType,
   prefersDarkColor = false,
   prefersMultiColor = false,
+  minBudget = null,
 ) {
   const variants = Array.isArray(cake?.varian) ? cake.varian : []
   const currentVariant = cake?.varian_cocok || variants[0] || null
@@ -373,12 +702,17 @@ function normalizeCakeVariantForType(
     ? variants.filter((v) => isVariantAllowedForType(v?.nama, cakeType))
     : variants
 
-  const pool =
+  const rawPool =
     typeFiltered.length > 0
       ? typeFiltered
       : currentVariant && (!cakeType || isVariantAllowedForType(currentVariant?.nama, cakeType))
         ? [currentVariant]
         : []
+
+  const pool =
+    minBudget != null
+      ? rawPool.filter((v) => v?.harga == null || Number(v.harga) >= minBudget)
+      : rawPool
 
   if (pool.length === 0) return null
 
@@ -386,9 +720,8 @@ function normalizeCakeVariantForType(
     (currentVariant && pool.some((v) => v?.nama === currentVariant?.nama) ? currentVariant : null) ||
     pool[0]
 
-  // Untuk Boucake: jika multi-warna (atau semua foto referensi Boucake multi-warna), pilih varian 3 warna
   const rawLabel = String(cake?.label || cake?.title || cake?.name || '')
-  const isBoucake = /boucake/i.test(rawLabel)
+  const isBoucake = /\bboucake\b/i.test(rawLabel) && !/buah|cupcake/i.test(rawLabel)
   const needsMultiColor = prefersMultiColor || isCakeMultiColorFromMetadata(cake) || isBoucake
 
   if (needsMultiColor) {
@@ -468,9 +801,15 @@ function renderMessageText(rawText) {
           }
         })
 
-        const hasAnyPortion = parsedRows.some((r) => Boolean(r.col2))
-        if (hasAnyPortion) {
-          normalizedLines.push('| Ukuran / Varian | Estimasi Porsi |')
+        const hasPortionValues = parsedRows.some((r) => /\b(?:porsi|orang|±)\b/i.test(r.col2))
+        const hasAnyCol2 = parsedRows.some((r) => Boolean(r.col2))
+
+        if (hasAnyCol2) {
+          normalizedLines.push(
+            hasPortionValues
+              ? '| Ukuran / Varian | Estimasi Porsi |'
+              : '| Kategori / Varian | Keterangan |',
+          )
           normalizedLines.push('| --- | --- |')
           for (const row of parsedRows) {
             normalizedLines.push(`| ${row.col1} | ${row.col2 || '-'} |`)
@@ -568,7 +907,7 @@ function CakeInspirationCard({ cake, idx, onSelect, onPreview }) {
 
 function splitClosingParagraph(text) {
   const match = String(text || '').match(
-    /\n+(?=(?:Semua (?:pilihan|varian)|Kalau (?:ada|Anda|kamu)|Silakan beri tahu|Mau info|Jika (?:ada|kamu)|Apakah ada)[^\n]*$)/i,
+    /\n+(?=(?:Kamu bisa langsung|Catatan:|Semua (?:pilihan|varian)|Kalau (?:ada|Anda|kamu)|Silakan beri tahu|Mau info|Jika (?:ada|kamu)|Apakah ada)[^\n]*$)/i,
   )
   if (!match || match.index == null) {
     return { body: text, closing: '' }
@@ -579,18 +918,14 @@ function splitClosingParagraph(text) {
   }
 }
 
-/**
- * Mengecek apakah poin bernomor (1., 2.) sebenarnya hanyalah daftar varian ukuran dari 1 jenis kue
- * (misalnya: "Jenis kue: Boucake\nVarian yang tersedia:\n1. 10 cm (maks. 1 warna)...\n2. 15 cm (maks. 3 warna)...")
- */
 function isSingleCakeVariantNumberedList(text) {
   const str = String(text || '')
   const hasSingleTypeHeader = /jenis\s*kue\s*:|varian\s*yang\s*tersedia\s*:/i.test(str)
-  const numberedLines = str.match(/^\s*(?:#{1,4}\s*)?\d+\.\s+.+$/gm) || []
+  const numberedLines = str.match(/^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?\d+\.\s+.+$/gm) || []
   if (numberedLines.length === 0) return false
 
   const allLinesAreVariantSizes = numberedLines.every((line) =>
-    /^\s*(?:#{1,4}\s*)?\d+\.\s+\*{0,2}(?:\d+\s*(?:\+\s*\d+\s*)?cm|midi|large|whole|bento|cupcake|pcs)/i.test(
+    /^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?\d+\.\s+\*{0,2}(?:\d+\s*(?:\+\s*\d+\s*)?cm|midi|large|whole|bento|cupcake|pcs)/i.test(
       line,
     ),
   )
@@ -623,8 +958,6 @@ function expandSummaryTableToPerCakeSections(text, prefersDarkColor = false) {
         const bodyLines = hasSeparator ? tableLines.slice(2) : tableLines
         for (const rowLine of bodyLines) {
           const cells = parseTableCells(rowLine)
-
-          // Jika kolom pertama adalah "No" (1, 2, ...), ambil isi mulai dari kolom ke-2
           const contentCells = isNumberedColumn ? cells.slice(1) : cells
           const rowNum = isNumberedColumn && /^\d+$/.test(cells[0]) ? cells[0] : itemCounter
 
@@ -664,17 +997,19 @@ function renderMessageWithInlineCards(
   onSelectCake,
   onPreviewCake,
   userPrompt = '',
+  classification = null,
 ) {
-  const sourceText = String(rawText || '')
+  const sourceText = normalizeNumberedMarkers(rawText)
 
-  if (isUnrecognizedReply(sourceText)) {
+  if (isUnrecognizedReply(sourceText, classification)) {
     return { elements: renderMessageText(sourceText), remainingCakes: [] }
   }
 
   const combinedContext = `${userPrompt} ${sourceText}`
   const requestedCakeType = detectRequestedCakeType(combinedContext)
-  const prefersDarkColor = detectDarkColorIntent(combinedContext)
+  const prefersDarkColor = detectDarkColorIntent(userPrompt)
   const prefersMultiColor = detectMultiColorIntent(combinedContext)
+  const minBudget = parseMinBudgetFromPrompt(userPrompt)
 
   const compatibleCakes = Array.isArray(cakes)
     ? cakes
@@ -684,6 +1019,7 @@ function renderMessageWithInlineCards(
             requestedCakeType,
             prefersDarkColor,
             prefersMultiColor,
+            minBudget,
           ),
         )
         .filter(Boolean)
@@ -718,47 +1054,48 @@ function renderMessageWithInlineCards(
 
   const normalizedAiText = expandSummaryTableToPerCakeSections(aiTextPart, prefersDarkColor)
 
-  // Jika poin 1., 2. adalah daftar varian ukuran dari 1 jenis kue (mis. Boucake),
-  // tampilkan seluruh deskripsi ukuran dulu baru tampilkan semua card di bawahnya
-  if (isSingleCakeVariantNumberedList(normalizedAiText)) {
-    const asBullets = normalizedAiText.replace(/^\s*(?:#{1,4}\s*)?\d+\.\s+/gm, '- ')
-    elements.push(<div key="single-cake-variants">{renderMessageText(asBullets)}</div>)
-  } else {
-    const numberedSectionRegex = /(?=^\s*(?:---\s*\n+)?(?:#{1,4}\s*)?\d+\.\s+)/m
-    const hasNumberedItems = /^\s*(?:#{1,4}\s*)?1\.\s+/m.test(normalizedAiText)
+  const numberedSectionRegex = /(?=^\s*(?:---\s*\n+)?(?:#{1,4}\s*)?(?:\*{1,2}\s*)?\d+\.\s+)/m
+  const hasNumberedItems = /^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?1\.\s+/m.test(normalizedAiText)
 
-    if (hasNumberedItems && remaining.length > 0) {
-      const sections = normalizedAiText.split(numberedSectionRegex)
-      sections.forEach((section, sIdx) => {
-        const cleanedSection = section.replace(/^\s*---\s*\n+/, '').replace(/\n+\s*---\s*$/, '')
-        const numberedMatch = cleanedSection.match(/^\s*(?:#{1,4}\s*)?(\d+)\.\s+/)
-        if (!numberedMatch) {
-          if (cleanedSection.trim()) {
-            elements.push(<div key={`pre-${sIdx}`}>{renderMessageText(cleanedSection)}</div>)
-          }
-          return
+  if (isSingleCakeVariantNumberedList(normalizedAiText)) {
+    const asBullets = normalizedAiText.replace(
+      /^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?\d+\.\s+/gm,
+      '- ',
+    )
+    elements.push(<div key="single-cake-variants">{renderMessageText(asBullets)}</div>)
+  } else if (hasNumberedItems && remaining.length > 0) {
+    const sections = normalizedAiText.split(numberedSectionRegex)
+    sections.forEach((section, sIdx) => {
+      const cleanedSection = section.replace(/^\s*---\s*\n+/, '').replace(/\n+\s*---\s*$/, '')
+      const numberedMatch = cleanedSection.match(
+        /^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?(\d+)\.\s+/,
+      )
+      if (!numberedMatch) {
+        if (cleanedSection.trim()) {
+          elements.push(<div key={`pre-${sIdx}`}>{renderMessageText(cleanedSection)}</div>)
         }
-        const cake = remaining.shift() || null
-        elements.push(
-          <div
-            key={`num-${sIdx}`}
-            className="space-y-1.5 border-t border-primary/15 pt-2.5 first:border-t-0 first:pt-0"
-          >
-            <div>{renderMessageText(cleanedSection)}</div>
-            {cake && (
-              <CakeInspirationCard
-                cake={cake}
-                idx={sIdx}
-                onSelect={onSelectCake}
-                onPreview={onPreviewCake}
-              />
-            )}
-          </div>,
-        )
-      })
-    } else if (normalizedAiText.trim()) {
-      elements.push(<div key="ai-body">{renderMessageText(normalizedAiText)}</div>)
-    }
+        return
+      }
+      const cake = remaining.shift() || null
+      elements.push(
+        <div
+          key={`num-${sIdx}`}
+          className="space-y-1.5 border-t border-primary/15 pt-2.5 first:border-t-0 first:pt-0"
+        >
+          <div>{renderMessageText(cleanedSection)}</div>
+          {cake && (
+            <CakeInspirationCard
+              cake={cake}
+              idx={sIdx}
+              onSelect={onSelectCake}
+              onPreview={onPreviewCake}
+            />
+          )}
+        </div>,
+      )
+    })
+  } else if (normalizedAiText.trim()) {
+    elements.push(<div key="ai-body">{renderMessageText(normalizedAiText)}</div>)
   }
 
   if (remaining.length > 0) {
@@ -955,6 +1292,24 @@ export default function ChatWidget() {
     setAttachedPreview('')
     setAttachedLabel('')
     setAttachmentError('')
+
+    const matchedSpecialMenus = !file ? findMatchingCatalogSpecialMenus(trimmed) : []
+    if (matchedSpecialMenus.length > 0) {
+      setMessages((prev) => [
+        ...prev,
+        buildSpecialMenuAssistantResponse(matchedSpecialMenus, trimmed),
+      ])
+      return
+    }
+
+    // Jika user menanyakan rekomendasi harga di atas nominal tertentu (misal > 150.000),
+    // tampilkan pilihan ukuran besar & paket premium dari katalog resmi /pesan
+    const minBudget = !file ? parseMinBudgetFromPrompt(trimmed) : null
+    if (minBudget != null && minBudget >= 150000) {
+      setMessages((prev) => [...prev, buildHighBudgetCatalogResponse(minBudget)])
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -1050,7 +1405,10 @@ export default function ChatWidget() {
         {messages.map((m, i) => {
           const previousUserMsg =
             i > 0 && messages[i - 1]?.role === 'user' ? messages[i - 1].content : ''
-          const unrecognized = m.role === 'assistant' && isUnrecognizedReply(m.content)
+          const showCategoryBadge =
+            m.role === 'assistant' &&
+            isClassificationRecognized(m.classification) &&
+            !isUnrecognizedReply(m.content, m.classification)
 
           return m.role === 'user' ? (
             <div key={i} className="ml-auto flex w-fit max-w-[82%] flex-col items-end gap-1.5">
@@ -1072,7 +1430,7 @@ export default function ChatWidget() {
                 m.isError ? 'border-red-300 bg-red-50 text-red-700' : 'border-primary bg-soft text-accent'
               }`}
             >
-              {m.classification && !unrecognized && (
+              {showCategoryBadge && (
                 <div className="inline-block rounded-full border border-primary/30 bg-white px-2.5 py-0.5 text-[11px] font-bold capitalize text-primary">
                   Kategori:{' '}
                   {typeof m.classification === 'string'
@@ -1088,6 +1446,7 @@ export default function ChatWidget() {
                   handleUseCakeInspiration,
                   setPreviewImage,
                   previousUserMsg,
+                  m.classification,
                 ).elements}
               </div>
 
