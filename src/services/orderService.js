@@ -27,6 +27,8 @@ export function mapBackendStatus(backendStatus) {
       return 'completed';
     case 'cancelled':
       return 'cancelled';
+    case 'failed':
+      return 'failed';
     default:
       return 'waiting';
   }
@@ -99,6 +101,7 @@ export function mapBackendOrderToFrontend(raw) {
     customerName: raw.customer_name || '',
     customerEmail: raw.customer_email || '',
     customerPhone: raw.customer_phone || '',
+    cancellationReason: raw.cancellation_reason || '',
     items: mappedItems,
     extra,
     shippingFee: Number(raw.shipping_fee || 0),
@@ -218,6 +221,15 @@ export async function fetchOrderByCode(orderCode) {
   const cleanCode = orderCode.replace(/^#/, '').trim();
   const res = await api.get(`/orders/track/${encodeURIComponent(cleanCode)}`);
   return mapBackendOrderToFrontend(res.data?.data);
+}
+
+export async function cancelOrderByCode(orderCode) {
+  const cleanCode = orderCode.replace(/^#/, '').trim();
+  const res = await api.put(
+    `/orders/track/${encodeURIComponent(cleanCode)}/cancel`,
+    {},
+  );
+  return res.data?.data;
 }
 
 export async function createMidtransPayment(orderUuid) {

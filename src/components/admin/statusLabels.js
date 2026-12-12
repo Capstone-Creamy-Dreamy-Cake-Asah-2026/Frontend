@@ -5,6 +5,7 @@ export const STATUS_LABELS = {
   siap: "Siap",
   dikirim: "Dikirim",
   selesai: "Sudah diterima",
+  batal: "Dibatalkan",
 };
 
 export const PRODUCTION_STATUS_LABELS = {
@@ -14,6 +15,7 @@ export const PRODUCTION_STATUS_LABELS = {
   siap: "Siap",
   dikirim: "Dikirim",
   selesai: "Sudah Diterima",
+  batal: "Dibatalkan",
 };
 
 export const STATUS_CLASS = {
@@ -23,4 +25,5 @@ export const STATUS_CLASS = {
   siap: "bg-[#efd06a]",
   dikirim: "bg-[#afc9e2]",
   selesai: "bg-[#9dceaa]",
+  batal: "bg-[#f2b0b7]",
 };

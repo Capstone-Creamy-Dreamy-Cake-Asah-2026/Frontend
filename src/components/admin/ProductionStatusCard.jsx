@@ -3,11 +3,22 @@ import { RefreshCw } from "lucide-react";
 import DropdownSelect from "../DropdownSelect";
 import { PRODUCTION_STATUS_LABELS, STATUS_CLASS } from "./statusLabels";
 
-export default function ProductionStatusCard({ status, disabled, onUpdate }) {
+export default function ProductionStatusCard({
+  status,
+  disabled,
+  onUpdate,
+  onDraftChange,
+}) {
   const [draft, setDraft] = useState(status);
-  const statusOptions = Object.entries(PRODUCTION_STATUS_LABELS).map(
+  const allStatusOptions = Object.entries(PRODUCTION_STATUS_LABELS).map(
     ([value, label]) => ({ value, label }),
   );
+  const statusOptions = allStatusOptions;
+
+  const handleDraftChange = (nextStatus) => {
+    setDraft(nextStatus);
+    onDraftChange?.(nextStatus);
+  };
 
   return (
     <section className="flex flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 lg:gap-4 lg:p-4">
@@ -19,7 +30,7 @@ export default function ProductionStatusCard({ status, disabled, onUpdate }) {
         label="Status produksi"
         value={draft}
         options={statusOptions}
-        onChange={setDraft}
+        onChange={handleDraftChange}
         disabled={disabled}
         wrapperClassName="w-full"
         buttonClassName={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-full border border-primary px-4 py-3 text-sm font-bold text-[#4a1b22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70 lg:px-5 lg:py-2.5 lg:text-base ${STATUS_CLASS[draft]}`}

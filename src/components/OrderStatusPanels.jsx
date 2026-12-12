@@ -2,6 +2,7 @@ import { rupiah } from '../data/format.js'
 import { getStatusBannerTitle, getStatusMessage } from '../utils/orderStatus.js'
 
 export function OrderStatusBanner({ record, status }) {
+  const isFailure = record.status === 'failed' || record.status === 'cancelled'
   const showAddress = (record.status === 'ready' || record.status === 'shipped')
     && record.method === 'Kurir'
     && record.address
@@ -11,7 +12,11 @@ export function OrderStatusBanner({ record, status }) {
     <div
       data-pop
       style={{ '--pop-delay': '90ms' }}
-      className="rounded-2xl border border-primary bg-blush p-4 md:p-5"
+      className={`rounded-2xl border p-4 md:p-5 ${
+        isFailure
+          ? 'border-red-300 bg-red-50 text-red-900'
+          : 'border-primary bg-blush'
+      }`}
     >
       <h2 className="text-lg font-bold">{getStatusBannerTitle(record, status)}</h2>
       <p className="mt-1 text-sm md:text-base">{getStatusMessage(record, status)}</p>
@@ -51,7 +56,33 @@ export function PaidPaymentCard({ total }) {
   )
 }
 
-export function OrderStatusCard({ record, onPay, paying = false, payError = '' }) {
+export function OrderStatusCard({
+  record,
+  onPay,
+  onCancel,
+  paying = false,
+  canceling = false,
+  payError = '',
+  cancelError = '',
+}) {
+  if (record.status === 'failed' || record.status === 'cancelled') {
+    const cancelled = record.status === 'cancelled'
+
+    return (
+      <section data-pop style={{ '--pop-delay': '200ms' }} className="panel border border-red-300 bg-red-50">
+        <h2 className="font-bold text-red-900">STATUS PESANAN</h2>
+        <p className="my-2 text-2xl font-extrabold text-red-700">
+          {cancelled ? 'Pesanan dibatalkan' : 'Pesanan gagal'}
+        </p>
+        <p className="text-xs text-red-800">
+          {cancelled
+            ? 'Pembayaran tidak diselesaikan atau pesanan dibatalkan.'
+            : 'Pesanan tidak dapat diproses. Hubungi admin untuk bantuan.'}
+        </p>
+      </section>
+    )
+  }
+
   if (record.status === 'waiting') {
     return (
       <section data-pop style={{ '--pop-delay': '200ms' }} className="panel">
@@ -63,6 +94,19 @@ export function OrderStatusCard({ record, onPay, paying = false, payError = '' }
         <button type="button" className="btn-secondary w-full" disabled>
           Menunggu harga final
         </button>
+        <button
+          type="button"
+          className="mt-3 w-full rounded-full border border-red-500 px-5 py-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={canceling}
+          onClick={onCancel}
+        >
+          {canceling ? 'Membatalkan pesanan...' : 'Batalkan pesanan'}
+        </button>
+        {cancelError && (
+          <p role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-2.5 text-xs font-semibold text-red-800">
+            {cancelError}
+          </p>
+        )}
       </section>
     )
   }

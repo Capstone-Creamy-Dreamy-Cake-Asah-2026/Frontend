@@ -5,7 +5,12 @@ import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { SkeletonOrderSummary } from '../components/LoadingSkeleton.jsx'
-import { createMidtransPayment, fetchOrderByCode } from '../services/orderService.js'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
+import {
+  cancelOrderByCode,
+  createMidtransPayment,
+  fetchOrderByCode,
+} from '../services/orderService.js'
 import {
   getOrderSteps,
   getSummaryRows,
@@ -19,6 +24,9 @@ export default function Track() {
   const [apiState, setApiState] = useState({ code: '', record: null })
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState('')
+  const [canceling, setCanceling] = useState(false)
+  const [cancelError, setCancelError] = useState('')
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
   const paymentInProgress = useRef(false)
 
   const normalizedId = normalizeOrderId(id ?? '')
@@ -103,6 +111,34 @@ export default function Track() {
     }
   }
 
+  const handleCancel = async () => {
+    if (!record?.id || canceling) return
+
+    setCanceling(true)
+    setCancelError('')
+
+    try {
+      const canceled = await cancelOrderByCode(record.id)
+      setApiState({
+        code: normalizedId,
+        record: {
+          ...record,
+          status: 'cancelled',
+          backendStatus: 'cancelled',
+          cancellationReason: canceled?.cancellation_reason || '',
+        },
+      })
+      setConfirmCancelOpen(false)
+    } catch (err) {
+      console.error('Gagal membatalkan pesanan:', err)
+      setCancelError(
+        err.response?.data?.message || 'Gagal membatalkan pesanan. Silakan coba lagi.',
+      )
+    } finally {
+      setCanceling(false)
+    }
+  }
+
   return (
     <PageShell
       crumbs={id ? [['Lacak Pesanan', '/lacak'], [id]] : [['Lacak Pesanan']]}
@@ -183,12 +219,30 @@ export default function Track() {
           </div>
 
           {id && !loadingOrder && hasRecord && (
-            <OrderStatusCard record={record} onPay={handlePay} paying={paying} payError={payError} />
+            <OrderStatusCard
+              record={record}
+              onPay={handlePay}
+              onCancel={() => setConfirmCancelOpen(true)}
+              paying={paying}
+              canceling={canceling}
+              payError={payError}
+              cancelError={cancelError}
+            />
           )}
 
           <OrderHelpCard />
         </aside>
       </div>
+      <ConfirmDialog
+        open={confirmCancelOpen}
+        title="Batalkan pesanan?"
+        description="Pesanan akan dibatalkan karena belum dikonfirmasi admin. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, batalkan"
+        busy={canceling}
+        error={cancelError}
+        onCancel={() => setConfirmCancelOpen(false)}
+        onConfirm={handleCancel}
+      />
     </PageShell>
   )
 }

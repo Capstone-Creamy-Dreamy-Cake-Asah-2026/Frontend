@@ -4,6 +4,8 @@ export const EXTRA = 25000;
 
 const STATUS_ALIASES = {
   dikirim: "shipped",
+  canceled: "cancelled",
+  failure: "failed",
 };
 
 export const statusDetails = {
@@ -48,6 +50,20 @@ export const statusDetails = {
     pageTitle: "Terima kasih sudah memesan!",
     title: "Pesanan telah diterima",
     note: "Semoga kuenya bikin momen spesialmu makin berkesan. Jangan lupa simpan di suhu ruang sejuk atau kulkas sebelum disajikan, ya!",
+  },
+  failed: {
+    step: 0,
+    confirmPageTitle: "Pesananmu gagal diproses",
+    pageTitle: "Pesananmu gagal diproses",
+    title: "Pesanan gagal diproses",
+    note: "Pesananmu tidak dapat diproses. Silakan hubungi admin untuk bantuan atau buat pesanan baru.",
+  },
+  cancelled: {
+    step: 0,
+    confirmPageTitle: "Pesananmu dibatalkan",
+    pageTitle: "Pesananmu dibatalkan",
+    title: "Pesanan dibatalkan",
+    note: "Pesananmu dibatalkan.",
   },
 };
 
@@ -340,7 +356,11 @@ export function getOrderSteps(record, current) {
     .join(" · ");
 
   const step6Meta =
-    record.status === "completed"
+    record.status === "failed"
+      ? "Pesanan gagal diproses"
+      : record.status === "cancelled"
+        ? "Pesanan dibatalkan"
+        : record.status === "completed"
       ? "Pesanan sudah diterima"
       : record.status === "shipped"
         ? "Sedang dikirim oleh kurir"
@@ -436,6 +456,13 @@ export function getStatusMessage(record, status) {
 
   if (record.status === "shipped") {
     return `${status.note}${schedule ? ` Perkiraan tiba pada ${schedule}.` : ""} Pastikan ada penerima di lokasi saat kurir tiba.`;
+  }
+
+  if (record.status === "cancelled") {
+    const reason = record.cancellationReason
+      ? ` Alasan penolakan: ${record.cancellationReason}`
+      : "";
+    return `${status.note}${reason}`;
   }
 
   return status.note;

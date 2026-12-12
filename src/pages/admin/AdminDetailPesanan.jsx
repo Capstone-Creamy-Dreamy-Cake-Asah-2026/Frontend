@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import AdminLayout from "../../components/admin/AdminLayout";
+import CancelOrderCard from "../../components/admin/CancelOrderCard";
+import CancellationReasonCard from "../../components/admin/CancellationReasonCard";
 import Notice from "../../components/admin/Notice";
 import OrderInvoice from "../../components/admin/OrderInvoice";
 import PriceConfirmationCard from "../../components/admin/PriceConfirmationCard";
@@ -23,6 +25,7 @@ const backendToAdminStatus = {
   ready: "siap",
   shipped: "dikirim",
   completed: "selesai",
+  cancelled: "batal",
 };
 
 const adminToBackendStatus = {
@@ -32,6 +35,7 @@ const adminToBackendStatus = {
   siap: "ready",
   dikirim: "shipped",
   selesai: "completed",
+  batal: "cancelled",
 };
 
 function formatRp(amount) {
@@ -321,6 +325,7 @@ function mapRawOrderToDetail(raw) {
     estimate: formatRp(itemsAndOptionsTotal),
     mobileEstimate: formatRp(itemsAndOptionsTotal),
     priceSent: raw.order_status !== "pending_confirmation",
+    cancellationReason: raw.cancellation_reason || "",
     references,
     cakeGroups,
     invoiceRows,
@@ -352,6 +357,7 @@ export default function AdminDetailPesanan({
   const [errorMsg, setErrorMsg] = useState("");
   const [actionMsg, setActionMsg] = useState("");
   const [saving, setSaving] = useState(false);
+  const [cancelDraft, setCancelDraft] = useState(false);
 
   const paramKey = orderId || "__latest__";
   const loading = loadedForParam !== paramKey;
@@ -408,6 +414,7 @@ export default function AdminDetailPesanan({
         setBasePrice(mapped.basePrice);
         setExtraFee(mapped.extraFee);
         setPriceSent(mapped.priceSent);
+        setCancelDraft(false);
         setErrorMsg("");
         setActionMsg("");
         setLoadedForParam(paramKey);
@@ -449,6 +456,7 @@ export default function AdminDetailPesanan({
         setStatus("bayar");
       }
       setPriceSent(true);
+      setCancelDraft(false);
       setActionMsg("Harga dikonfirmasi dan dikirim ke pelanggan.");
     } catch (err) {
       console.error("Gagal mengonfirmasi harga pesanan:", err);
@@ -465,6 +473,11 @@ export default function AdminDetailPesanan({
     const backendStatus = adminToBackendStatus[nextStatus];
     if (!backendStatus) return;
 
+    if (nextStatus === "batal") {
+      setCancelDraft(true);
+      return;
+    }
+
     setSaving(true);
     setActionMsg("");
     try {
@@ -475,6 +488,7 @@ export default function AdminDetailPesanan({
         const mapped = mapRawOrderToDetail(updatedRaw);
         setDetail(mapped);
         setStatus(mapped.status);
+        setCancelDraft(false);
       } else {
         setStatus(nextStatus);
       }
@@ -483,6 +497,34 @@ export default function AdminDetailPesanan({
       console.error("Gagal memperbarui status pesanan:", err);
       setActionMsg(
         err.response?.data?.message || "Gagal memperbarui status pesanan.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancelOrder = async (reason) => {
+    if (!detail?.uuid || saving) return;
+    setSaving(true);
+    setActionMsg("");
+    try {
+      const updatedRaw = await updateAdminOrder(detail.uuid, {
+        orderStatus: "cancelled",
+        cancellationReason: reason,
+      });
+      if (updatedRaw) {
+        const mapped = mapRawOrderToDetail(updatedRaw);
+        setDetail(mapped);
+        setStatus(mapped.status);
+        setCancelDraft(false);
+      } else {
+        setStatus("batal");
+      }
+      setActionMsg("Pesanan berhasil dibatalkan.");
+    } catch (err) {
+      console.error("Gagal membatalkan pesanan:", err);
+      setActionMsg(
+        err.response?.data?.message || "Gagal membatalkan pesanan.",
       );
     } finally {
       setSaving(false);
@@ -557,19 +599,31 @@ export default function AdminDetailPesanan({
                 onBasePriceChange={setBasePrice}
                 onExtraFeeChange={setExtraFee}
                 onConfirm={handleConfirmPrice}
-                confirmed={priceSent || saving}
+                confirmed={priceSent || saving || cancelDraft}
               />
               <ProductionStatusCard
                 key={status}
                 status={status}
-                disabled={statusLocked || saving}
+                disabled={saving}
                 onUpdate={handleUpdateStatus}
+                onDraftChange={(nextStatus) =>
+                  setCancelDraft(nextStatus === "batal")
+                }
               />
+              {cancelDraft && (
+                <CancelOrderCard
+                  disabled={saving}
+                  onCancel={handleCancelOrder}
+                />
+              )}
+              {status === "batal" && detail.cancellationReason && (
+                <CancellationReasonCard reason={detail.cancellationReason} />
+              )}
               {statusLocked && (
                 <Notice>
                   {isDesktop
-                    ? "Perubahan status aktif setelah pembayaran terkonfirmasi"
-                    : "Perubahan status aktif setelah pembayaran terkonfirmasi."}
+                    ? "Status produksi aktif setelah pembayaran terkonfirmasi. Pembatalan tetap tersedia."
+                    : "Status produksi aktif setelah pembayaran terkonfirmasi. Pembatalan tetap tersedia."}
                 </Notice>
               )}
             </aside>

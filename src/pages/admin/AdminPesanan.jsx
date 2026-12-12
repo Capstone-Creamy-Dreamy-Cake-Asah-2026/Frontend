@@ -26,6 +26,7 @@ const orderStatusMap = {
   ready: "siap",
   shipped: "dikirim",
   completed: "selesai",
+  cancelled: "batal",
 };
 
 function formatRupiah(amount) {
