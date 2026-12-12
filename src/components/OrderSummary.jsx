@@ -50,11 +50,11 @@ function buildContextSummaryRows({
   spongeExtra,
   flavourExtra,
 }) {
-  const { generalNote } = extractPerCakeThemesAndNote(order.note);
+  const { notesByCake, generalNote } = extractPerCakeThemesAndNote(order.note);
 
   const rawItems =
     Array.isArray(itemSummaries) && itemSummaries.length > 0
-      ? itemSummaries.map(({ item, size: itemSize, spongeExtra: spEx, flavourExtra: flEx, quantity }) => ({
+      ? itemSummaries.map(({ item, size: itemSize, spongeExtra: spEx, flavourExtra: flEx, quantity }, idx) => ({
           cake: itemSize?.label || "-",
           basePrice: Number(itemSize?.price || 0),
           quantity: Math.max(1, Number(quantity) || 1),
@@ -70,7 +70,7 @@ function buildContextSummaryRows({
             item.referenceImage ||
             item.reference ||
             "",
-          note: item.note,
+          note: item.note || notesByCake[idx + 1] || (idx === 0 ? generalNote : ""),
         }))
       : [
           {
@@ -89,7 +89,7 @@ function buildContextSummaryRows({
               order.referenceImage ||
               order.reference ||
               "",
-            note: "",
+            note: order.note || "",
           },
         ];
 
@@ -142,13 +142,11 @@ function buildContextSummaryRows({
       });
     }
 
-    if (itemNote) {
-      children.push({
-        key: `ctx-cake-${idx}-note`,
-        label: "Catatan Tambahan",
-        value: itemNote,
-      });
-    }
+    children.push({
+      key: `ctx-cake-${idx}-note`,
+      label: "Catatan Tambahan",
+      value: itemNote || "-",
+    });
 
     return {
       key: `ctx-cake-${idx + 1}`,
@@ -207,14 +205,6 @@ function buildContextSummaryRows({
       value: order.address?.trim() || "-",
     },
   ];
-
-  if (generalNote) {
-    rows.push({
-      key: "general-note",
-      label: "Catatan Tambahan",
-      value: generalNote,
-    });
-  }
 
   return rows;
 }

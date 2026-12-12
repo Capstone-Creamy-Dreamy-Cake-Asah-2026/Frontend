@@ -19,6 +19,7 @@ function createDefaultItem(productId = '') {
     theme: '',
     color: 'Cerah',
     text: '',
+    note: '',
     files: [],
   }
 }
@@ -46,8 +47,14 @@ function load() {
     if (!parsed) return initial
 
     // Migrasi otomatis jika masih ada format data lama di localStorage
+    const legacyRootNote = typeof parsed.note === 'string' ? parsed.note : ''
     const items = Array.isArray(parsed.items) && parsed.items.length
-      ? parsed.items.map((it) => ({ ...createDefaultItem(), ...it, quantity: Math.max(1, Number(it.quantity) || 1) }))
+      ? parsed.items.map((it, idx) => ({
+          ...createDefaultItem(),
+          ...it,
+          note: it.note ?? (idx === 0 ? legacyRootNote : ''),
+          quantity: Math.max(1, Number(it.quantity) || 1),
+        }))
       : [{
           ...createDefaultItem(parsed.productId || ''),
           sizeIndex: parsed.sizeIndex ?? 0,
@@ -58,17 +65,18 @@ function load() {
           theme: parsed.theme ?? '',
           color: parsed.color ?? 'Cerah',
           text: parsed.text ?? '',
+          note: legacyRootNote,
           files: Array.isArray(parsed.files) ? parsed.files : [],
         }]
 
     const safeIndex = Math.max(0, Math.min(Number(parsed.activeIndex) || 0, items.length - 1))
-    return { ...initial, ...parsed, items, activeIndex: safeIndex }
+    return { ...initial, ...parsed, note: '', items, activeIndex: safeIndex }
   } catch {
     return initial
   }
 }
 
-const ITEM_KEYS = ['productId', 'sizeIndex', 'quantity', 'reference', 'referenceImage', 'referenceSource', 'sponge', 'flavour', 'theme', 'color', 'text', 'files']
+const ITEM_KEYS = ['productId', 'sizeIndex', 'quantity', 'reference', 'referenceImage', 'referenceSource', 'sponge', 'flavour', 'theme', 'color', 'text', 'note', 'files']
 
 export default function OrderProvider({ children }) {
   const [order, setOrder] = useState(load)

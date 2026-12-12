@@ -565,12 +565,12 @@ export default function OrderForm() {
                 {fileError && <p className="mt-1.5 text-xs font-semibold text-accent">{fileError}</p>}
               </div>
               <Field
-                label="Catatan tambahan pesanan"
+                label="Catatan Tambahan"
                 optional
                 Tag="textarea"
                 rows="3"
                 placeholder="Warna pastel lembut, tanpa lilin angka."
-                {...bindOrder('note')}
+                {...bindActiveItem('note')}
               />
             </div>
           </div>

@@ -134,33 +134,46 @@ export function getCurrentOrderRecord(
 export function extractPerCakeThemesAndNote(rawNote) {
   const text = String(rawNote || "").trim();
   if (!text || text === "-") {
-    return { themesByCake: {}, generalNote: "" };
+    return { themesByCake: {}, notesByCake: {}, generalNote: "" };
   }
 
   const themesByCake = {};
+  const notesByCake = {};
   const remainingParts = [];
 
-  text.split("|").forEach((segment) => {
+  text.split(/\s*\|\s*(?=Kue\s*#\d+\s*\()/i).forEach((segment) => {
     const part = segment.trim();
     if (!part) return;
-    const match = part.match(/^Kue\s*#(\d+)\s*\([^)]*\):\s*tema\s+(.+)$/i);
-    if (match) {
-      themesByCake[Number(match[1])] = match[2].trim();
-    } else {
-      remainingParts.push(part);
+
+    const themeMatch = part.match(
+      /^Kue\s*#(\d+)\s*\([^)]*\):\s*tema\s+([\s\S]+)$/i,
+    );
+    if (themeMatch) {
+      themesByCake[Number(themeMatch[1])] = themeMatch[2].trim();
+      return;
     }
+
+    const noteMatch = part.match(
+      /^Kue\s*#(\d+)\s*\([^)]*\):\s*catatan\s+([\s\S]+)$/i,
+    );
+    if (noteMatch) {
+      notesByCake[Number(noteMatch[1])] = noteMatch[2].trim();
+      return;
+    }
+
+    remainingParts.push(part);
   });
 
   return {
     themesByCake,
+    notesByCake,
     generalNote: remainingParts.join(" | ").trim(),
   };
 }
 
 export function getSummaryRows(record) {
-  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(
-    record.note,
-  );
+  const { themesByCake, notesByCake, generalNote } =
+    extractPerCakeThemesAndNote(record.note);
 
   const formatReferenceSummary = (value) => {
     if (!value || value === "-") return null;
@@ -203,6 +216,7 @@ export function getSummaryRows(record) {
             theme: record.theme,
             color: record.color,
             text: record.text,
+            note: record.note,
             referenceImageUrl: record.reference,
           },
         ];
@@ -230,9 +244,11 @@ export function getSummaryRows(record) {
         (normalizedItems.length === 1 ? record.reference : ""),
     );
     const itemNote =
-      it.note && String(it.note).trim() && String(it.note).trim() !== "-"
+      (it.note && String(it.note).trim() && String(it.note).trim() !== "-"
         ? String(it.note).trim()
-        : "";
+        : "") ||
+      notesByCake[idx + 1] ||
+      (idx === 0 ? generalNote : "");
 
     const children = [
       {
@@ -268,13 +284,11 @@ export function getSummaryRows(record) {
       });
     }
 
-    if (itemNote) {
-      children.push({
-        key: `cake-${idx}-note`,
-        label: "Catatan Tambahan",
-        value: itemNote,
-      });
-    }
+    children.push({
+      key: `cake-${idx}-note`,
+      label: "Catatan Tambahan",
+      value: itemNote || "-",
+    });
 
     return {
       key: `cake-${idx + 1}`,
@@ -333,14 +347,6 @@ export function getSummaryRows(record) {
       value: record.address?.trim() || "-",
     },
   ];
-
-  if (generalNote) {
-    rows.push({
-      key: "general-note",
-      label: "Catatan Tambahan",
-      value: generalNote,
-    });
-  }
 
   return rows;
 }

@@ -1,4 +1,5 @@
 import api from './api';
+import { extractPerCakeThemesAndNote } from '../utils/orderStatus.js';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,8 +42,11 @@ export function mapBackendOrderToFrontend(raw) {
   const paymentIsComplete = ['paid', 'ready', 'shipped', 'completed'].includes(status);
   const items = Array.isArray(raw.items) ? raw.items : [];
   const firstItem = items[0] || {};
+  const { themesByCake, notesByCake, generalNote } = extractPerCakeThemesAndNote(
+    raw.customer_notes,
+  );
 
-  const mappedItems = items.map((it) => {
+  const mappedItems = items.map((it, idx) => {
     const opts = Array.isArray(it.options) ? it.options : [];
     const spongeOpt = opts.find((o) => ['base_cake', 'sponge', 'base'].includes((o.option_group || '').toLowerCase()));
     const flavourOpt = opts.find((o) => ['flavor', 'flavour', 'filling'].includes((o.option_group || '').toLowerCase()));
@@ -50,6 +54,9 @@ export function mapBackendOrderToFrontend(raw) {
     const unitPrice = Number(it.unit_price || 0);
     const spongeExtra = Number(spongeOpt?.price_at_order || 0);
     const flavourExtra = Number(flavourOpt?.price_at_order || 0);
+    const itemTheme =
+      themesByCake[idx + 1] || (items.length === 1 ? (raw.occasion_type || '') : '');
+    const itemNote = notesByCake[idx + 1] || (idx === 0 ? generalNote : '');
 
     return {
       productName: it.product_name || it.variant_name || 'Custom Cake',
@@ -60,8 +67,10 @@ export function mapBackendOrderToFrontend(raw) {
       spongeExtra,
       flavour: flavourOpt?.name || '-',
       flavourExtra,
+      theme: itemTheme,
       color: it.dominant_color || '-',
       text: it.cake_text || '-',
+      note: itemNote,
       referenceImageUrl: it.reference_image_url || '',
       subtotal: Number(it.subtotal) || (unitPrice + spongeExtra + flavourExtra) * qty,
     };
@@ -119,14 +128,18 @@ export async function submitOrderToBackend({ order, itemSummaries, products = []
   const themes = itemSummaries.map(({ item }) => item.theme).filter(Boolean);
   const occasionSummary = [...new Set(themes)].join(', ');
 
-  const itemNotes = itemSummaries.length > 1
-    ? itemSummaries
-        .map(({ index, item, product }) =>
-          item.theme ? `Kue #${index + 1} (${product.name}): tema ${item.theme}` : ''
-        )
-        .filter(Boolean)
-    : [];
-  const combinedNotes = [order.note?.trim(), ...itemNotes].filter(Boolean).join(' | ');
+  const perCakeEntries = [];
+  itemSummaries.forEach(({ index, item, product }) => {
+    const cleanTheme = String(item.theme || '').trim();
+    const cleanNote = String(item.note || '').trim();
+    if (cleanTheme && itemSummaries.length > 1) {
+      perCakeEntries.push(`Kue #${index + 1} (${product.name}): tema ${cleanTheme}`);
+    }
+    if (cleanNote) {
+      perCakeEntries.push(`Kue #${index + 1} (${product.name}): catatan ${cleanNote}`);
+    }
+  });
+  const combinedNotes = perCakeEntries.join(' | ');
 
   const payloadItems = itemSummaries.map(({ item, product, size }) => {
     // Pastikan productId & variantId adalah UUID asli dari Supabase (fallback cari berdasarkan nama jika ID lama masih 'bento')

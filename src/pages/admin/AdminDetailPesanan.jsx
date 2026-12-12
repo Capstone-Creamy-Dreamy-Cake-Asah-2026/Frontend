@@ -110,9 +110,8 @@ function mapRawOrderToDetail(raw) {
   const items = Array.isArray(raw.items) ? raw.items : [];
   const adminStatus = backendToAdminStatus[raw.order_status] || "konfirmasi";
 
-  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(
-    raw.customer_notes,
-  );
+  const { themesByCake, notesByCake, generalNote } =
+    extractPerCakeThemesAndNote(raw.customer_notes);
 
   let itemsAndOptionsTotal = 0;
   const cakeGroups = [];
@@ -169,9 +168,11 @@ function mapRawOrderToDetail(raw) {
     });
 
     const itemNote =
-      it.note && String(it.note).trim() && String(it.note).trim() !== "-"
+      (it.note && String(it.note).trim() && String(it.note).trim() !== "-"
         ? String(it.note).trim()
-        : "";
+        : "") ||
+      notesByCake[idx + 1] ||
+      (idx === 0 ? generalNote : "");
 
     const children = [
       {
@@ -197,15 +198,12 @@ function mapRawOrderToDetail(raw) {
         label: "Tulisan di Kue",
         value: it.cake_text?.trim() || "-",
       },
-    ];
-
-    if (itemNote) {
-      children.push({
+      {
         key: `cake-${idx}-note`,
         label: "Catatan Tambahan",
-        value: itemNote,
-      });
-    }
+        value: itemNote || "-",
+      },
+    ];
 
     return {
       key: `cake-${idx + 1}`,
@@ -270,14 +268,6 @@ function mapRawOrderToDetail(raw) {
       value: raw.delivery_address?.trim() || "-",
     },
   ];
-
-  if (generalNote) {
-    invoiceRows.push({
-      key: "general-note",
-      label: "Catatan Tambahan",
-      value: generalNote,
-    });
-  }
 
   const orderCode = (raw.order_code || raw.id || "").toUpperCase();
   const displayId = orderCode.startsWith("#") ? orderCode : `#${orderCode}`;
