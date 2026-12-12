@@ -1,11 +1,12 @@
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { PriceRowContent } from '../components/PriceCard.jsx'
 import { useOrder } from '../context/order.js'
 import { rupiah } from '../data/format.js'
 import { submitOrderToBackend } from '../services/orderService.js'
+
 function Radio({ name, label, extra, checked, onChange }) {
   return (
     <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 transition-colors ${checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
@@ -145,7 +146,10 @@ export default function OrderForm() {
   } = useOrder()
 
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const fileInputRef = useRef(null)
+  const importedImageRef = useRef(new Set())
   const [filesByUid, setFilesByUid] = useState({})
   const [fileError, setFileError] = useState('')
 
@@ -229,21 +233,21 @@ export default function OrderForm() {
         filesByUid,
       })
 
-    const realOrderCode = created?.order_code || `CDC-${Math.floor(10000 + Math.random() * 90000)}`
-    resetOrder()
-    setFilesByUid({})
-    navigate(`/pesan/${encodeURIComponent(realOrderCode)}`)
+      const realOrderCode = created?.order_code || `CDC-${Math.floor(10000 + Math.random() * 90000)}`
+      resetOrder()
+      setFilesByUid({})
+      navigate(`/pesan/${encodeURIComponent(realOrderCode)}`)
     } catch (err) {
-        console.error('Gagal membuat pesanan:', err)
-        const msg =
-          err.response?.data?.message ||
+      console.error('Gagal membuat pesanan:', err)
+      const msg =
+        err.response?.data?.message ||
         (err.code === 'ERR_NETWORK'
           ? 'Tidak dapat terhubung ke server. Pastikan backend berjalan di http://localhost:3000.'
           : '') ||
-          err.message ||
-          'Gagal mengirim pesanan. Pastikan semua data wajib & koneksi server sudah aktif.'
-        setSubmitError(msg)
-      } finally {
+        err.message ||
+        'Gagal mengirim pesanan. Pastikan semua data wajib & koneksi server sudah aktif.'
+      setSubmitError(msg)
+    } finally {
       setSubmitting(false)
     }
   }
@@ -253,6 +257,55 @@ export default function OrderForm() {
     : selectedFiles.length === 1
       ? selectedFiles[0].name
       : `${selectedFiles.length} gambar referensi`
+
+  useEffect(() => {
+    const imgUrl =
+      location.state?.inspirationImageUrl ||
+      searchParams.get('img') ||
+      order.referenceImage ||
+      ''
+    const refText =
+      location.state?.inspirationVariant
+        ? `${location.state?.inspirationLabel || ''} - ${location.state.inspirationVariant}`.replace(/^\s*-\s*/, '')
+        : searchParams.get('ref') || order.reference || ''
+
+    if (!imgUrl) return
+
+    if (order.referenceImage !== imgUrl || (refText && !order.reference)) {
+      updateItemAt(activeIndex, {
+        referenceImage: imgUrl,
+        ...(refText && !order.reference ? { reference: refText } : {}),
+      })
+    }
+
+    const cacheKey = `${activeUid}:${imgUrl}`
+    if (importedImageRef.current.has(cacheKey)) return
+    importedImageRef.current.add(cacheKey)
+
+    fetch(imgUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('Gagal memuat gambar inspirasi')
+        return res.blob()
+      })
+      .then((blob) => {
+        const ext = blob.type?.split('/')[1] || 'webp'
+        const safeName = `inspirasi-creemy.${ext.replace(/[^a-z0-9]/gi, '') || 'jpg'}`
+        const file = new File([blob], safeName, { type: blob.type || 'image/jpeg' })
+
+        setFilesByUid((prev) => {
+          const existing = prev[activeUid] || []
+          if (existing.some((f) => f.name === file.name && f.size === file.size)) {
+            return prev
+          }
+          const nextFiles = [file, ...existing].slice(0, MAX_FILES)
+          updateItemAt(activeIndex, { files: nextFiles.map((f) => f.name) })
+          return { ...prev, [activeUid]: nextFiles }
+        })
+      })
+      .catch(() => {
+        // Jika fetch gagal (misal CORS), preview tetap tampil lewat order.referenceImage
+      })
+  }, [activeIndex, activeUid, location.state, order.reference, order.referenceImage, searchParams, updateItemAt])
 
   return (
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
@@ -543,7 +596,7 @@ export default function OrderForm() {
             <OrderSteps current={2} />
           </div>
 
-<section data-pop style={{ '--pop-delay': '180ms' }} className="panel">
+          <section data-pop style={{ '--pop-delay': '180ms' }} className="panel">
             <h2 className="font-bold text-accent">ESTIMASI SEMENTARA</h2>
             <p className="my-2 text-3xl font-extrabold">{rupiah(estimate)}</p>
             <dl className="mb-3 space-y-2 border-t border-blush pt-2 text-xs">
