@@ -5,8 +5,10 @@ import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { SkeletonOrderSummary } from '../components/LoadingSkeleton.jsx'
+import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { useOrder } from '../context/order.js'
 import {
+  cancelOrderByCode,
   fetchOrderByCode,
   refreshMidtransPaymentStatus,
 } from '../services/orderService.js'
@@ -24,6 +26,9 @@ export default function Confirmation() {
   const navigate = useNavigate()
   const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
   const [apiState, setApiState] = useState({ code: '', record: null })
+  const [canceling, setCanceling] = useState(false)
+  const [cancelError, setCancelError] = useState('')
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false)
 
   const normalizedId = normalizeOrderId(id ?? order.id ?? '')
 
@@ -78,6 +83,34 @@ export default function Confirmation() {
       update({ id: record.id, uuid: record.uuid, status: record.status })
     }
     navigate('/pembayaran')
+  }
+
+  const handleCancel = async () => {
+    if (!record?.id || canceling) return
+
+    setCanceling(true)
+    setCancelError('')
+
+    try {
+      const canceled = await cancelOrderByCode(record.id)
+      const canceledRecord = {
+        ...record,
+        status: 'cancelled',
+        backendStatus: 'cancelled',
+        cancellationReason: canceled?.cancellation_reason || '',
+      }
+
+      setApiState({ code: normalizedId, record: canceledRecord })
+      update({ status: 'cancelled', uuid: record.uuid })
+      setConfirmCancelOpen(false)
+    } catch (error) {
+      console.error('Gagal membatalkan pesanan:', error)
+      setCancelError(
+        error.response?.data?.message || 'Gagal membatalkan pesanan. Silakan coba lagi.',
+      )
+    } finally {
+      setCanceling(false)
+    }
   }
 
   if (loadingOrder && !hasRecord) {
@@ -172,11 +205,27 @@ export default function Confirmation() {
             />
           </div>
 
-          <OrderStatusCard record={record} onPay={handlePay} />
+          <OrderStatusCard
+            record={record}
+            onPay={handlePay}
+            onCancel={() => setConfirmCancelOpen(true)}
+            canceling={canceling}
+            cancelError={cancelError}
+          />
 
           <OrderHelpCard />
         </aside>
       </div>
+      <ConfirmDialog
+        open={confirmCancelOpen}
+        title="Batalkan pesanan?"
+        description="Pesanan akan dibatalkan karena belum dikonfirmasi admin. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Ya, batalkan"
+        busy={canceling}
+        error={cancelError}
+        onCancel={() => setConfirmCancelOpen(false)}
+        onConfirm={handleCancel}
+      />
     </PageShell>
   )
 }
