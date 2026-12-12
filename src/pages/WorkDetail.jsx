@@ -128,7 +128,18 @@ export default function WorkDetail() {
             </ul>
             <div data-pop style={{ '--pop-delay': '370ms' }} className="flex flex-col gap-3 sm:flex-row">
               <Link to={`/pesan?jenis=${encodeURIComponent(work.productId || '')}&tipe=${encodeURIComponent(work.size || work.type || '')}&ref=${encodeURIComponent(work.name)}&foto=${encodeURIComponent(work.image || '')}`} className="btn-primary">Pesan Desain Serupa</Link>
-              <button type="button" className="btn-secondary" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Tanya Creemy</button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-chat', {
+                  detail: {
+                    imageUrl: activeImage || work.image,
+                    name: work.name,
+                  },
+                }))}
+              >
+                Tanya Creemy
+              </button>
             </div>
             <div data-pop style={{ '--pop-delay': '420ms' }} className="mt-4 rounded-lg border-l-4 border-accent bg-soft p-4">
               <p className="text-accent">Catatan: Tulisan, warna, dan ukuran bisa dikustom ulang.</p>
