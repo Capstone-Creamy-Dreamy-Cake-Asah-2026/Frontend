@@ -22,7 +22,7 @@ function InvoiceNode({ node, level = 0, isDesktop, referenceHref }) {
       ) : (
         <div className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 ${desktopGridClass} lg:gap-x-4 lg:gap-y-0`}>
           <div className={`col-start-1 row-start-1 min-w-0 text-xs ${labelWeightClass} lg:text-sm`}>{label}</div>
-          <div className="col-span-2 row-start-2 min-w-0 break-words font-medium lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:font-normal">
+          <div className="col-span-2 row-start-2 min-w-0 wrap-break-word font-medium lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:font-normal">
             {linkHref ? (
               <a href={linkHref} target="_blank" rel="noreferrer" className="underline decoration-primary/60 underline-offset-2">
                 {value}

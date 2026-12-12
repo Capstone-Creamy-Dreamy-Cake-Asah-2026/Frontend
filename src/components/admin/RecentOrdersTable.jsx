@@ -29,7 +29,7 @@ export default function RecentOrdersTable({ title, orders = [], onViewOrder }) {
   const canNext = currentPage < totalPages - 1;
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-2xl border border-primary bg-white px-[15px] py-4 xl:block xl:rounded-xl xl:border-0 xl:bg-primary xl:p-0">
+    <section className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-2xl border border-primary bg-white px-3.75 py-4 xl:block xl:rounded-xl xl:border-0 xl:bg-primary xl:p-0">
       {/* Header: Judul + Tombol Kiri/Kanan + Lihat Semua */}
       <div className="flex flex-wrap items-center justify-between gap-2 xl:p-4">
         <h2 className="text-lg font-bold leading-[normal] text-primary xl:text-xl xl:leading-[1.45] xl:text-white">
@@ -100,7 +100,7 @@ export default function RecentOrdersTable({ title, orders = [], onViewOrder }) {
 
       {/* Tampilan Tabel (xl ke atas) */}
       <div className="hidden overflow-x-auto rounded-xl border border-primary bg-white xl:block">
-        <table className="w-full min-w-[760px] table-auto border-collapse text-sm leading-[1.45] text-primary">
+        <table className="w-full min-w-190 table-auto border-collapse text-sm leading-[1.45] text-primary">
           <caption className="sr-only">{title}</caption>
           <colgroup>
             {columns.map(({ label, width }) => (
@@ -135,7 +135,7 @@ export default function RecentOrdersTable({ title, orders = [], onViewOrder }) {
                   {order.id}
                 </th>
                 <td
-                  className="max-w-[140px] truncate px-4 py-3.5"
+                  className="max-w-35 truncate px-4 py-3.5"
                   title={order.name}
                 >
                   {order.name}

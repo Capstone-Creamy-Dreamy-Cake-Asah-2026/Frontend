@@ -73,10 +73,10 @@ export default function PriceMenu() {
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold md:font-semibold text-[14px] md:text-[18px] leading-[18px] md:leading-[22px] text-[#9B3842] break-words">
+                      <h3 className="font-bold md:font-semibold text-[14px] md:text-[18px] leading-[18px] md:leading-[22px] text-[#9B3842] wrap-break-word">
                         {cake.name}
                       </h3>
-                      <p className="text-[12px] md:text-[13px] leading-[16px] md:leading-[18px] text-[#7E2F36]/80 mb-1.5 md:mb-2.5 break-words">
+                      <p className="text-[12px] md:text-[13px] leading-[16px] md:leading-[18px] text-[#7E2F36]/80 mb-1.5 md:mb-2.5 wrap-break-word">
                         {cake.size}
                       </p>
                       <p className="text-[11px] md:text-[13px] leading-[15px] text-[#9B3842] mb-0.5">

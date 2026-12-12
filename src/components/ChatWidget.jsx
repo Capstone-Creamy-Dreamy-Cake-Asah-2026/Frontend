@@ -521,7 +521,7 @@ function formatChatText(text) {
               {headerCells.map((cell, cIdx) => (
                 <div
                   key={cIdx}
-                  className="min-w-0 px-2.5 py-1.5 font-bold break-words whitespace-normal"
+                  className="min-w-0 px-2.5 py-1.5 font-bold wrap-break-word whitespace-normal"
                 >
                   {formatInlineMarkdown(cell)}
                 </div>
@@ -538,7 +538,7 @@ function formatChatText(text) {
                 {cells.map((cell, cIdx) => (
                   <div
                     key={cIdx}
-                    className="min-w-0 px-2.5 py-1.5 break-words whitespace-normal text-accent"
+                    className="min-w-0 px-2.5 py-1.5 wrap-break-word whitespace-normal text-accent"
                   >
                     {formatInlineMarkdown(cell || '-')}
                   </div>
@@ -1388,12 +1388,12 @@ export default function ChatWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Buka chat Creemy"
-        className="group fixed right-4 bottom-4 z-50 grid size-[60px] cursor-pointer place-items-center rounded-t-[32px] rounded-b-none border-2 border-white bg-primary p-1.5 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="group fixed right-4 bottom-4 z-50 grid size-15 cursor-pointer place-items-center rounded-t-4xl rounded-b-none border-2 border-white bg-primary p-1.5 text-white shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <img
           src="/img/logo.webp"
           alt=""
-          className="size-full rounded-t-[24px] rounded-b-none border border-white/80 bg-surface object-contain"
+          className="size-full rounded-t-3xl rounded-b-none border border-white/80 bg-surface object-contain"
         />
         <span
           aria-hidden="true"
@@ -1408,7 +1408,7 @@ export default function ChatWidget() {
   return (
     <section
       aria-label="Chat Creemy"
-      className="chat-panel-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-white md:inset-auto md:right-4 md:bottom-4 md:h-[min(780px,calc(100dvh-2rem))] md:w-[390px] md:rounded-3xl md:border md:border-blush md:shadow-2xl"
+      className="chat-panel-enter fixed inset-0 z-50 flex flex-col overflow-hidden bg-white md:inset-auto md:right-4 md:bottom-4 md:h-[min(780px,calc(100dvh-2rem))] md:w-97.5 md:rounded-3xl md:border md:border-blush md:shadow-2xl"
     >
       <header className="flex items-center gap-4 bg-primary px-6 py-4 text-white">
         <img src="/img/logo.webp" alt="" className="h-10 w-8" />
@@ -1439,7 +1439,7 @@ export default function ChatWidget() {
                   className="max-h-40 rounded-xl border border-accent object-cover"
                 />
               )}
-              <p className="rounded-xl rounded-br-none bg-accent p-3 break-words whitespace-pre-line text-white">
+              <p className="rounded-xl rounded-br-none bg-accent p-3 wrap-break-word whitespace-pre-line text-white">
                 {m.content}
               </p>
             </div>
@@ -1459,7 +1459,7 @@ export default function ChatWidget() {
                 </div>
               )}
 
-              <div className="space-y-1.5 break-words">
+              <div className="space-y-1.5 wrap-break-word">
                 {renderMessageWithInlineCards(
                   m.content,
                   m.cakes,

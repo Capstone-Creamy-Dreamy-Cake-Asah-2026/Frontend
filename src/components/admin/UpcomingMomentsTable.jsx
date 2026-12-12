@@ -14,7 +14,7 @@ export default function UpcomingMomentsTable({ moments }) {
       <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
         {moments.map(({ id, tone, mobile }) => (
           <li key={id} className="flex items-center gap-2 rounded-xl bg-white p-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 break-words leading-[normal]">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word leading-[normal]">
               <p className="text-sm font-bold text-primary">{mobile.name}</p>
               <p className="text-xs text-primary">{mobile.email}</p>
               <p className="text-xs text-accent">Riwayat: {mobile.lastPurchase}</p>

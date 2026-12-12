@@ -236,7 +236,7 @@ function SummaryNode({ node, level = 0 }) {
           <div className={`col-start-1 row-start-1 min-w-0 text-xs ${labelWeightClass} md:text-sm`}>
             {label}
           </div>
-          <div className="col-span-2 row-start-2 min-w-0 break-words text-xs font-medium md:col-span-1 md:col-start-2 md:row-start-1 md:text-sm md:font-normal">
+          <div className="col-span-2 row-start-2 min-w-0 wrap-break-word text-xs font-medium md:col-span-1 md:col-start-2 md:row-start-1 md:text-sm md:font-normal">
             {isUrl ? (
               <a
                 href={href.trim()}

@@ -261,12 +261,12 @@ export default function DropdownSelect({
                   onMouseEnter={() => setHighlightedIndex(index)}
                   onFocus={() => setHighlightedIndex(index)}
                   onClick={() => selectOption(option)}
-                  className={`relative z-10 flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs leading-snug break-words transition-colors duration-150 lg:text-sm ${
+                  className={`relative z-10 flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs leading-snug wrap-break-word transition-colors duration-150 lg:text-sm ${
                     isSelected ? 'font-bold text-primary' : 'text-primary'
                   } ${isSelected && !isHighlighted ? 'bg-surface/50' : ''}`}
                 >
                   <span
-                    className={`min-w-0 flex-1 break-words transition-transform duration-200 ease-out ${
+                    className={`min-w-0 flex-1 wrap-break-word transition-transform duration-200 ease-out ${
                       isHighlighted ? 'translate-x-1' : ''
                     }`}
                   >

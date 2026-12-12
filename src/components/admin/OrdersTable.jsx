@@ -60,7 +60,7 @@ export default function OrdersTable({ orders = [], onViewOrder }) {
       </ul>
 
       <div className="hidden overflow-x-auto rounded-2xl border border-primary bg-white lg:block">
-        <table className="w-full min-w-[860px] table-auto border-separate border-spacing-x-2 border-spacing-y-3 text-sm leading-[1.45] text-primary">
+        <table className="w-full min-w-215 table-auto border-separate border-spacing-x-2 border-spacing-y-3 text-sm leading-[1.45] text-primary">
           <caption className="sr-only">Daftar semua pesanan</caption>
           <colgroup>
             {columns.map(({ label, width }) => (
@@ -89,8 +89,8 @@ export default function OrdersTable({ orders = [], onViewOrder }) {
                 >
                   {order.id}
                 </th>
-                <td className="break-words p-2.5">{order.name}</td>
-                <td className="break-words p-2.5">{order.cake}</td>
+                <td className="wrap-break-word p-2.5">{order.name}</td>
+                <td className="wrap-break-word p-2.5">{order.cake}</td>
                 <td className="whitespace-nowrap p-2.5">
                   <p>{order.pickupDate}</p>
                   <p className="text-xs">{order.pickupTime}</p>
