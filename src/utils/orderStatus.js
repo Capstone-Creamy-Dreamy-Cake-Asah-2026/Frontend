@@ -1,75 +1,86 @@
-import { rupiah } from '../data/format.js'
+import { rupiah } from "../data/format.js";
 
-export const EXTRA = 25000
+export const EXTRA = 25000;
 
 const STATUS_ALIASES = {
-  dikirim: 'shipped',
-}
+  dikirim: "shipped",
+};
 
 export const statusDetails = {
   waiting: {
     step: 3,
-    confirmPageTitle: 'Permintaan kuemu sudah terkirim!',
-    pageTitle: 'Admin sedang memeriksa pesananmu!',
-    title: 'Menunggu konfirmasi admin',
-    note: 'Admin sedang meninjau desain, harga, dan jadwal pengambilanmu. Notifikasi akan dikirim melalui WhatsApp atau email.',
+    confirmPageTitle: "Permintaan kuemu sudah terkirim!",
+    pageTitle: "Admin sedang memeriksa pesananmu!",
+    title: "Menunggu konfirmasi admin",
+    note: "Admin sedang meninjau desain, harga, dan jadwal pengambilanmu. Notifikasi akan dikirim melalui WhatsApp atau email.",
   },
   confirmed: {
     step: 4,
-    confirmPageTitle: 'Selangkah lagi menuju kue impianmu',
-    pageTitle: 'Harga final telah dikonfirmasi admin',
-    title: 'Harga final telah dikonfirmasi admin',
-    note: 'Harga final sudah dikonfirmasi. Silakan selesaikan pembayaran agar pesananmu segera disiapkan.',
+    confirmPageTitle: "Selangkah lagi menuju kue impianmu",
+    pageTitle: "Harga final telah dikonfirmasi admin",
+    title: "Harga final telah dikonfirmasi admin",
+    note: "Harga final sudah dikonfirmasi. Silakan selesaikan pembayaran agar pesananmu segera disiapkan.",
   },
   paid: {
     step: 5,
-    confirmPageTitle: 'Kue manismu sedang disiapkan',
-    pageTitle: 'Kue manismu sedang disiapkan',
-    title: 'Pesananmu sedang disiapkan',
-    note: 'Pembayaran sudah diterima. Pesananmu sedang dibuat oleh tim dapur.',
+    confirmPageTitle: "Kue manismu sedang disiapkan",
+    pageTitle: "Kue manismu sedang disiapkan",
+    title: "Pesananmu sedang disiapkan",
+    note: "Pembayaran sudah diterima. Pesananmu sedang dibuat oleh tim dapur.",
   },
   ready: {
     step: 6,
-    confirmPageTitle: 'Kue manismu siap diterima!',
-    pageTitle: 'Kue manismu siap diterima',
-    title: 'Kue siap diterima',
-    note: 'Pesanan selesai dibuat dan dikemas rapi.',
+    confirmPageTitle: "Kue manismu siap diterima!",
+    pageTitle: "Kue manismu siap diterima",
+    title: "Kue siap diterima",
+    note: "Pesanan selesai dibuat dan dikemas rapi.",
   },
   shipped: {
     step: 6,
-    confirmPageTitle: 'Kue manismu sedang dikirim!',
-    pageTitle: 'Kue manismu sedang dikirim',
-    title: 'Pesanan sedang dikirim',
-    note: 'Kurir kami sedang mengantar pesananmu ke alamat tujuan.',
+    confirmPageTitle: "Kue manismu sedang dikirim!",
+    pageTitle: "Kue manismu sedang dikirim",
+    title: "Pesanan sedang dikirim",
+    note: "Kurir kami sedang mengantar pesananmu ke alamat tujuan.",
   },
   completed: {
     step: 6,
-    confirmPageTitle: 'Terima kasih sudah memesan!',
-    pageTitle: 'Terima kasih sudah memesan!',
-    title: 'Pesanan telah diterima',
-    note: 'Semoga kuenya bikin momen spesialmu makin berkesan. Jangan lupa simpan di suhu ruang sejuk atau kulkas sebelum disajikan, ya!',
+    confirmPageTitle: "Terima kasih sudah memesan!",
+    pageTitle: "Terima kasih sudah memesan!",
+    title: "Pesanan telah diterima",
+    note: "Semoga kuenya bikin momen spesialmu makin berkesan. Jangan lupa simpan di suhu ruang sejuk atau kulkas sebelum disajikan, ya!",
   },
-}
+};
 
-export const normalizeOrderId = (value) => value.replace(/^#/, '').trim().toUpperCase()
+export const normalizeOrderId = (value) =>
+  value.replace(/^#/, "").trim().toUpperCase();
 
-export const normalizeStatus = (status) => STATUS_ALIASES[status] ?? status
+export const normalizeStatus = (status) => STATUS_ALIASES[status] ?? status;
 
-export const formatOrderDate = (date) => (date
-  ? new Date(`${date}T00:00`).toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-  : '-')
+export const formatOrderDate = (date) =>
+  date
+    ? new Date(`${date}T00:00`).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "-";
 
-export const formatOrderTime = (time) => (time ? `${time.replace(':', '.')} WIB` : '-')
+export const formatOrderTime = (time) =>
+  time ? `${time.replace(":", ".")} WIB` : "-";
 
-export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra) {
-  const status = normalizeStatus(order.status)
-  if (!statusDetails[status] || !order.id) return null
+export function getCurrentOrderRecord(
+  order,
+  estimate,
+  size,
+  spongeExtra,
+  flavourExtra,
+) {
+  const status = normalizeStatus(order.status);
+  if (!statusDetails[status] || !order.id) return null;
 
-  const paymentIsComplete = ['paid', 'ready', 'shipped', 'completed'].includes(status)
+  const paymentIsComplete = ["paid", "ready", "shipped", "completed"].includes(
+    status,
+  );
 
   return {
     id: normalizeOrderId(order.id),
@@ -83,290 +94,349 @@ export function getCurrentOrderRecord(order, estimate, size, spongeExtra, flavou
     theme: order.theme,
     color: order.color,
     text: order.text,
-    reference: order.files.join(', ') || order.reference || '-',
+    reference: order.files.join(", ") || order.reference || "-",
     date: order.date,
     time: order.time,
     method: order.method,
-    address: order.address || '-',
-    note: order.note || '-',
-    customerName: order.name || '',
-    customerPhone: order.whatsapp || '',
-    customerEmail: order.email || '',
-    extra: status === 'waiting' ? 0 : EXTRA,
-    total: status === 'waiting' ? estimate : estimate + EXTRA,
-    paymentStatus: paymentIsComplete ? 'Lunas' : status === 'waiting' ? 'Belum tersedia' : 'Belum dibayar',
-    paymentMethod: order.payment === 'qris' ? 'QRIS' : 'Virtual Account',
-    paymentCode: order.payment === 'qris' ? 'qris' : 'va',
-  }
+    address: order.address || "-",
+    note: order.note || "-",
+    customerName: order.name || "",
+    customerPhone: order.whatsapp || "",
+    customerEmail: order.email || "",
+    extra: status === "waiting" ? 0 : EXTRA,
+    total: status === "waiting" ? estimate : estimate + EXTRA,
+    paymentStatus: paymentIsComplete
+      ? "Lunas"
+      : status === "waiting"
+        ? "Belum tersedia"
+        : "Belum dibayar",
+    paymentMethod: order.payment === "qris" ? "QRIS" : "Virtual Account",
+    paymentCode: order.payment === "qris" ? "qris" : "va",
+  };
 }
 
 export function extractPerCakeThemesAndNote(rawNote) {
-  const text = String(rawNote || '').trim()
-  if (!text || text === '-') {
-    return { themesByCake: {}, generalNote: '' }
+  const text = String(rawNote || "").trim();
+  if (!text || text === "-") {
+    return { themesByCake: {}, generalNote: "" };
   }
 
-  const themesByCake = {}
-  const remainingParts = []
+  const themesByCake = {};
+  const remainingParts = [];
 
-  text.split('|').forEach((segment) => {
-    const part = segment.trim()
-    if (!part) return
-    const match = part.match(/^Kue\s*#(\d+)\s*\([^)]*\):\s*tema\s+(.+)$/i)
+  text.split("|").forEach((segment) => {
+    const part = segment.trim();
+    if (!part) return;
+    const match = part.match(/^Kue\s*#(\d+)\s*\([^)]*\):\s*tema\s+(.+)$/i);
     if (match) {
-      themesByCake[Number(match[1])] = match[2].trim()
+      themesByCake[Number(match[1])] = match[2].trim();
     } else {
-      remainingParts.push(part)
+      remainingParts.push(part);
     }
-  })
+  });
 
   return {
     themesByCake,
-    generalNote: remainingParts.join(' | ').trim(),
-  }
+    generalNote: remainingParts.join(" | ").trim(),
+  };
 }
 
 export function getSummaryRows(record) {
-  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(record.note)
+  const { themesByCake, generalNote } = extractPerCakeThemesAndNote(
+    record.note,
+  );
 
   const formatReferenceSummary = (value) => {
-    if (!value || value === '-') return null
-    const parts = String(value).split(',').map((item) => item.trim()).filter(Boolean)
-    if (parts.length === 0) return null
-    const urlParts = parts.filter((item) => /^https?:\/\//i.test(item))
+    if (!value || value === "-") return null;
+    const parts = String(value)
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return null;
+    const urlParts = parts.filter((item) => /^https?:\/\//i.test(item));
     if (urlParts.length > 0) {
       return {
-        value: urlParts.length > 1 ? `${urlParts.length} gambar referensi` : 'Lihat referensi desain',
+        value:
+          urlParts.length > 1
+            ? `${urlParts.length} gambar referensi`
+            : "Lihat referensi desain",
         href: urlParts[0],
-        externalLinkLabel: urlParts.length > 1 ? `${urlParts.length} gambar referensi` : 'Lihat referensi desain',
-      }
+        externalLinkLabel:
+          urlParts.length > 1
+            ? `${urlParts.length} gambar referensi`
+            : "Lihat referensi desain",
+      };
     }
     return {
-      value: parts.join(', '),
-    }
-  }
+      value: parts.join(", "),
+    };
+  };
 
-  const normalizedItems = Array.isArray(record.items) && record.items.length > 0
-    ? record.items
-    : [
-        {
-          cake: record.cake,
-          basePrice: record.basePrice,
-          quantity: 1,
-          sponge: record.sponge,
-          spongeExtra: record.spongeExtra,
-          flavour: record.flavour,
-          flavourExtra: record.flavourExtra,
-          theme: record.theme,
-          color: record.color,
-          text: record.text,
-          referenceImageUrl: record.reference,
-        },
-      ]
+  const normalizedItems =
+    Array.isArray(record.items) && record.items.length > 0
+      ? record.items
+      : [
+          {
+            cake: record.cake,
+            basePrice: record.basePrice,
+            quantity: 1,
+            sponge: record.sponge,
+            spongeExtra: record.spongeExtra,
+            flavour: record.flavour,
+            flavourExtra: record.flavourExtra,
+            theme: record.theme,
+            color: record.color,
+            text: record.text,
+            referenceImageUrl: record.reference,
+          },
+        ];
 
   const cakeNodes = normalizedItems.map((it, idx) => {
-    const qty = Math.max(1, Number(it.quantity) || 1)
-    const basePrice = Number(it.basePrice || 0)
-    const spongeTotal = Number(it.spongeExtra || 0) * qty
-    const flavourTotal = Number(it.flavourExtra || 0) * qty
-    const itemTheme = (it.theme && String(it.theme).trim())
-      || themesByCake[idx + 1]
-      || (normalizedItems.length === 1 ? record.theme : '')
-    const itemColor = it.color && it.color !== '-' ? it.color : (normalizedItems.length === 1 ? record.color : '')
-    const themeColor = [itemTheme, itemColor].filter((v) => v && String(v).trim() && String(v).trim() !== '-').join('/')
-    const refInfo = formatReferenceSummary(it.referenceImageUrl || (normalizedItems.length === 1 ? record.reference : ''))
-    const itemNote = it.note && String(it.note).trim() && String(it.note).trim() !== '-' ? String(it.note).trim() : ''
+    const qty = Math.max(1, Number(it.quantity) || 1);
+    const basePrice = Number(it.basePrice || 0);
+    const spongeTotal = Number(it.spongeExtra || 0) * qty;
+    const flavourTotal = Number(it.flavourExtra || 0) * qty;
+    const itemTheme =
+      (it.theme && String(it.theme).trim()) ||
+      themesByCake[idx + 1] ||
+      (normalizedItems.length === 1 ? record.theme : "");
+    const itemColor =
+      it.color && it.color !== "-"
+        ? it.color
+        : normalizedItems.length === 1
+          ? record.color
+          : "";
+    const themeColor = [itemTheme, itemColor]
+      .filter((v) => v && String(v).trim() && String(v).trim() !== "-")
+      .join("/");
+    const refInfo = formatReferenceSummary(
+      it.referenceImageUrl ||
+        (normalizedItems.length === 1 ? record.reference : ""),
+    );
+    const itemNote =
+      it.note && String(it.note).trim() && String(it.note).trim() !== "-"
+        ? String(it.note).trim()
+        : "";
 
     const children = [
       {
         key: `cake-${idx}-sponge`,
-        label: 'Kue Dasar',
-        value: it.sponge || '-',
-        amount: spongeTotal ? rupiah(spongeTotal) : '0',
+        label: "Kue Dasar",
+        value: it.sponge || "-",
+        amount: spongeTotal ? rupiah(spongeTotal) : "0",
       },
       {
         key: `cake-${idx}-flavour`,
-        label: 'Rasa Kue',
-        value: it.flavour || '-',
-        amount: flavourTotal ? rupiah(flavourTotal) : '0',
+        label: "Rasa Kue",
+        value: it.flavour || "-",
+        amount: flavourTotal ? rupiah(flavourTotal) : "0",
       },
       {
         key: `cake-${idx}-theme`,
-        label: 'Tema/Warna',
-        value: themeColor || '-',
-        amount: '0',
+        label: "Tema/Warna",
+        value: themeColor || "-",
+        amount: "0",
       },
       {
         key: `cake-${idx}-text`,
-        label: 'Tulisan di Kue',
-        value: it.text && it.text !== '-' ? it.text : '-',
+        label: "Tulisan di Kue",
+        value: it.text && it.text !== "-" ? it.text : "-",
       },
-    ]
+    ];
 
     if (refInfo) {
       children.push({
         key: `cake-${idx}-reference`,
-        label: 'Referensi Desain',
+        label: "Referensi Desain",
         ...refInfo,
-      })
+      });
     }
 
     if (itemNote) {
       children.push({
         key: `cake-${idx}-note`,
-        label: 'Catatan Tambahan',
+        label: "Catatan Tambahan",
         value: itemNote,
-      })
+      });
     }
 
     return {
       key: `cake-${idx + 1}`,
       label: `Kue #${idx + 1}`,
-      value: qty > 1 ? `${it.cake} (×${qty})` : (it.cake || '-'),
+      value: qty > 1 ? `${it.cake} (×${qty})` : it.cake || "-",
       amount: rupiah(basePrice * qty),
       children,
-    }
-  })
+    };
+  });
 
   const rows = [
     {
-      key: 'customer-name',
-      label: 'Nama Pemesan',
-      value: record.customerName?.trim() || '-',
+      key: "customer-name",
+      label: "Nama Pemesan",
+      value: record.customerName?.trim() || "-",
     },
     {
-      key: 'customer-contact',
-      label: 'Kontak Pemesan',
+      key: "customer-contact",
+      label: "Kontak Pemesan",
       children: [
         {
-          key: 'customer-phone',
-          label: 'Nomor HP',
-          value: record.customerPhone?.trim() || '-',
+          key: "customer-phone",
+          label: "Nomor HP",
+          value: record.customerPhone?.trim() || "-",
         },
         {
-          key: 'customer-email',
-          label: 'Alamat Email',
-          value: record.customerEmail?.trim() || '-',
+          key: "customer-email",
+          label: "Alamat Email",
+          value: record.customerEmail?.trim() || "-",
         },
       ],
     },
     {
-      key: 'ordered-products',
-      label: 'Produk yang Dipesan',
+      key: "ordered-products",
+      label: "Produk yang Dipesan",
       children: cakeNodes,
     },
     {
-      key: 'pickup-date',
-      label: 'Tanggal Penerimaan',
+      key: "pickup-date",
+      label: "Tanggal Penerimaan",
       value: record.formattedDate || formatOrderDate(record.date),
     },
     {
-      key: 'pickup-time',
-      label: 'Jam Penerimaan',
+      key: "pickup-time",
+      label: "Jam Penerimaan",
       value: formatOrderTime(record.time),
     },
     {
-      key: 'delivery-method',
-      label: 'Jenis Penerimaan',
-      value: record.method || '-',
+      key: "delivery-method",
+      label: "Jenis Penerimaan",
+      value: record.method || "-",
     },
     {
-      key: 'delivery-address',
-      label: 'Alamat',
-      value: record.address?.trim() || '-',
+      key: "delivery-address",
+      label: "Alamat",
+      value: record.address?.trim() || "-",
     },
-  ]
+  ];
 
   if (generalNote) {
     rows.push({
-      key: 'general-note',
-      label: 'Catatan Tambahan',
+      key: "general-note",
+      label: "Catatan Tambahan",
       value: generalNote,
-    })
+    });
   }
 
-  return rows
+  return rows;
 }
 
 export function getOrderSteps(record, current) {
-  const pickupDate = formatOrderDate(record.date)
-  const pickupTime = record.time ? record.time.replace(':', '.') : ''
-  const schedule = [pickupDate !== '-' ? pickupDate : '', pickupTime ? `${pickupTime} WIB` : '']
+  const pickupDate = formatOrderDate(record.date);
+  const pickupTime = record.time ? record.time.replace(":", ".") : "";
+  const schedule = [
+    pickupDate !== "-" ? pickupDate : "",
+    pickupTime ? `${pickupTime} WIB` : "",
+  ]
     .filter(Boolean)
-    .join(' · ')
+    .join(" · ");
 
-  const step6Meta = record.status === 'completed'
-    ? 'Pesanan sudah diterima'
-    : record.status === 'shipped'
-      ? 'Sedang dikirim oleh kurir'
-      : current === 6
-        ? (record.method === 'Kurir' ? 'Siap dikirim ke alamatmu' : 'Pesanan siap diambil')
-        : schedule
-          ? `Jadwal: ${schedule}`
-          : 'Menunggu jadwal selesai'
+  const step6Meta =
+    record.status === "completed"
+      ? "Pesanan sudah diterima"
+      : record.status === "shipped"
+        ? "Sedang dikirim oleh kurir"
+        : current === 6
+          ? record.method === "Kurir"
+            ? "Siap dikirim ke alamatmu"
+            : "Pesanan siap diambil"
+          : schedule
+            ? `Jadwal: ${schedule}`
+            : "Menunggu jadwal selesai";
 
   return [
     {
-      label: 'Pilih jenis cake dan ukuran',
-      meta: current > 1 ? 'Tahap selesai' : 'Sedang dipilih',
+      label: "Pilih jenis cake dan ukuran",
+      meta: current > 1 ? "Tahap selesai" : "Sedang dipilih",
       detail: `${record.cake} (${rupiah(record.basePrice)})`,
     },
     {
-      label: 'Form pemesanan',
-      meta: current > 2 ? 'Pesanan anda tercatat' : 'Belum diisi',
+      label: "Form pemesanan",
+      meta: current > 2 ? "Pesanan anda tercatat" : "Belum diisi",
       detail: `${record.sponge}, ${record.flavour} · ${record.method}`,
     },
     {
-      label: 'Tunggu konfirmasi harga',
-      meta: current > 3 ? 'Harga telah dikonfirmasi' : current === 3 ? 'Menunggu konfirmasi admin' : 'Belum diproses',
-      detail: current > 3 ? `Harga final ${rupiah(record.total)}` : 'Admin meninjau detail desain & harga final',
+      label: "Tunggu konfirmasi harga",
+      meta:
+        current > 3
+          ? "Harga telah dikonfirmasi"
+          : current === 3
+            ? "Menunggu konfirmasi admin"
+            : "Belum diproses",
+      detail:
+        current > 3
+          ? `Harga final ${rupiah(record.total)}`
+          : "Admin meninjau detail desain & harga final",
     },
     {
-      label: 'Pembayaran',
+      label: "Pembayaran",
       meta: record.paymentStatus,
       detail: `${record.paymentMethod} · ${rupiah(record.total)}`,
     },
     {
-      label: 'Pesananmu disiapkan',
-      meta: current > 5 ? 'Kue selesai dibuat' : current === 5 ? 'Sedang diproses tim dapur' : 'Belum diproses',
+      label: "Pesananmu disiapkan",
+      meta:
+        current > 5
+          ? "Kue selesai dibuat"
+          : current === 5
+            ? "Sedang diproses tim dapur"
+            : "Belum diproses",
       detail: `${record.cake} · ${record.sponge} (${record.flavour})`,
     },
     {
-      label: 'Pesanan siap diterima',
+      label: "Pesanan siap diterima",
       meta: step6Meta,
-      detail: record.method === 'Kurir' ? `Diantar ke ${record.address}` : 'Ambil pesananmu di studio',
+      detail:
+        record.method === "Kurir"
+          ? `Diantar ke ${record.address}`
+          : "Ambil pesananmu di studio",
     },
-  ]
+  ];
 }
 
 export function getStatusBannerTitle(record, status) {
-  if (record.status === 'ready') {
-    return record.method === 'Kurir' ? 'Kue siap diantar ke alamatmu' : 'Kue siap diambil di studio'
+  if (record.status === "ready") {
+    return record.method === "Kurir"
+      ? "Kue siap diantar ke alamatmu"
+      : "Kue siap diambil";
   }
-  return status.title
+  return status.title;
 }
 
 export function getStatusMessage(record, status) {
   const schedule = [
-    record.date ? formatOrderDate(record.date) : '',
-    record.time ? formatOrderTime(record.time) : '',
-  ].filter((part) => part && part !== '-').join(' pukul ')
+    record.date ? formatOrderDate(record.date) : "",
+    record.time ? formatOrderTime(record.time) : "",
+  ]
+    .filter((part) => part && part !== "-")
+    .join(" pukul ");
 
-  if (record.status === 'paid') {
-    const pickup = record.method === 'Kurir' ? 'diantar ke alamat tujuan' : 'diambil di studio'
-    return `${status.note}${schedule ? ` Jadwal ${pickup} pada ${schedule}.` : ''}`
+  if (record.status === "paid") {
+    const pickup =
+      record.method === "Kurir"
+        ? "diantar ke alamat tujuan"
+        : "diambil di studio";
+    return `${status.note}${schedule ? ` Jadwal ${pickup} pada ${schedule}.` : ""}`;
   }
 
-  if (record.status === 'ready') {
-    if (record.method === 'Kurir') {
-      return `${status.note} Kurir akan mengantar ke alamat tujuan${schedule ? ` pada ${schedule}` : ''}.`
+  if (record.status === "ready") {
+    if (record.method === "Kurir") {
+      return `${status.note} Kurir akan mengantar ke alamat tujuan${schedule ? ` pada ${schedule}` : ""}.`;
     }
-    return `${status.note} Silakan ambil pesananmu di studio${schedule ? ` pada ${schedule}` : ''} dengan menunjukkan ID Pesanan kepada admin.`
+    return `${status.note} Silakan ambil pesananmu di studio${schedule ? ` pada ${schedule}` : ""} dengan menunjukkan ID Pesanan kepada admin.`;
   }
 
-  if (record.status === 'shipped') {
-    return `${status.note}${schedule ? ` Perkiraan tiba pada ${schedule}.` : ''} Pastikan ada penerima di lokasi saat kurir tiba.`
+  if (record.status === "shipped") {
+    return `${status.note}${schedule ? ` Perkiraan tiba pada ${schedule}.` : ""} Pastikan ada penerima di lokasi saat kurir tiba.`;
   }
 
-  return status.note
+  return status.note;
 }

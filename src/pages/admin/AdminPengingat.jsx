@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/admin/AdminLayout";
 import AutomationSettingsCard from "../../components/admin/AutomationSettingsCard";
 import FilterSelect from "../../components/admin/FilterSelect";
@@ -8,27 +8,268 @@ import StatCard from "../../components/admin/StatCard";
 import UpcomingMomentsTable from "../../components/admin/UpcomingMomentsTable";
 import { rangeOptions } from "../../data/adminDashboard";
 import {
-  MOBILE_PAGE_COUNT,
-  PAGE_COUNT,
   PAGE_SIZE,
-  TOTAL_HISTORY,
   automationDefaults,
-  reminderStats,
   statusOptions,
-  upcomingMoments,
 } from "../../data/adminPengingat";
-import { useIsDesktop } from "../../hooks/useMediaQuery";
+import {
+  getRetentionSettings,
+  getRetentionStats,
+  getUpcomingReminders,
+  updateReminderFollowup,
+  updateRetentionSettings,
+} from "../../services/adminPengingat";
 
-export default function AdminPengingat({ onNavigate, onLogout }) {
+function formatScheduledDate(dateStr) {
+  if (!dateStr) return "-";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return String(dateStr);
+  return d.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function mapStatusFilterToApi(selectedStatus) {
+  const raw =
+    typeof selectedStatus === "object"
+      ? selectedStatus?.value || selectedStatus?.label
+      : selectedStatus;
+
+  if (!raw) return "all";
+  const normalized = String(raw).trim().toLowerCase();
+
+  if (normalized === "all" || normalized.includes("semua")) return "all";
+  if (normalized === "sent" || normalized.includes("terkirim")) return "sent";
+  if (normalized === "pending" || normalized.includes("menunggu"))
+    return "pending";
+  if (normalized === "contacted" || normalized.includes("dihubungi"))
+    return "contacted";
+
+  return raw;
+}
+
+export default function AdminPengingat({
+  onNavigate,
+  onLogout,
+  animateSidebar,
+}) {
   const [range, setRange] = useState(rangeOptions[0]);
   const [status, setStatus] = useState(statusOptions[0]);
   const [page, setPage] = useState(1);
-  const [settings, setSettings] = useState(automationDefaults);
-  const [announcement, setAnnouncement] = useState("");
-  const isDesktop = useIsDesktop();
 
-  const handleSave = () => {
-    setAnnouncement("Pengaturan pengingat disimpan.");
+  const [statsData, setStatsData] = useState(null);
+  const [remindersData, setRemindersData] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
+  const [settings, setSettings] = useState(automationDefaults);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  // 1. Load Stats & Settings saat mount
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadInitialMeta() {
+      try {
+        const [statsRes, settingsRes] = await Promise.all([
+          getRetentionStats().catch(() => null),
+          getRetentionSettings().catch(() => null),
+        ]);
+
+        if (!isMounted) return;
+
+        if (statsRes) {
+          setStatsData(statsRes);
+        }
+
+        if (settingsRes) {
+          setSettings((prev) => ({
+            ...prev,
+            sendBeforeDays:
+              settingsRes.send_before_days ??
+              settingsRes.sendBeforeDays ??
+              prev.sendBeforeDays,
+            sendTime:
+              settingsRes.send_time ?? settingsRes.sendTime ?? prev.sendTime,
+            channel: settingsRes.channel ?? prev.channel,
+            messageTemplate:
+              settingsRes.message_template ??
+              settingsRes.messageTemplate ??
+              prev.messageTemplate,
+          }));
+        }
+      } catch (error) {
+        console.error("Gagal memuat metadata retensi:", error);
+      }
+    }
+
+    loadInitialMeta();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // 2. Load Daftar Pengingat Momen (berdasarkan page & status)
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadReminders() {
+      try {
+        const statusParam = mapStatusFilterToApi(status);
+        const res = await getUpcomingReminders({
+          page,
+          limit: PAGE_SIZE,
+          ...(statusParam !== "all" ? { status: statusParam } : {}),
+        });
+
+        if (!isMounted) return;
+
+        const rows = Array.isArray(res) ? res : res?.data || [];
+        const meta = res?.pagination || {
+          page,
+          limit: PAGE_SIZE,
+          total: rows.length,
+          totalPages: Math.max(1, Math.ceil(rows.length / PAGE_SIZE)),
+        };
+
+        setRemindersData(rows);
+        setPagination(meta);
+      } catch (error) {
+        if (isMounted) {
+          console.error("Gagal memuat daftar pengingat:", error);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadReminders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [page, status]);
+
+  // 3. Mapping 3 Kartu KPI Atas
+  const mappedStats = useMemo(() => {
+    const scheduled7Days = Number(statsData?.scheduled_7_days ?? 0);
+    const sentThisMonth = Number(statsData?.sent_this_month ?? 0);
+    const agreedCustomers = Number(statsData?.agreed_customers ?? 0);
+
+    return [
+      {
+        id: "scheduled-7-days",
+        title: "Terjadwal 7 hari ke depan",
+        value: String(scheduled7Days),
+        subtitle: "Pengingat momen mendatang",
+      },
+      {
+        id: "sent-this-month",
+        title: "Terkirim bulan ini",
+        value: String(sentThisMonth),
+        subtitle: "Notifikasi otomatis berhasil",
+      },
+      {
+        id: "agreed-customers",
+        title: "Pelanggan setuju",
+        value: String(agreedCustomers),
+        subtitle: "Terdaftar menerima pengingat",
+      },
+    ];
+  }, [statsData]);
+
+  // 4. Filter Rentang Waktu (Client-side untuk scheduled_date) & Mapping Tabel
+  const mappedMoments = useMemo(() => {
+    const rawRange = typeof range === "object" ? range?.value : range;
+    const daysLimit = parseInt(String(rawRange).replace(/\D/g, ""), 10) || 0;
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const maxTime =
+      daysLimit > 0 ? now.getTime() + daysLimit * 24 * 60 * 60 * 1000 : 0;
+
+    return remindersData
+      .filter((item) => {
+        if (!maxTime || !item.scheduled_date) return true;
+        const schedTime = new Date(item.scheduled_date).getTime();
+        if (Number.isNaN(schedTime)) return true;
+        return schedTime <= maxTime;
+      })
+      .map((item) => ({
+        id: item.id,
+        customerName: item.customer_name || "Pelanggan",
+        customerEmail: item.customer_email || "-",
+        customerPhone: item.customer_phone || "-",
+        occasion: item.occasion_name || "Momen Spesial",
+        lastPurchase: item.last_purchase || "Custom Cake",
+        scheduledDate: formatScheduledDate(item.scheduled_date),
+        rawScheduledDate: item.scheduled_date,
+        emailStatus: item.email_status,
+        followupStatus: item.admin_followup_status,
+        statusBadge: item.status_badge || "Terjadwal",
+      }));
+  }, [remindersData, range]);
+
+  // 5. Simpan Pengaturan Otomatisasi (PUT /admin/retention/settings)
+  const handleSaveSettings = async () => {
+    setSaving(true);
+    try {
+      const payload = {
+        sendBeforeDays: Number(
+          settings.sendBeforeDays ?? settings.send_before_days ?? 7,
+        ),
+        sendTime: settings.sendTime ?? settings.send_time ?? "09:00",
+        channel: settings.channel ?? "email",
+        messageTemplate:
+          settings.messageTemplate ?? settings.message_template ?? "",
+      };
+
+      const updated = await updateRetentionSettings(payload);
+      if (updated) {
+        setSettings((prev) => ({
+          ...prev,
+          sendBeforeDays: updated.send_before_days ?? payload.sendBeforeDays,
+          sendTime: updated.send_time ?? payload.sendTime,
+          channel: updated.channel ?? payload.channel,
+          messageTemplate: updated.message_template ?? payload.messageTemplate,
+        }));
+      }
+      setAnnouncement("Pengaturan pengingat berhasil disimpan.");
+    } catch (error) {
+      console.error("Gagal menyimpan pengaturan pengingat:", error);
+      setAnnouncement(
+        error.response?.data?.message ||
+          "Gagal menyimpan pengaturan pengingat.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // 6. Update Status Follow-up Admin (PATCH /admin/retention/reminders/:id/followup)
+  const handleFollowupChange = async (id, nextStatus) => {
+    try {
+      await updateReminderFollowup(id, nextStatus);
+      setRemindersData((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? { ...item, admin_followup_status: nextStatus }
+            : item,
+        ),
+      );
+      setAnnouncement("Status tindak lanjut berhasil diperbarui.");
+    } catch (error) {
+      console.error("Gagal memperbarui status tindak lanjut:", error);
+    }
   };
 
   return (
@@ -37,6 +278,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
       onNavigate={onNavigate}
       showAccountFooter
       onLogout={onLogout}
+      animateSidebar={animateSidebar}
     >
       <div>
         <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
@@ -52,7 +294,7 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
               aria-label="Ringkasan pengingat"
               className="admin-stagger order-1 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-4"
             >
-              {reminderStats.map(({ id, ...stat }, index) => (
+              {mappedStats.map(({ id, ...stat }, index) => (
                 <StatCard
                   key={id}
                   {...stat}
@@ -78,20 +320,35 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
                   label="Status pengingat"
                   value={status}
                   options={statusOptions}
-                  onChange={setStatus}
+                  onChange={(val) => {
+                    setLoading(true);
+                    setStatus(val);
+                    setPage(1);
+                  }}
                   className="w-full"
                 />
               </div>
 
-              <UpcomingMomentsTable moments={upcomingMoments} />
+              <div
+                className={`transition-opacity ${loading ? "opacity-60" : "opacity-100"}`}
+              >
+                <UpcomingMomentsTable
+                  moments={mappedMoments}
+                  loading={loading}
+                  onUpdateFollowup={handleFollowupChange}
+                />
+              </div>
 
               <Pagination
                 page={page}
-                pageSize={PAGE_SIZE}
-                total={TOTAL_HISTORY}
-                pageCount={isDesktop ? PAGE_COUNT : MOBILE_PAGE_COUNT}
+                pageSize={pagination.limit || PAGE_SIZE}
+                total={pagination.total}
+                pageCount={Math.max(1, pagination.totalPages || 1)}
                 itemLabel="riwayat"
-                onPageChange={setPage}
+                onPageChange={(nextPage) => {
+                  setLoading(true);
+                  setPage(nextPage);
+                }}
               />
             </section>
           </div>
@@ -100,8 +357,9 @@ export default function AdminPengingat({ onNavigate, onLogout }) {
             <div className="order-2">
               <AutomationSettingsCard
                 settings={settings}
+                saving={saving}
                 onChange={setSettings}
-                onSave={handleSave}
+                onSave={handleSaveSettings}
               />
             </div>
             <div className="order-3">
