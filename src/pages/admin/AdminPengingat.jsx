@@ -40,10 +40,20 @@ function mapStatusFilterToApi(selectedStatus) {
   if (!raw) return "all";
   const normalized = String(raw).trim().toLowerCase();
 
-  if (normalized === "all" || normalized.includes("semua")) return "all";
+  if (
+    normalized === "all" ||
+    normalized === "status" ||
+    normalized.includes("semua")
+  )
+    return "all";
+  if (
+      normalized === "scheduled" ||
+      normalized === "pending" ||
+      normalized.includes("terjadwal") ||
+      normalized.includes("menunggu")
+    )
+      return "scheduled";
   if (normalized === "sent" || normalized.includes("terkirim")) return "sent";
-  if (normalized === "pending" || normalized.includes("menunggu"))
-    return "pending";
   if (normalized === "contacted" || normalized.includes("dihubungi"))
     return "contacted";
 
@@ -188,10 +198,20 @@ export default function AdminPengingat({
     ];
   }, [statsData]);
 
-  // 4. Filter Rentang Waktu (Client-side untuk scheduled_date) & Mapping Tabel
+// 4. Filter Rentang Waktu & Mapping Tabel sesuai struktur UpcomingMomentsTable
   const mappedMoments = useMemo(() => {
-    const rawRange = typeof range === "object" ? range?.value : range;
-    const daysLimit = parseInt(String(rawRange).replace(/\D/g, ""), 10) || 0;
+    const rawRange =
+      typeof range === "object" ? range?.value || range?.label : range;
+    const normalizedRange = String(rawRange || "").toLowerCase();
+    const isAllRange =
+      !normalizedRange ||
+      normalizedRange.includes("semua") ||
+      normalizedRange.includes("terakhir");
+
+    const daysLimit = !isAllRange
+      ? parseInt(normalizedRange.replace(/\D/g, ""), 10) || 0
+      : 0;
+
     const now = new Date();
     now.setHours(0, 0, 0, 0);
     const maxTime =
@@ -204,19 +224,34 @@ export default function AdminPengingat({
         if (Number.isNaN(schedTime)) return true;
         return schedTime <= maxTime;
       })
-      .map((item) => ({
-        id: item.id,
-        customerName: item.customer_name || "Pelanggan",
-        customerEmail: item.customer_email || "-",
-        customerPhone: item.customer_phone || "-",
-        occasion: item.occasion_name || "Momen Spesial",
-        lastPurchase: item.last_purchase || "Custom Cake",
-        scheduledDate: formatScheduledDate(item.scheduled_date),
-        rawScheduledDate: item.scheduled_date,
-        emailStatus: item.email_status,
-        followupStatus: item.admin_followup_status,
-        statusBadge: item.status_badge || "Terjadwal",
-      }));
+      .map((item) => {
+        const name = item.customer_name || "Pelanggan";
+        const email = item.customer_email || "-";
+        const occasion = item.occasion_name || "Momen Spesial";
+        const formattedDate = formatScheduledDate(item.scheduled_date);
+        const lastPurchase = `${item.last_purchase || "Custom Cake"} (${occasion} • ${formattedDate})`;
+
+        const isSent = item.email_status === "sent";
+        const statusLabel = isSent
+          ? "Terkirim"
+          : item.status_badge || "Terjadwal";
+        const tone = isSent ? "sent" : "scheduled";
+
+        return {
+          id: item.id,
+          name,
+          email,
+          lastPurchase,
+          tone,
+          statusLabel,
+          mobile: {
+            name,
+            email,
+            lastPurchase,
+            statusLabel,
+          },
+        };
+      });
   }, [remindersData, range]);
 
   // 5. Simpan Pengaturan Otomatisasi (PUT /admin/retention/settings)
