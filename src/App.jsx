@@ -165,7 +165,11 @@ export default function App() {
 
 useLayoutEffect(() => {
     document.documentElement.classList.toggle('admin-zoom', isAdminRoute)
-    return () => document.documentElement.classList.remove('admin-zoom')
+    document.documentElement.classList.toggle('customer-zoom', !isAdminRoute)
+    return () => {
+      document.documentElement.classList.remove('admin-zoom')
+      document.documentElement.classList.remove('customer-zoom')
+    }
   }, [isAdminRoute])
 
 useEffect(() => {

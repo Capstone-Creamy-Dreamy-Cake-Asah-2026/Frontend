@@ -117,7 +117,7 @@ export default function AdminLogin() {
 
           <div className="mt-6 border-t border-blush pt-4 text-center">
             <Link to="/" className="text-xs font-semibold text-accent hover:text-primary hover:underline">
-              ← Kembali ke halaman utama pelanggan
+              Kembali ke halaman utama pelanggan
             </Link>
           </div>
         </div>

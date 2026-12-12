@@ -17,8 +17,11 @@ const QUICK_PROMPTS = [
   'Kue ulang tahun tema pastel untuk 8 orang',
   'Rekomendasi bento cake lucu budget di bawah 100rb',
   'Kue 2 tier karakter kartun warna cerah',
-  'Daftar ukuran & estimasi harga kue',
 ]
+
+const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER || '6281234567890').replace(/\D/g, '')
+const WHATSAPP_MESSAGE =
+  'Halo Creemy, saya sudah mencoba bantuan chatbot tetapi masih butuh bantuan lebih lanjut.'
 
 const VARIANT_PRICE_OVERRIDES = {
   'simple warna gelap': 65000,
@@ -354,7 +357,7 @@ function formatInlineMarkdown(text) {
         </em>
       )
     }
-    return part
+    return part.replace(/\*\*/g, '')
   })
 }
 
@@ -862,6 +865,7 @@ function CakeInspirationCard({ cake, idx, onSelect, onPreview }) {
     cake.displayTitle || cake.label || cake.title || cake.name || `Inspirasi #${idx + 1}`
   const variantName = cake.varian_cocok?.nama || cake.varian?.[0]?.nama || ''
   const price = cake.varian_cocok?.harga ?? cake.varian?.[0]?.harga ?? cake.estimated_price
+  const variantCount = Array.isArray(cake.varian) ? cake.varian.length : 0
 
   return (
     <div className="my-2 flex items-center gap-2.5 overflow-hidden rounded-xl border border-primary/30 bg-white p-2 shadow-xs">
@@ -887,6 +891,11 @@ function CakeInspirationCard({ cake, idx, onSelect, onPreview }) {
         <p className="truncate font-bold capitalize text-primary">{title}</p>
         {variantName && (
           <p className="mt-0.5 line-clamp-2 text-[10px] text-accent/85">{variantName}</p>
+        )}
+        {variantCount > 1 && (
+          <p className="mt-0.5 text-[9px] font-semibold text-primary/70">
+            {variantCount} varian tersedia
+          </p>
         )}
         {price != null && (
           <p className="mt-1 font-extrabold text-accent">
@@ -930,7 +939,16 @@ function isSingleCakeVariantNumberedList(text) {
     ),
   )
 
-  return hasSingleTypeHeader && allLinesAreVariantSizes
+  const allLinesAreVariantOptions = numberedLines.every((line) =>
+    /^\s*(?:#{1,4}\s*)?(?:\*{1,2}\s*)?\d+\.\s+\*{0,2}(?:simple|gambar)\s+warna\s+(?:soft|gelap)\*{0,2}/i.test(
+      line,
+    ),
+  )
+
+  return (
+    (hasSingleTypeHeader && allLinesAreVariantSizes) ||
+    (numberedLines.length >= 2 && allLinesAreVariantOptions)
+  )
 }
 
 function expandSummaryTableToPerCakeSections(text, prefersDarkColor = false) {
@@ -1250,6 +1268,7 @@ export default function ChatWidget() {
     const queryParams = new URLSearchParams({
       jenis: displayLabel,
       ref: `${displayLabel}${variantName ? ` - ${variantName}` : ''}`,
+      source: 'ai',
       ...(fullImageUrl ? { foto: fullImageUrl } : {}),
     })
 
@@ -1260,6 +1279,7 @@ export default function ChatWidget() {
         inspirationLabel: displayLabel,
         inspirationVariant: variantName,
         inspirationPrice: cake?.varian_cocok?.harga ?? cake?.varian?.[0]?.harga ?? null,
+        inspirationSource: 'ai',
       },
     })
   }
@@ -1451,14 +1471,22 @@ export default function ChatWidget() {
               </div>
 
               {i > 0 && !m.isError && (
-                <div className="border-t border-blush pt-2.5">
+                <div className="space-y-2 border-t border-blush pt-2.5">
                   <button
                     type="button"
                     onClick={handleCustomOrder}
-                    className="w-full cursor-pointer rounded-full border border-primary bg-white py-2 text-center text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
+                    className="w-full cursor-pointer rounded-full border border-primary bg-accent py-2 text-center text-xs font-bold text-white transition hover:bg-primary hover:text-white"
                   >
                     Custom Kue Sendiri
                   </button>
+                  <a
+                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-full border border-primary/35 bg-white px-3 py-2 text-center text-[11px] font-bold text-primary transition hover:border-primary hover:bg-surface"
+                  >
+                    Butuh bantuan lebih lanjut? Hubungi WhatsApp
+                  </a>
                 </div>
               )}
             </div>
@@ -1468,13 +1496,13 @@ export default function ChatWidget() {
         {showQuickPrompts && (
           <div className="space-y-1.5 pt-1">
             <p className="text-[11px] font-semibold text-primary/80">Contoh yang bisa kamu tanyakan:</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-col items-end gap-1.5">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => submitMessage(prompt)}
-                  className="cursor-pointer rounded-full border border-primary/35 bg-white px-3 py-1.5 text-left text-[11px] font-medium text-primary transition hover:border-primary hover:bg-surface"
+                  className="cursor-pointer rounded-full border border-primary/35 bg-white px-3 py-1.5 text-right text-[11px] font-medium text-primary transition hover:border-primary hover:bg-surface"
                 >
                   {prompt}
                 </button>
@@ -1508,7 +1536,9 @@ export default function ChatWidget() {
         </div>
       )}
 
-      <p className="text-center text-[11px] text-accent">AI memberi estimasi harga, bukan harga final.</p>
+      <p className="px-4 text-center text-[11px] leading-relaxed text-accent">
+        AI memberi referensi dari katalog. Untuk desain yang berbeda, gunakan Custom Kue Sendiri.
+      </p>
 
       <form onSubmit={send} className="m-4 mt-2 flex items-center gap-1.5 rounded-full border border-primary bg-soft p-1.5 pl-3">
         <input
@@ -1550,15 +1580,6 @@ export default function ChatWidget() {
           </svg>
         </button>
       </form>
-
-      <a
-        href={`https://wa.me/6281234567890?text=${encodeURIComponent('Halo, saya sudah mencoba bantuan dari chatbot tetapi masalah saya belum terselesaikan.')}`}
-        target="_blank"
-        rel="noreferrer"
-        className="mb-4 text-center text-xs font-bold text-primary underline"
-      >
-        Masalah belum terselesaikan? Hubungi via WhatsApp
-      </a>
 
       {previewImage &&
         createPortal(

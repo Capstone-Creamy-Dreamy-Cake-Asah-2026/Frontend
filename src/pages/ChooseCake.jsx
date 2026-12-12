@@ -46,6 +46,7 @@ export default function ChooseCake() {
   const cakeType = params.get("tipe");
   const ref = params.get("ref");
   const referenceImage = params.get("foto");
+  const referenceSource = params.get("source");
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(max-width: 767px)").matches
@@ -85,15 +86,19 @@ export default function ChooseCake() {
         sizeIndex: selection.sizeIndex,
         ...(ref ? { reference: ref } : {}),
         ...(referenceImage ? { referenceImage } : {}),
+        ...(ref || referenceImage
+          ? { referenceSource: referenceSource === "ai" ? "ai" : "external" }
+          : {}),
       });
     } else if (ref) {
       update({
         reference: ref,
         ...(referenceImage ? { referenceImage } : {}),
+        referenceSource: referenceSource === "ai" ? "ai" : "external",
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jenis, cakeType, ref, referenceImage, loadingCatalog, products, perPage]);
+  }, [jenis, cakeType, ref, referenceImage, referenceSource, loadingCatalog, products, perPage]);
 
   return (
     <PageShell crumbs={[["Custom Kue"]]} title="Pilih Jenis Cake dan Ukuran">
@@ -196,7 +201,11 @@ export default function ChooseCake() {
             <button
               type="button"
               className="btn-primary w-full md:w-auto"
-              onClick={() => navigate("/pesan/form")}
+              onClick={() =>
+                navigate("/pesan/form", {
+                  state: { preserveAiReference: referenceSource === "ai" },
+                })
+              }
             >
               Lanjut ke Form Pemesanan
             </button>

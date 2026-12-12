@@ -259,11 +259,28 @@ export default function OrderForm() {
       : `${selectedFiles.length} gambar referensi`
 
   useEffect(() => {
-    const imgUrl =
+    const explicitImageUrl =
       location.state?.inspirationImageUrl ||
       searchParams.get('img') ||
-      order.referenceImage ||
       ''
+    const persistedImageUrl = order.referenceImage || ''
+    const preserveAiReference =
+      location.state?.preserveAiReference === true ||
+      location.state?.inspirationSource === 'ai'
+    const isAiReference =
+      order.referenceSource === 'ai' ||
+      (!order.referenceSource && /inspirasi-creemy/i.test(persistedImageUrl))
+
+    if (isAiReference && !preserveAiReference && !explicitImageUrl) {
+      updateItemAt(activeIndex, {
+        reference: '',
+        referenceImage: '',
+        referenceSource: '',
+      })
+      return
+    }
+
+    const imgUrl = explicitImageUrl || persistedImageUrl || ''
     const refText =
       location.state?.inspirationVariant
         ? `${location.state?.inspirationLabel || ''} - ${location.state.inspirationVariant}`.replace(/^\s*-\s*/, '')
@@ -305,7 +322,7 @@ export default function OrderForm() {
       .catch(() => {
         // Jika fetch gagal (misal CORS), preview tetap tampil lewat order.referenceImage
       })
-  }, [activeIndex, activeUid, location.state, order.reference, order.referenceImage, searchParams, updateItemAt])
+  }, [activeIndex, activeUid, location.state, order.reference, order.referenceImage, order.referenceSource, searchParams, updateItemAt])
 
   return (
     <PageShell crumbs={[['Custom Kue', '/pesan'], ['Form Pemesanan']]} title="Form Pemesanan Kue">
