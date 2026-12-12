@@ -31,6 +31,9 @@ function formatScheduledDate(dateStr) {
   });
 }
 
+const toApiTime = (t) => String(t).slice(0, 5).replace(".", ":");
+const toUiTime = (t) => `${toApiTime(t)} WIB`;
+
 function mapStatusFilterToApi(selectedStatus) {
   const raw =
     typeof selectedStatus === "object"
@@ -47,12 +50,12 @@ function mapStatusFilterToApi(selectedStatus) {
   )
     return "all";
   if (
-      normalized === "scheduled" ||
-      normalized === "pending" ||
-      normalized.includes("terjadwal") ||
-      normalized.includes("menunggu")
-    )
-      return "scheduled";
+    normalized === "scheduled" ||
+    normalized === "pending" ||
+    normalized.includes("terjadwal") ||
+    normalized.includes("menunggu")
+  )
+    return "scheduled";
   if (normalized === "sent" || normalized.includes("terkirim")) return "sent";
   if (normalized === "contacted" || normalized.includes("dihubungi"))
     return "contacted";
@@ -107,8 +110,9 @@ export default function AdminPengingat({
               settingsRes.send_before_days ??
               settingsRes.sendBeforeDays ??
               prev.sendBeforeDays,
-            sendTime:
+            sendTime: toUiTime(
               settingsRes.send_time ?? settingsRes.sendTime ?? prev.sendTime,
+            ),
             channel: settingsRes.channel ?? prev.channel,
             messageTemplate:
               settingsRes.message_template ??
@@ -198,7 +202,7 @@ export default function AdminPengingat({
     ];
   }, [statsData]);
 
-// 4. Filter Rentang Waktu & Mapping Tabel sesuai struktur UpcomingMomentsTable
+  // 4. Filter Rentang Waktu & Mapping Tabel sesuai struktur UpcomingMomentsTable
   const mappedMoments = useMemo(() => {
     const rawRange =
       typeof range === "object" ? range?.value || range?.label : range;
@@ -262,7 +266,7 @@ export default function AdminPengingat({
         sendBeforeDays: Number(
           settings.sendBeforeDays ?? settings.send_before_days ?? 7,
         ),
-        sendTime: settings.sendTime ?? settings.send_time ?? "09:00",
+        sendTime: toApiTime(settings.sendTime ?? "09:00"),
         channel: settings.channel ?? "email",
         messageTemplate:
           settings.messageTemplate ?? settings.message_template ?? "",
@@ -273,7 +277,9 @@ export default function AdminPengingat({
         setSettings((prev) => ({
           ...prev,
           sendBeforeDays: updated.send_before_days ?? payload.sendBeforeDays,
-          sendTime: updated.send_time ?? payload.sendTime,
+          sendTime: toUiTime(
+            updated.send_time ?? updated.sendTime ?? payload.sendTime,
+          ),
           channel: updated.channel ?? payload.channel,
           messageTemplate: updated.message_template ?? payload.messageTemplate,
         }));
