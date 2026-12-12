@@ -12,7 +12,12 @@ const columns = [
 ];
 
 // Mobile: daftar kartu pesanan. Desktop: tabel.
-export default function OrdersTable({ orders = [], onViewOrder }) {
+export default function OrdersTable({
+  orders = [],
+  onViewOrder,
+  statusSort = "none",
+  onToggleStatusSort,
+}) {
   if (orders.length === 0) {
     return (
       <div className="rounded-xl border border-primary bg-white px-4 py-10 text-center text-sm font-medium text-primary lg:rounded-2xl">
@@ -69,15 +74,45 @@ export default function OrdersTable({ orders = [], onViewOrder }) {
           </colgroup>
           <thead>
             <tr>
-              {columns.map(({ label, center }) => (
-                <th
-                  key={label}
-                  scope="col"
-                  className={`whitespace-nowrap p-2.5 font-bold ${center ? "text-center" : "text-left"}`}
-                >
-                  {label}
-                </th>
-              ))}
+              {columns.map(({ label, center }) => {
+                const isStatusCol = label === "STATUS" && onToggleStatusSort;
+                return (
+                  <th
+                    key={label}
+                    scope="col"
+                    aria-sort={
+                      isStatusCol
+                        ? statusSort === "asc"
+                          ? "ascending"
+                          : statusSort === "desc"
+                            ? "descending"
+                            : "none"
+                        : undefined
+                    }
+                    className={`whitespace-nowrap p-2.5 font-bold ${center ? "text-center" : "text-left"}`}
+                  >
+                    {isStatusCol ? (
+                      <button
+                        type="button"
+                        onClick={onToggleStatusSort}
+                        aria-label="Urutkan berdasarkan status"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1 font-bold text-primary transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        <span>{label}</span>
+                        <span aria-hidden="true" className="text-xs">
+                          {statusSort === "asc"
+                            ? "↑"
+                            : statusSort === "desc"
+                              ? "↓"
+                              : "↕"}
+                        </span>
+                      </button>
+                    ) : (
+                      label
+                    )}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody className="admin-stagger">

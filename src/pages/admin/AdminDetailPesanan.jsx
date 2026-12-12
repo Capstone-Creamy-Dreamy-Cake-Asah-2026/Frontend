@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import AdminLayout from "../../components/admin/AdminLayout";
 import CancelOrderCard from "../../components/admin/CancelOrderCard";
 import CancellationReasonCard from "../../components/admin/CancellationReasonCard";
@@ -110,26 +110,6 @@ function mapRawOrderToDetail(raw) {
   const items = Array.isArray(raw.items) ? raw.items : [];
   const adminStatus = backendToAdminStatus[raw.order_status] || "konfirmasi";
 
-  const seenUrls = new Set();
-  const references = [];
-  items.forEach((it) => {
-    const rawUrls = String(it.reference_image_url || "")
-      .split(",")
-      .map((u) => resolveAttachmentUrl(u))
-      .filter(Boolean);
-    rawUrls.forEach((src) => {
-      if (seenUrls.has(src)) return;
-      seenUrls.add(src);
-      const idx = references.length;
-      references.push({
-        id: `ref-${idx}`,
-        fileName: extractFileName(src, idx),
-        src,
-        alt: `Referensi desain ${idx + 1}`,
-      });
-    });
-  });
-
   const { themesByCake, generalNote } = extractPerCakeThemesAndNote(
     raw.customer_notes,
   );
@@ -218,19 +198,6 @@ function mapRawOrderToDetail(raw) {
         value: it.cake_text?.trim() || "-",
       },
     ];
-
-    if (itemReferences.length > 0) {
-      children.push({
-        key: `cake-${idx}-reference`,
-        label: "Referensi Desain",
-        value:
-          itemReferences.length === 1
-            ? itemReferences[0].fileName
-            : `${itemReferences.length} foto referensi`,
-        href: itemReferences[0].src,
-        isReferenceLink: true,
-      });
-    }
 
     if (itemNote) {
       children.push({
@@ -326,7 +293,6 @@ function mapRawOrderToDetail(raw) {
     mobileEstimate: formatRp(itemsAndOptionsTotal),
     priceSent: raw.order_status !== "pending_confirmation",
     cancellationReason: raw.cancellation_reason || "",
-    references,
     cakeGroups,
     invoiceRows,
   };
@@ -340,12 +306,23 @@ function readStoredOrderId() {
   }
 }
 
+function readStoredDetailOrigin() {
+  try {
+    return sessionStorage.getItem("adminOrderDetailOrigin") || "pesanan";
+  } catch {
+    return "pesanan";
+  }
+}
+
 export default function AdminDetailPesanan({
   onNavigate,
   onLogout,
   animateSidebar,
 }) {
   const { orderId } = useParams();
+  const location = useLocation();
+  const originSource = location.state?.fromOrigin || readStoredDetailOrigin();
+  const fromDashboard = originSource === "dashboard";
   const isDesktop = useIsDesktop();
 
   const [detail, setDetail] = useState(null);
@@ -539,19 +516,29 @@ export default function AdminDetailPesanan({
       animateSidebar={animateSidebar}
     >
       <div className="flex flex-col gap-4 lg:block">
-        <button
-          type="button"
-          onClick={() => onNavigate?.("pesanan")}
-          className="cursor-pointer self-start text-left text-xs leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
-        >
-          ‹&nbsp;&nbsp;Kembali ke pesanan
-        </button>
-
-        <div className="flex flex-col items-start gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between lg:gap-x-4 lg:gap-y-3">
-          <h1 className="font-display text-[32px] leading-[normal] text-primary lg:text-5xl lg:leading-[1.45]">
+        <div className="flex flex-col items-start gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-4 lg:gap-y-1.5">
+          <h1 className="font-display text-[32px] leading-[normal] text-primary lg:col-start-1 lg:row-start-1 lg:text-5xl lg:leading-[1.45]">
             Detail pesanan
           </h1>
-          <div className="lg:pb-1">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-xs md:text-sm lg:col-span-2 lg:row-start-2"
+          >
+            {fromDashboard && (
+              <>
+                <Link to="/admin" className="text-accent hover:underline">
+                  Dashboard
+                </Link>
+                <span className="text-accent">›</span>
+              </>
+            )}
+            <Link to="/admin/pesanan" className="text-accent hover:underline">
+              Semua Pesanan
+            </Link>
+            <span className="text-accent">›</span>
+            <span className="font-bold text-primary">Detail Pesanan</span>
+          </nav>
+          <div className="lg:col-start-2 lg:row-start-1 lg:justify-self-end lg:pb-1">
             <StatusChip status={status} size="lg" />
           </div>
         </div>
@@ -584,7 +571,6 @@ export default function AdminDetailPesanan({
                 rows={detail.invoiceRows}
                 estimate={detail.estimate}
                 mobileEstimate={detail.mobileEstimate}
-                referenceHref={detail.references[0]?.src}
               />
               <ReferenceGallery cakeGroups={detail.cakeGroups} />
             </div>

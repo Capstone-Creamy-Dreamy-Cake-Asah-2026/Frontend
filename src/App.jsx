@@ -76,13 +76,22 @@ function AdminApp() {
       return
     }
     if (key === 'detail-pesanan' && param) {
+      const fromOrigin = pathname === '/admin' ? 'dashboard' : 'pesanan'
       try {
         sessionStorage.setItem('adminLastOrderId', String(param))
+        sessionStorage.setItem('adminOrderDetailOrigin', fromOrigin)
       } catch {
         // abaikan jika sessionStorage diblokir
       }
-      navigate(`/admin/pesanan/detail/${encodeURIComponent(param)}`)
+      navigate(`/admin/pesanan/detail/${encodeURIComponent(param)}`, { state: { fromOrigin } })
       return
+    }
+    if (key === 'pesanan') {
+      try {
+        sessionStorage.setItem('adminOrderDetailOrigin', 'pesanan')
+      } catch {
+        // abaikan jika sessionStorage diblokir
+      }
     }
     const path = adminPaths[key]
     if (path) navigate(path)
