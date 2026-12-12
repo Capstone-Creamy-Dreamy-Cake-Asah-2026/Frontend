@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import downArrow from "../assets/admin/down-arrow.svg";
 import DropdownSelect from "../../src/components/DropdownSelect.jsx";
+import { SkeletonGallery } from "../components/LoadingSkeleton.jsx";
 import PageShell from "../../src/components/PageShell.jsx";
 import WorkCard from "../../src/components/WorkCard.jsx";
 import { fetchPortfolios } from "../services/portfolioService.js";
@@ -207,7 +208,9 @@ export default function Gallery() {
       </div>
 
       {loading ? (
-        <p className="panel mt-6 text-center">Memuat galeri karya...</p>
+        <div className="mt-6">
+          <SkeletonGallery />
+        </div>
       ) : error ? (
         <p className="panel mt-6 text-center text-red-600">{error}</p>
       ) : (

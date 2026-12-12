@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import OrderSteps from "../components/OrderSteps.jsx";
 import PageShell from "../components/PageShell.jsx";
 import { PriceRowContent } from "../components/PriceCard.jsx";
+import { Skeleton, SkeletonProductGrid } from "../components/LoadingSkeleton.jsx";
 import { useOrder } from "../context/order.js";
 import { rupiah } from "../data/format.js";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -136,6 +137,9 @@ export default function ChooseCake() {
                 </button>
               </div>
             </div>
+            {loadingCatalog ? (
+              <SkeletonProductGrid />
+            ) : (
             <ul className="grid gap-3 md:grid-cols-2">
               {products
                 .slice(safePage * perPage, (safePage + 1) * perPage)
@@ -156,10 +160,18 @@ export default function ChooseCake() {
                   </li>
                 ))}
             </ul>
+            )}
           </section>
           <fieldset className="panel" data-reveal>
             <legend className="sr-only">Pilih ukuran</legend>
             <h2 className="title-panel mb-4">Pilih ukuran</h2>
+            {loadingCatalog ? (
+              <div role="status" aria-label="Memuat ukuran kue" className="grid gap-3 md:grid-cols-2">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <Skeleton key={index} className="h-[88px] w-full" />
+                ))}
+              </div>
+            ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {(product?.sizes ?? []).map((s, i) => (
                 <label
@@ -192,6 +204,7 @@ export default function ChooseCake() {
                 </label>
               ))}
             </div>
+            )}
           </fieldset>
           <div
             data-pop

@@ -7,6 +7,8 @@ import { X } from "lucide-react";
 const inputClass =
   "w-full rounded-xl border border-primary bg-white px-4 py-[13px] text-sm leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-3.5 lg:py-0 lg:leading-[1.45]";
 
+const MAX_PHOTOS = 5;
+
 const FALLBACK_BASE_OPTIONS = [
   "Chocolate",
   "Vanilla",
@@ -249,7 +251,7 @@ function buildInitialPhotos(initialData) {
       ? [initialData.image]
       : [];
 
-  return urls.map((src, idx) => ({
+  return urls.slice(0, MAX_PHOTOS).map((src, idx) => ({
     id: `existing-${initialData.id || "photo"}-${idx}`,
     name: `${initialData.title || "foto-karya"}-${idx + 1}.jpg`,
     size: "Tersimpan",
@@ -356,6 +358,11 @@ export default function WorkUploadForm({
 
     setLocalError("");
     const target = replaceTargetRef.current;
+    if (!target && photos.length >= MAX_PHOTOS) {
+      setLocalError(`Maksimal ${MAX_PHOTOS} foto portofolio.`);
+      return;
+    }
+
     const photo = {
       id: `${Date.now()}-${file.name}`,
       name: file.name,
@@ -384,6 +391,11 @@ export default function WorkUploadForm({
       photos.filter((p) => p.file instanceof File).length === 0
     ) {
       setLocalError("Minimal 1 foto portofolio wajib diunggah.");
+      return;
+    }
+
+    if (photos.length > MAX_PHOTOS) {
+      setLocalError(`Maksimal ${MAX_PHOTOS} foto portofolio.`);
       return;
     }
 
@@ -539,7 +551,8 @@ export default function WorkUploadForm({
             <button
               type="button"
               onClick={() => openFilePicker(null)}
-              className="flex w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-primary bg-white px-6 py-[13px] text-sm font-bold leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:w-auto lg:gap-2 lg:border-accent lg:px-3.5 lg:py-2 lg:leading-5 lg:text-accent"
+              disabled={photos.length >= MAX_PHOTOS}
+              className="flex w-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border border-primary bg-white px-6 py-[13px] text-sm font-bold leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 lg:w-auto lg:gap-2 lg:border-accent lg:px-3.5 lg:py-2 lg:leading-5 lg:text-accent"
             >
               <span aria-hidden="true" className="lg:hidden">
                 +
@@ -550,7 +563,11 @@ export default function WorkUploadForm({
                 className="hidden size-4 shrink-0 lg:block"
               />
               <span className="whitespace-nowrap">
-                {photos.length === 0 ? "Pilih foto karya" : "Tambah foto lain"}
+                {photos.length === 0
+                  ? "Pilih foto karya"
+                  : photos.length >= MAX_PHOTOS
+                    ? `Maksimal ${MAX_PHOTOS} foto`
+                    : "Tambah foto lain"}
               </span>
             </button>
           </div>

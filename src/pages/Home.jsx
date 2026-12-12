@@ -4,6 +4,7 @@ import DotBand from '../components/DotBand.jsx'
 import Faq from '../components/Faq.jsx'
 import PriceCarousel from '../components/PriceCarousel.jsx'
 import WorkCard from '../components/WorkCard.jsx'
+import { Skeleton } from '../components/LoadingSkeleton.jsx'
 import { useOrder } from '../context/order.js'
 import { works as fallbackWorks } from '../data/works.js'
 import { fetchPortfolios } from '../services/portfolioService.js'
@@ -40,16 +41,48 @@ const heroWaveEdge =
   "C 45 945, 65 975, 78 1020";
 const heroWaveClip = `${heroWaveEdge} L 78 985 L 1000 910 L 1000 -30 Z`;
 
+// 2 kubah awan bulat melengkung ke atas, simetris dengan cekungan di tengah (x = 500)
+const mobileHeroWaveEdge =
+  "M -20 935 " +
+  "C 35 935, 85 948, 120 965 " +
+  "C 175 845, 445 845, 500 965 " +
+  "C 555 845, 825 845, 880 965 " +
+  "C 915 948, 965 935, 1020 935";
+const mobileHeroWaveClip = `M -20 -20 L 1020 -20 L 1020 935 C 965 935, 915 948, 880 965 C 825 845, 555 845, 500 965 C 445 845, 175 845, 120 965 C 85 948, 35 935, -20 935 Z`;
+
 function Hero() {
   return (
-    <section className="relative px-5 pt-20 lg:h-[clamp(620px,67.78vw,878px)] lg:overflow-hidden lg:p-0">
-      {/* Versi Mobile */}
-      <div className="mx-auto aspect-[350/330] w-full max-w-lg overflow-hidden rounded-2xl border-2 border-primary lg:hidden">
+    <section className="relative overflow-hidden lg:h-[clamp(620px,67.78vw,878px)] lg:p-0">
+      {/* Versi Mobile: Foto penuh di atas + tepi awan simetris di bawah */}
+      <div className="relative aspect-[390/335] w-full lg:hidden">
         <img
           src={heroPhoto}
           alt="Korean cake bunga dengan pita pink"
-          className="size-full object-cover"
+          className="size-full object-cover object-center"
+          style={{ clipPath: "url(#mobile-hero-wave-shape)" }}
         />
+        <svg
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          viewBox="0 0 1000 1000"
+          preserveAspectRatio="none"
+          shapeRendering="geometricPrecision"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id="mobile-hero-wave-shape" clipPathUnits="objectBoundingBox">
+              <path d={mobileHeroWaveClip} transform="scale(0.001)" />
+            </clipPath>
+          </defs>
+          <path
+            d={mobileHeroWaveEdge}
+            fill="none"
+            stroke="#7e2f36"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
       </div>
 
       {/* Versi Desktop: Foto bertepi awan + outline halus */}
@@ -84,16 +117,16 @@ function Hero() {
         </svg>
       </div>
 
-      <div className="container-page relative flex h-full flex-col justify-center px-0! pt-5 lg:px-16! lg:pb-12! xl:px-[120px]!">
+      <div className="container-page relative flex h-full flex-col justify-center px-5! pt-2 pb-5 lg:px-16! lg:pt-5! lg:pb-12! xl:px-[120px]!">
         <div className="text-center lg:max-w-[44%] lg:text-left xl:max-w-[564px]">
           <p className="font-bold lg:text-xl lg:leading-8">Rayakan Momen Spesial dengan</p>
-          <h1 className="mt-1 font-display text-[44px] leading-tight sm:text-[50px] lg:mt-3 lg:text-5xl xl:text-[64px] xl:leading-[72px]">
+          <h1 className="mt-1 font-display text-[40px] leading-tight sm:text-[48px] lg:mt-3 lg:text-5xl xl:text-[64px] xl:leading-[72px]">
             Creamy Dreamy Cake
           </h1>
-          <p className="mt-3 lg:mt-6 lg:text-lg lg:font-medium xl:text-xl xl:leading-8">
+          <p className="mt-2.5 text-sm leading-relaxed lg:mt-6 lg:text-lg lg:font-medium xl:text-xl xl:leading-8">
             Custom Korean Cake, Bento Cake, dan Cupcake dengan bahan premium pilihan. Dibuat fresh setiap hari dengan penuh cinta untuk menyempurnakan hari bahagiamu.
           </p>
-          <div className="mt-6 flex flex-col gap-3 lg:mt-7 lg:flex-row lg:gap-6">
+          <div className="mt-4 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-center md:gap-4 lg:mt-7 lg:justify-start lg:gap-6">
             <Link to="/pesan" className="btn-primary">Custom Kue Sekarang</Link>
             <Link to="/galeri" className="btn-secondary">Lihat Karya Kami</Link>
           </div>
@@ -106,6 +139,7 @@ function Hero() {
 export default function Home() {
   const { sponges, flavours } = useOrder()
   const [galleryWorks, setGalleryWorks] = useState(fallbackWorks)
+  const [loadingGallery, setLoadingGallery] = useState(true)
 
   useEffect(() => {
     let isMounted = true
@@ -118,6 +152,8 @@ export default function Home() {
         }
       } catch {
         // tetap gunakan fallbackWorks jika backend tidak aktif
+      } finally {
+        if (isMounted) setLoadingGallery(false)
       }
     }
 
@@ -146,6 +182,13 @@ export default function Home() {
           <h2 className="font-display text-[40px] leading-tight md:text-5xl">Setiap Kue Punya Cerita</h2>
           <p className="mx-auto max-w-[699px] md:text-xl md:leading-8 md:font-medium">Dibuat khusus sesuai momen dan keinginan pemesannya. Lihat sebagian karya kami dan temukan inspirasi untuk perayaanmu.</p>
         </div>
+        {loadingGallery ? (
+          <div role="status" aria-label="Memuat karya galeri" className="container-page mt-8 flex gap-3 overflow-hidden md:gap-4">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-[240px] w-[calc((100vw-3rem)/2)] max-w-[288px] shrink-0" />
+            ))}
+          </div>
+        ) : (
         <div className="story-marquee relative -my-4 mt-8 w-full overflow-hidden py-4 md:mt-10">
           <div className="story-marquee-track">
             {[0, 1].map((copy) => (
@@ -163,6 +206,7 @@ export default function Home() {
             ))}
           </div>
         </div>
+        )}
         <div className="container-page mt-8">
           <Link to="/galeri" className="btn-primary max-w-full">Lihat Semua Karya <span aria-hidden="true">→</span></Link>
         </div>

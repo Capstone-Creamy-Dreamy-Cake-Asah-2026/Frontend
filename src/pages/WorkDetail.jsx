@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import DotBand from '../components/DotBand.jsx'
 import PageShell from '../components/PageShell.jsx'
 import WorkCard from '../components/WorkCard.jsx'
+import { SkeletonDetail } from '../components/LoadingSkeleton.jsx'
 import { fetchPortfolioById, fetchPortfolios } from '../services/portfolioService.js'
 import { rupiah } from '../data/format.js'
 
@@ -52,7 +53,7 @@ export default function WorkDetail() {
   if (loading) {
     return (
       <PageShell crumbs={[['Galeri Karya', '/galeri'], ['Memuat...']]}>
-        <p className="panel text-center">Memuat detail karya...</p>
+        <SkeletonDetail />
       </PageShell>
     )
   }
@@ -78,7 +79,9 @@ export default function WorkDetail() {
     ['Rasa', work.flavour],
   ]
 
-  const galleryThumbs = work.images?.length ? work.images : [work.image]
+  const galleryThumbs = work.images?.length
+    ? work.images.slice(1, 5)
+    : []
 
   return (
     <>

@@ -4,6 +4,7 @@ import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
+import { SkeletonOrderSummary } from '../components/LoadingSkeleton.jsx'
 import { createMidtransPayment, fetchOrderByCode } from '../services/orderService.js'
 import {
   getOrderSteps,
@@ -142,9 +143,7 @@ export default function Track() {
           </form>
 
           {id && loadingOrder && (
-            <section data-pop style={{ '--pop-delay': '120ms' }} className="panel" role="status">
-              <p className="text-sm text-accent">Mencari data pesanan #{normalizedId}...</p>
-            </section>
+            <SkeletonOrderSummary />
           )}
 
           {id && !loadingOrder && hasRecord && (

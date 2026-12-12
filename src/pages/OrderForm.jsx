@@ -3,22 +3,19 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { PriceRowContent } from '../components/PriceCard.jsx'
+import { SkeletonOrderForm } from '../components/LoadingSkeleton.jsx'
 import { useOrder } from '../context/order.js'
 import { rupiah } from '../data/format.js'
 import { submitOrderToBackend } from '../services/orderService.js'
 
-function Radio({ name, label, extra, checked, onChange }) {
+function Radio({ name, label, extra, checked, onChange, required = false, highlightRequired = false }) {
   return (
-    <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 transition-colors ${checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="size-[18px] accent-primary" />
+    <label className={`flex cursor-pointer items-center gap-3 rounded-full border px-4 py-3 transition-colors ${highlightRequired ? 'border-red-600' : checked ? 'border-primary bg-surface' : 'border-blush bg-white'}`}>
+      <input type="radio" name={name} checked={checked} onChange={onChange} required={required} className="size-[18px] accent-primary" />
       <span className="flex-1">{label}</span>
       {extra ? <b className="text-xs text-accent">+{rupiah(extra)}</b> : null}
     </label>
   )
-}
-
-function RequiredMark() {
-  return <span aria-hidden="true" className="ml-1 font-bold text-accent">*</span>
 }
 
 function OptionalTag() {
@@ -50,11 +47,11 @@ function Field({ label, Tag = 'input', className = '', required = false, optiona
     <label className={`block ${className}`}>
       <span className="mb-2 block font-bold">
         {label}
-        {required && <RequiredMark />}
         {optional && <OptionalTag />}
       </span>
       {createElement(Tag, {
-        className: 'field disabled:cursor-not-allowed disabled:bg-black/5',
+        className: `field disabled:cursor-not-allowed disabled:bg-black/5 ${required ? 'border-red-600 focus:ring-red-600' : ''}`,
+        required,
         ...props,
       })}
     </label>
@@ -138,6 +135,7 @@ export default function OrderForm() {
     resetOrder,
     itemSummaries,
     products,
+    loadingCatalog,
     product,
     size,
     sponges,
@@ -149,6 +147,7 @@ export default function OrderForm() {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const fileInputRef = useRef(null)
+  const formRef = useRef(null)
   const importedImageRef = useRef(new Set())
   const [filesByUid, setFilesByUid] = useState({})
   const [fileError, setFileError] = useState('')
@@ -220,6 +219,17 @@ export default function OrderForm() {
   const submit = async (e) => {
     e.preventDefault()
     if (submitting) return
+
+    const form = formRef.current
+    if (form && !form.checkValidity()) {
+      const invalidControl = form.querySelector(':invalid')
+      if (invalidControl) {
+        invalidControl.focus({ preventScroll: true })
+        invalidControl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+      return
+    }
+
     setSubmitting(true)
     setSubmitError('')
 
@@ -330,7 +340,10 @@ export default function OrderForm() {
         <OrderSteps current={2} variant="mobile" />
       </div>
 
-      <form onSubmit={submit} className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
+      {loadingCatalog ? (
+        <SkeletonOrderForm />
+      ) : (
+      <form ref={formRef} onSubmit={submit} noValidate className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           {/* Bar Navigasi Tab Kue yang Dipesan */}
           <div className="panel space-y-3">
@@ -426,10 +439,10 @@ export default function OrderForm() {
 
               <fieldset>
                 <legend className="mb-2 font-bold">
-                  Base sponge <RequiredMark />
+                  Base sponge
                 </legend>
                 <div className="grid gap-2 md:grid-cols-2">
-                  {sponges.map((s) => (
+                  {sponges.map((s, index) => (
                     <Radio
                       key={s.name}
                       name={`sponge-${activeUid}`}
@@ -437,6 +450,8 @@ export default function OrderForm() {
                       extra={s.extra}
                       checked={order.sponge === s.name}
                       onChange={() => updateItemAt(activeIndex, { sponge: s.name })}
+                      required={index === 0}
+                      highlightRequired
                     />
                   ))}
                 </div>
@@ -444,10 +459,10 @@ export default function OrderForm() {
 
               <fieldset>
                 <legend className="mb-2 font-bold">
-                  Rasa kue / Cake Flavour <RequiredMark />
+                  Rasa kue / Cake Flavour
                 </legend>
                 <div className="grid gap-2 md:grid-cols-2">
-                  {flavours.map((f) => (
+                  {flavours.map((f, index) => (
                     <Radio
                       key={f.name}
                       name={`flavour-${activeUid}`}
@@ -455,6 +470,8 @@ export default function OrderForm() {
                       extra={f.extra}
                       checked={order.flavour === f.name}
                       onChange={() => updateItemAt(activeIndex, { flavour: f.name })}
+                      required={index === 0}
+                      highlightRequired
                     />
                   ))}
                 </div>
@@ -469,16 +486,18 @@ export default function OrderForm() {
                 <Field label="Tema" optional placeholder="Vintage Retro" {...bindActiveItem('theme')} />
                 <fieldset>
                   <legend className="mb-2 font-bold">
-                    Warna <RequiredMark />
+                    Warna
                   </legend>
                   <div className="grid grid-cols-2 gap-2">
-                    {['Cerah', 'Gelap'].map((c) => (
+                    {['Cerah', 'Gelap'].map((c, index) => (
                       <Radio
                         key={c}
                         name={`color-${activeUid}`}
                         label={c}
                         checked={order.color === c}
                         onChange={() => updateItemAt(activeIndex, { color: c })}
+                        required={index === 0}
+                        highlightRequired
                       />
                     ))}
                   </div>
@@ -568,16 +587,18 @@ export default function OrderForm() {
               </div>
               <fieldset>
                 <legend className="mb-2 font-bold">
-                  Metode penerimaan <RequiredMark />
+                  Metode penerimaan
                 </legend>
                 <div className="grid gap-2 md:grid-cols-2">
-                  {['Ambil Sendiri', 'Kurir'].map((m) => (
+                  {['Ambil Sendiri', 'Kurir'].map((m, index) => (
                     <Radio
                       key={m}
                       name="method"
                       label={m}
                       checked={order.method === m}
                       onChange={() => update({ method: m, address: m === 'Kurir' ? order.address : '' })}
+                      required={index === 0}
+                      highlightRequired
                     />
                   ))}
                 </div>
@@ -647,9 +668,9 @@ export default function OrderForm() {
 
           <div data-pop style={{ '--pop-delay': '250ms' }} className="panel space-y-4">
             <label className="flex cursor-pointer items-start gap-2 text-xs">
-              <input type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-primary" />
+              <input type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-red-600" />
               <span>
-                Dengan mengirim, saya menyetujui syarat pemesanan. <RequiredMark />
+                Dengan mengirim, saya menyetujui syarat pemesanan.
               </span>
             </label>
             {submitError && (
@@ -663,6 +684,7 @@ export default function OrderForm() {
           </div>
         </aside>
       </form>
+      )}
     </PageShell>
   )
 }

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
+import { SkeletonOrderSummary } from '../components/LoadingSkeleton.jsx'
 import { useOrder } from '../context/order.js'
 import { rupiah } from '../data/format.js'
 import { createMidtransPayment, fetchOrderByCode } from '../services/orderService.js'
@@ -14,6 +15,7 @@ export default function Payment() {
   const location = useLocation()
   const { id: paymentOrderId } = useParams()
   const [record, setRecord] = useState(() => location.state?.record || null)
+  const [loadedCode, setLoadedCode] = useState('')
   const [paying, setPaying] = useState(false)
   const [payError, setPayError] = useState('')
 
@@ -27,6 +29,9 @@ export default function Payment() {
         if (isMounted && data) setRecord(data)
       })
       .catch(() => {})
+      .finally(() => {
+        if (isMounted) setLoadedCode(orderCode)
+      })
 
     return () => {
       isMounted = false
@@ -37,6 +42,7 @@ export default function Payment() {
   const extra = record ? record.extra : 0
   const orderUuid = paymentOrderId || record?.uuid || order.uuid
   const orderCode = record?.id || order.id
+  const loadingRecord = Boolean(orderCode) && loadedCode !== orderCode
 
   const handleMidtransPay = async () => {
     if (!orderUuid) {
@@ -88,6 +94,9 @@ export default function Payment() {
       <div data-pop style={{ '--pop-delay': '70ms' }} className="mb-4 lg:hidden">
         <OrderSteps current={4} variant="mobile" />
       </div>
+      {loadingRecord ? (
+        <SkeletonOrderSummary />
+      ) : (
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           <div data-pop style={{ '--pop-delay': '90ms' }} className="rounded-2xl border border-primary bg-blush p-4">
@@ -130,6 +139,7 @@ export default function Payment() {
           </section>
         </aside>
       </div>
+      )}
     </PageShell>
   )
 }

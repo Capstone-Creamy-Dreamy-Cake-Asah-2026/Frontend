@@ -4,6 +4,7 @@ import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
+import { SkeletonOrderSummary } from '../components/LoadingSkeleton.jsx'
 import { useOrder } from '../context/order.js'
 import {
   fetchOrderByCode,
@@ -85,10 +86,7 @@ export default function Confirmation() {
         crumbs={[['Pesanan saya', '/lacak'], [normalizedId ? `#${normalizedId}` : 'Memuat']]}
         title="Memuat Detail Pesanan..."
       >
-        <section className="panel animate-pulse space-y-3">
-          <div className="h-6 w-1/3 rounded bg-soft" />
-          <div className="h-4 w-2/3 rounded bg-soft" />
-        </section>
+        <SkeletonOrderSummary />
       </PageShell>
     )
   }
