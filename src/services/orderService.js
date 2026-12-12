@@ -224,3 +224,10 @@ export async function createMidtransPayment(orderUuid) {
   const res = await api.post(`/orders/${encodeURIComponent(orderUuid)}/payments`);
   return res.data?.data; // { snapToken, redirectUrl }
 }
+
+export async function refreshMidtransPaymentStatus(orderUuid) {
+  const res = await api.post(
+    `/orders/${encodeURIComponent(orderUuid)}/payments/refresh`,
+  );
+  return res.data?.data;
+}

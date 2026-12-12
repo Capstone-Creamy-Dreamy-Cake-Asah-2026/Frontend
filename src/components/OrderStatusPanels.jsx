@@ -51,7 +51,7 @@ export function PaidPaymentCard({ total }) {
   )
 }
 
-export function OrderStatusCard({ record, onPay }) {
+export function OrderStatusCard({ record, onPay, paying = false, payError = '' }) {
   if (record.status === 'waiting') {
     return (
       <section data-pop style={{ '--pop-delay': '200ms' }} className="panel">
@@ -78,8 +78,14 @@ export function OrderStatusCard({ record, onPay }) {
           </p>
         </div>
 
-        <button type="button" className="btn-primary w-full" onClick={onPay}>
-          Lanjutkan pembayaran
+        {payError && (
+          <p role="alert" className="rounded-lg border border-accent bg-soft p-2.5 text-xs font-semibold text-accent">
+            {payError}
+          </p>
+        )}
+
+        <button type="button" className="btn-primary w-full disabled:opacity-60" disabled={paying} onClick={onPay}>
+          {paying ? 'Menyiapkan Pembayaran...' : 'Lanjutkan pembayaran'}
         </button>
       </section>
     )

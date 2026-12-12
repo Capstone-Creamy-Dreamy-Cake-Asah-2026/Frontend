@@ -106,10 +106,8 @@ export default function AdminDashboard({
       }
     }
 
-    // Load pertama kali
     loadAdminDashboard(false);
 
-    // Auto-refresh setiap 15 detik (hanya jika tab sedang aktif)
     const intervalId = setInterval(() => {
       if (!document.hidden) {
         loadAdminDashboard(true);
@@ -200,9 +198,9 @@ export default function AdminDashboard({
   const mappedFavoriteCakes = useMemo(() => {
     const favorites = dashboardData?.analytics?.favoriteCakes ?? [];
     const chipClasses = [
-      "bg-[#7A2D33] text-white", // Cocok dengan irisan 1
-      "bg-[#D9535E] text-white", // Cocok dengan irisan 2
-      "bg-[#FCE7E8] text-[#7A2D33]", // Cocok dengan irisan 3
+      "bg-[#7A2D33] text-white",
+      "bg-[#D9535E] text-white",
+      "bg-[#FCE7E8] text-[#7A2D33]",
     ];
 
     return favorites.map((item, idx) => ({
@@ -334,6 +332,7 @@ export default function AdminDashboard({
               title="Pesanan terbaru"
               orders={mappedRecentOrders}
               onViewOrder={(order) => onNavigate?.("detail-pesanan", order)}
+              onViewAll={() => onNavigate?.("pesanan")}
             />
             <ReminderPanel title="Pengingat" items={mappedReminders} />
           </div>

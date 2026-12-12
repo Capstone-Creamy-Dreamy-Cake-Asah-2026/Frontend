@@ -1,33 +1,29 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
-import { useOrder } from '../context/order.js'
-import { demoTrackOrders } from '../data/trackOrders.js'
-import { fetchOrderByCode } from '../services/orderService.js'
+import { createMidtransPayment, fetchOrderByCode } from '../services/orderService.js'
 import {
-  getCurrentOrderRecord,
   getOrderSteps,
   getSummaryRows,
   normalizeOrderId,
-  resolveOrderRecord,
   statusDetails,
 } from '../utils/orderStatus.js'
 
 export default function Track() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
-  const [demoOverrides, setDemoOverrides] = useState({})
   const [apiState, setApiState] = useState({ code: '', record: null })
+  const [paying, setPaying] = useState(false)
+  const [payError, setPayError] = useState('')
+  const paymentInProgress = useRef(false)
 
   const normalizedId = normalizeOrderId(id ?? '')
-  const isDemoId = Boolean(normalizedId && demoTrackOrders[normalizedId])
 
   useEffect(() => {
-    if (!normalizedId || isDemoId) return
+    if (!normalizedId) return
 
     let isMounted = true
 
@@ -47,21 +43,10 @@ export default function Track() {
     return () => {
       isMounted = false
     }
-  }, [normalizedId, isDemoId])
+  }, [normalizedId])
 
-  const loadingOrder = Boolean(normalizedId && !isDemoId && apiState.code !== normalizedId)
-  const apiRecord = !isDemoId && apiState.code === normalizedId ? apiState.record : null
-
-  const currentOrder = getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra)
-  const fallbackResolved = resolveOrderRecord(
-    normalizedId,
-    currentOrder,
-    demoTrackOrders,
-    demoOverrides[normalizedId],
-  )
-
-  const record = apiRecord ?? fallbackResolved.record
-  const isContextOrder = !apiRecord && fallbackResolved.isContextOrder
+  const loadingOrder = Boolean(normalizedId && apiState.code !== normalizedId)
+  const record = apiState.code === normalizedId ? apiState.record : null
 
   const status = record ? statusDetails[record.status] : null
   const hasRecord = Boolean(record && status)
@@ -75,19 +60,46 @@ export default function Track() {
     if (orderId) navigate(`/lacak/${encodeURIComponent(orderId)}`)
   }
 
-  const handlePay = () => {
-    if (apiRecord) {
-      navigate(`/pembayaran/${encodeURIComponent(apiRecord.id)}`)
-      return
+  const handlePay = async () => {
+    if (!record?.uuid || paymentInProgress.current) return
+
+    paymentInProgress.current = true
+    setPaying(true)
+    setPayError('')
+
+    try {
+      const paymentData = await createMidtransPayment(record.uuid)
+      const { snapToken, redirectUrl } = paymentData || {}
+
+      if (window.snap && snapToken) {
+        window.snap.pay(snapToken, {
+          onSuccess: () => navigate(`/pesan/${encodeURIComponent(record.id)}`),
+          onPending: () => navigate(`/pesan/${encodeURIComponent(record.id)}`),
+          onError: () => {
+            setPayError('Pembayaran gagal diproses oleh Midtrans. Silakan coba lagi.')
+            paymentInProgress.current = false
+            setPaying(false)
+          },
+          onClose: () => {
+            paymentInProgress.current = false
+            setPaying(false)
+          },
+        })
+        return
+      }
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl
+        return
+      }
+
+      throw new Error('Token pembayaran Midtrans tidak diterima dari server.')
+    } catch (err) {
+      console.error('Gagal membuat transaksi pembayaran:', err)
+      setPayError(err.response?.data?.message || err.message || 'Gagal memulai pembayaran Midtrans.')
+      paymentInProgress.current = false
+      setPaying(false)
     }
-    if (isContextOrder) {
-      update({ status: 'paid' })
-      return
-    }
-    setDemoOverrides((prev) => ({
-      ...prev,
-      [normalizedId]: { ...prev[normalizedId], status: 'paid' },
-    }))
   }
 
   return (
@@ -126,29 +138,6 @@ export default function Track() {
                 className="min-w-0 flex-1 rounded-full bg-surface px-5 py-3 outline-none focus:ring-2 focus:ring-accent"
               />
               <button type="submit" className="btn-primary sm:w-48">Lacak pesanan</button>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-accent">
-              <span>Demo:</span>
-              {[
-                ['C-12345', 'menunggu konfirmasi'],
-                ['C-WAITING-001', 'menunggu bayar'],
-                ['C-PROCESS-001', 'diproses'],
-                ['C-READY-001', 'siap'],
-                ['C-SHIPPED-001', 'dikirim'],
-                ['C-DONE-001', 'sudah diterima'],
-              ].map(([demoId, label]) => (
-                <Link
-                  key={demoId}
-                  to={`/lacak/${demoId}`}
-                  className={`rounded-full border px-2.5 py-0.5 font-semibold transition-colors ${
-                    normalizedId === demoId
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-blush bg-soft text-primary hover:border-primary'
-                  }`}
-                >
-                  {demoId} ({label})
-                </Link>
-              ))}
             </div>
           </form>
 
@@ -195,7 +184,7 @@ export default function Track() {
           </div>
 
           {id && !loadingOrder && hasRecord && (
-            <OrderStatusCard record={record} onPay={handlePay} />
+            <OrderStatusCard record={record} onPay={handlePay} paying={paying} payError={payError} />
           )}
 
           <OrderHelpCard />

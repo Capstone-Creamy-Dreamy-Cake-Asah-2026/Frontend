@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import { OrderHelpCard, OrderStatusBanner, OrderStatusCard } from '../components/OrderStatusPanels.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import PageShell from '../components/PageShell.jsx'
 import { useOrder } from '../context/order.js'
-import { demoTrackOrders } from '../data/trackOrders.js'
-import { fetchOrderByCode } from '../services/orderService.js'
+import {
+  fetchOrderByCode,
+  refreshMidtransPaymentStatus,
+} from '../services/orderService.js'
 import {
   EXTRA,
   getCurrentOrderRecord,
   getOrderSteps,
   getSummaryRows,
   normalizeOrderId,
-  resolveOrderRecord,
   statusDetails,
 } from '../utils/orderStatus.js'
 
@@ -22,11 +23,6 @@ export default function Confirmation() {
   const navigate = useNavigate()
   const { order, update, estimate, size, spongeExtra, flavourExtra } = useOrder()
   const [apiState, setApiState] = useState({ code: '', record: null })
-  const [searchParams] = useSearchParams()
-
-  const isMidtransSettled =
-    searchParams.get('transaction_status') === 'settlement' ||
-    searchParams.get('transaction_status') === 'capture'
 
   const normalizedId = normalizeOrderId(id ?? order.id ?? '')
 
@@ -37,7 +33,15 @@ export default function Confirmation() {
 
     async function loadOrder() {
       try {
-        const fetched = await fetchOrderByCode(normalizedId)
+        let fetched = await fetchOrderByCode(normalizedId)
+        if (fetched?.status === 'confirmed' && fetched.uuid) {
+          try {
+            await refreshMidtransPaymentStatus(fetched.uuid)
+            fetched = (await fetchOrderByCode(normalizedId)) || fetched
+          } catch (error) {
+            console.error('Gagal memperbarui status pembayaran:', error)
+          }
+        }
         if (!isMounted) return
         setApiState({ code: normalizedId, record: fetched ?? null })
         if (fetched && order.id && normalizeOrderId(order.id) === normalizedId) {
@@ -61,12 +65,9 @@ export default function Confirmation() {
   const apiRecord = apiState.code === normalizedId ? apiState.record : null
 
   const currentOrder = getCurrentOrderRecord(order, estimate, size, spongeExtra, flavourExtra)
-  const fallbackResolved = resolveOrderRecord(normalizedId, currentOrder, demoTrackOrders, null)
-  const baseRecord = apiRecord ?? fallbackResolved.record
-  const record =
-    baseRecord && isMidtransSettled
-      ? { ...baseRecord, status: 'paid', paymentStatus: 'Lunas' }
-      : baseRecord
+  const baseRecord =
+    apiRecord ?? (currentOrder?.id === normalizedId ? currentOrder : null)
+  const record = baseRecord
 
   const status = record ? statusDetails[record.status] : null
   const hasRecord = Boolean(record && status)

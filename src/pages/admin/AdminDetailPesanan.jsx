@@ -131,6 +131,7 @@ function mapRawOrderToDetail(raw) {
   );
 
   let itemsAndOptionsTotal = 0;
+  const cakeGroups = [];
   const cakeChildren = items.map((it, idx) => {
     const opts = Array.isArray(it.options) ? it.options : [];
     const spongeOpt = opts.find((o) =>
@@ -160,10 +161,29 @@ function mapRawOrderToDetail(raw) {
       .filter((v) => v && String(v).trim() && String(v).trim() !== "-")
       .join("/");
 
-    const itemRefUrls = String(it.reference_image_url || "")
+    const itemSeenUrls = new Set();
+    const itemReferences = String(it.reference_image_url || "")
       .split(",")
       .map((u) => resolveAttachmentUrl(u))
-      .filter(Boolean);
+      .filter((src) => {
+        if (!src || itemSeenUrls.has(src)) return false;
+        itemSeenUrls.add(src);
+        return true;
+      })
+      .map((src, referenceIndex) => ({
+        id: `cake-${idx}-ref-${referenceIndex}`,
+        fileName: extractFileName(src, referenceIndex),
+        src,
+        alt: `Referensi kue ${idx + 1}, gambar ${referenceIndex + 1}`,
+      }));
+
+    cakeGroups.push({
+      id: `cake-${idx}`,
+      title: `Kue #${idx + 1}`,
+      cakeName: cakeDisplay,
+      references: itemReferences,
+    });
+
     const itemNote =
       it.note && String(it.note).trim() && String(it.note).trim() !== "-"
         ? String(it.note).trim()
@@ -195,15 +215,15 @@ function mapRawOrderToDetail(raw) {
       },
     ];
 
-    if (itemRefUrls.length > 0) {
+    if (itemReferences.length > 0) {
       children.push({
         key: `cake-${idx}-reference`,
         label: "Referensi Desain",
         value:
-          itemRefUrls.length === 1
-            ? extractFileName(itemRefUrls[0], idx)
-            : `${itemRefUrls.length} foto referensi`,
-        href: itemRefUrls[0],
+          itemReferences.length === 1
+            ? itemReferences[0].fileName
+            : `${itemReferences.length} foto referensi`,
+        href: itemReferences[0].src,
         isReferenceLink: true,
       });
     }
@@ -302,6 +322,7 @@ function mapRawOrderToDetail(raw) {
     mobileEstimate: formatRp(itemsAndOptionsTotal),
     priceSent: raw.order_status !== "pending_confirmation",
     references,
+    cakeGroups,
     invoiceRows,
   };
 }
@@ -493,10 +514,12 @@ export default function AdminDetailPesanan({
           </div>
         </div>
 
-        <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:mt-[54px] lg:items-center lg:text-xl lg:leading-[1.45]">
-          <p>ID Pesanan</p>
-          <p>{loading ? "Memuat..." : detail?.id || "-"}</p>
-        </div>
+        {!detail && loading && (
+          <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:mt-[54px] lg:items-center lg:text-xl lg:leading-[1.45]">
+            <p>ID Pesanan</p>
+            <p>Memuat...</p>
+          </div>
+        )}
 
         {errorMsg && !loading ? (
           <div className="mt-4">
@@ -506,21 +529,28 @@ export default function AdminDetailPesanan({
 
         {detail && (
           <div
-            className={`admin-stagger grid min-w-0 items-start gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] transition-opacity ${
+            className={`admin-stagger grid min-w-0 items-start gap-4 lg:mt-[54px] lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] transition-opacity ${
               loading ? "opacity-70" : "opacity-100"
             }`}
           >
             <div className="flex min-w-0 flex-col gap-4">
+              <div className="flex items-start justify-between gap-4 rounded-2xl bg-primary p-4 text-lg font-bold leading-[normal] text-white lg:items-center lg:text-xl lg:leading-[1.45]">
+                <p>ID Pesanan</p>
+                <p>{loading ? "Memuat..." : detail?.id || "-"}</p>
+              </div>
               <OrderInvoice
                 rows={detail.invoiceRows}
                 estimate={detail.estimate}
                 mobileEstimate={detail.mobileEstimate}
                 referenceHref={detail.references[0]?.src}
               />
-              <ReferenceGallery references={detail.references} />
+              <ReferenceGallery cakeGroups={detail.cakeGroups} />
             </div>
 
-            <div className="flex min-w-0 flex-col gap-4">
+            <aside
+              aria-label="Pengelolaan pesanan"
+              className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4"
+            >
               <PriceConfirmationCard
                 basePrice={basePrice}
                 extraFee={extraFee}
@@ -542,7 +572,7 @@ export default function AdminDetailPesanan({
                     : "Perubahan status aktif setelah pembayaran terkonfirmasi."}
                 </Notice>
               )}
-            </div>
+            </aside>
           </div>
         )}
 

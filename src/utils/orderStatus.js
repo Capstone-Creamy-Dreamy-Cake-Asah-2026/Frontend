@@ -55,33 +55,6 @@ export const normalizeOrderId = (value) => value.replace(/^#/, '').trim().toUppe
 
 export const normalizeStatus = (status) => STATUS_ALIASES[status] ?? status
 
-export function resolveOrderRecord(normalizedId, currentOrder, demoOrders, override) {
-  if (!normalizedId) return { record: null, isContextOrder: false }
-
-  const isContextOrder = currentOrder?.id === normalizedId
-  const baseRecord = isContextOrder ? currentOrder : (demoOrders[normalizedId] ?? null)
-  if (!baseRecord) return { record: null, isContextOrder }
-  if (!override) return { record: baseRecord, isContextOrder }
-
-  const mergedStatus = normalizeStatus(override.status ?? baseRecord.status)
-  const paymentCode = override.paymentCode
-    ?? baseRecord.paymentCode
-    ?? (baseRecord.paymentMethod === 'QRIS' ? 'qris' : 'va')
-  const paymentIsComplete = ['paid', 'ready', 'shipped', 'completed'].includes(mergedStatus)
-
-  return {
-    isContextOrder,
-    record: {
-      ...baseRecord,
-      ...override,
-      status: mergedStatus,
-      paymentCode,
-      paymentMethod: paymentCode === 'qris' ? 'QRIS' : 'Virtual Account',
-      paymentStatus: paymentIsComplete ? 'Lunas' : mergedStatus === 'waiting' ? 'Belum tersedia' : 'Belum dibayar',
-    },
-  }
-}
-
 export const formatOrderDate = (date) => (date
   ? new Date(`${date}T00:00`).toLocaleDateString('id-ID', {
       day: 'numeric',
