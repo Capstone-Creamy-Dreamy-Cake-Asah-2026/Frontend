@@ -33,7 +33,7 @@ export default function ProductionStatusCard({
         onChange={handleDraftChange}
         disabled={disabled}
         wrapperClassName="w-full"
-        buttonClassName={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-full border border-primary px-4 py-3 text-sm font-bold text-[#4a1b22] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70 lg:px-5 lg:py-2.5 lg:text-base ${STATUS_CLASS[draft]}`}
+        buttonClassName={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-full border border-primary px-4 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70 lg:px-5 lg:py-2.5 lg:text-base ${STATUS_CLASS[draft] ?? "bg-surface text-[#4a1b22]"}`}
         renderIcon={(open) => (
           <svg
             aria-hidden="true"
@@ -43,7 +43,7 @@ export default function ProductionStatusCard({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={`size-4 shrink-0 text-[#4a1b22] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            className={`size-4 shrink-0 text-current transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           >
             <path d="M5 7.5L10 12.5L15 7.5" />
           </svg>

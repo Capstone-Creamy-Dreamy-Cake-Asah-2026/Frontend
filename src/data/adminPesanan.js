@@ -2,6 +2,19 @@ export const PAGE_SIZE = 7;
 export const MOBILE_PAGE_SIZE = 6;
 export const TOTAL_ORDERS = 50;
 
+export const statusSortOptions = [
+  { label: 'Semua status', value: 'all' },
+  { label: 'Urutkan: Awal → Selesai', value: 'sort_asc' },
+  { label: 'Urutkan: Selesai → Awal', value: 'sort_desc' },
+  { label: 'Menunggu konfirmasi', value: 'konfirmasi' },
+  { label: 'Menunggu bayar', value: 'bayar' },
+  { label: 'Diproses', value: 'produksi' },
+  { label: 'Siap', value: 'siap' },
+  { label: 'Dikirim', value: 'dikirim' },
+  { label: 'Sudah diterima', value: 'selesai' },
+  { label: 'Dibatalkan', value: 'batal' },
+];
+
 export const orderStats = [
   { id: 'semua', title: 'Semua', value: '50', tone: 'accent' },
   { id: 'konfirmasi', title: 'Perlu konfirmasi', value: '3', tone: 'primary' },

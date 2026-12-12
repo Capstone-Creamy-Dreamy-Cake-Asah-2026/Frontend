@@ -8,7 +8,7 @@ const SIZE = {
 export default function StatusChip({ status, size = 'sm' }) {
   return (
     <span
-      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary font-bold text-[#4a1b22] ${SIZE[size]} ${STATUS_CLASS[status]}`}
+      className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border border-primary font-bold ${SIZE[size]} ${STATUS_CLASS[status] ?? 'bg-surface text-[#4a1b22]'}`}
     >
       {STATUS_LABELS[status]}
     </span>

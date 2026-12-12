@@ -8,15 +8,21 @@ import SearchInput from "../../components/admin/SearchInput";
 import StatCard from "../../components/admin/StatCard";
 import { matchesCakeTypeFilter } from "../../utils/cakeType";
 import { rangeOptions, cakeTypeOptions } from "../../data/adminDashboard";
-import { MOBILE_PAGE_SIZE, PAGE_SIZE } from "../../data/adminPesanan";
+import {
+  MOBILE_PAGE_SIZE,
+  PAGE_SIZE,
+  statusSortOptions,
+} from "../../data/adminPesanan";
+import {
+  STATUS_LABELS,
+  STATUS_SORT_ORDER,
+} from "../../components/admin/statusLabels";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
 import {
   getAdminOrders,
   getOrderStatusCounts,
 } from "../../services/adminPesanan";
 import exportOrdersCsv from "../../utils/exportOrdersCsv";
-
-const filterClass = "min-w-0 flex-1 lg:w-full";
 
 const orderStatusMap = {
   pending_confirmation: "konfirmasi",
@@ -64,6 +70,7 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [range, setRange] = useState(rangeOptions[0]);
   const [cakeType, setCakeType] = useState(cakeTypeOptions[0]);
+  const [statusFilter, setStatusFilter] = useState(statusSortOptions[0].value);
   const [page, setPage] = useState(1);
   const [rawOrders, setRawOrders] = useState([]);
   const [statusCounts, setStatusCounts] = useState(null);
@@ -183,11 +190,13 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
     //   !rawCake || String(rawCake).toLowerCase().includes("semua");
 
     const filtered = mappedOrders.filter((item) => {
+      const statusLabel = (STATUS_LABELS[item.status] || "").toLowerCase();
       const matchQuery =
         !q ||
         String(item.id).toLowerCase().includes(q) ||
         String(item.name).toLowerCase().includes(q) ||
-        String(item.cake).toLowerCase().includes(q);
+        String(item.cake).toLowerCase().includes(q) ||
+        statusLabel.includes(q);
 
       const matchRange =
         !cutoffTime ||
@@ -196,15 +205,54 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
 
       const matchCake = matchesCakeTypeFilter(item.cake, cakeType);
 
-      return matchQuery && matchRange && matchCake;
+      const matchStatus =
+        !statusFilter ||
+        ["all", "sort_asc", "sort_desc"].includes(statusFilter) ||
+        item.status === statusFilter;
+
+      return matchQuery && matchRange && matchCake && matchStatus;
     });
+
+    const sorted =
+      statusFilter === "sort_asc"
+        ? [...filtered].sort(
+            (a, b) =>
+              (STATUS_SORT_ORDER[a.status] ?? 99) -
+              (STATUS_SORT_ORDER[b.status] ?? 99),
+          )
+        : statusFilter === "sort_desc"
+          ? [...filtered].sort(
+              (a, b) =>
+                (STATUS_SORT_ORDER[b.status] ?? 0) -
+                (STATUS_SORT_ORDER[a.status] ?? 0),
+            )
+          : filtered;
 
     const startIdx = (page - 1) * pageSize;
     return {
-      visibleOrders: filtered.slice(startIdx, startIdx + pageSize),
-      totalCount: filtered.length,
+      visibleOrders: sorted.slice(startIdx, startIdx + pageSize),
+      totalCount: sorted.length,
     };
-  }, [mappedOrders, debouncedQuery, range, cakeType, page, pageSize]);
+  }, [
+    mappedOrders,
+    debouncedQuery,
+    range,
+    cakeType,
+    statusFilter,
+    page,
+    pageSize,
+  ]);
+
+  const handleToggleStatusSort = () => {
+    setStatusFilter((prev) =>
+      prev === "sort_asc"
+        ? "sort_desc"
+        : prev === "sort_desc"
+          ? "all"
+          : "sort_asc",
+    );
+    setPage(1);
+  };
 
   const computedOrderStats = useMemo(() => {
     const counts = statusCounts ?? {
@@ -305,7 +353,7 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
         </section>
 
         <section className="flex flex-col gap-4 lg:mt-4 lg:rounded-2xl lg:bg-accent lg:p-4">
-          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+          <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(260px,1fr)_minmax(0,1.5fr)]">
             <SearchInput
               label="Cari pesanan"
               placeholder="Cari nomor pesanan, nama, atau tema..."
@@ -313,7 +361,7 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
               value={query}
               onChange={setQuery}
             />
-            <div className="flex gap-2 lg:grid lg:grid-cols-2 lg:gap-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-4">
               <FilterSelect
                 label="rentangWaktu"
                 value={range}
@@ -322,7 +370,7 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
                   setRange(val);
                   setPage(1);
                 }}
-                className={filterClass}
+                className="w-full min-w-0"
               />
               <FilterSelect
                 label="jenisKue"
@@ -332,7 +380,17 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
                   setCakeType(val);
                   setPage(1);
                 }}
-                className={filterClass}
+                className="w-full min-w-0"
+              />
+              <FilterSelect
+                label="statusPesanan"
+                value={statusFilter}
+                options={statusSortOptions}
+                onChange={(val) => {
+                  setStatusFilter(val);
+                  setPage(1);
+                }}
+                className="col-span-2 w-full min-w-0 sm:col-span-1"
               />
             </div>
           </div>
@@ -344,6 +402,14 @@ export default function AdminPesanan({ onNavigate, onLogout, animateSidebar }) {
           >
             <OrdersTable
               orders={visibleOrders}
+              statusSort={
+                statusFilter === "sort_asc"
+                  ? "asc"
+                  : statusFilter === "sort_desc"
+                    ? "desc"
+                    : "none"
+              }
+              onToggleStatusSort={handleToggleStatusSort}
               onViewOrder={(orderId) => onNavigate?.("detail-pesanan", orderId)}
             />
             <Pagination
