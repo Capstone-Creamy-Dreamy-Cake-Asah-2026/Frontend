@@ -5,7 +5,7 @@ import { formatRupiah, parseRupiah } from "../../utils/formatRupiah";
 import { X } from "lucide-react";
 
 const inputClass =
-  "w-full rounded-xl border border-primary bg-white px-4 py-[13px] text-sm leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-3.5 lg:py-0 lg:leading-[1.45]";
+  "min-w-0 max-w-full w-full rounded-xl border border-primary bg-white px-4 py-[13px] text-sm leading-[normal] text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[44px] lg:rounded-full lg:bg-surface lg:px-3.5 lg:py-0 lg:leading-[1.45]";
 
 const MAX_PHOTOS = 5;
 
@@ -36,7 +36,7 @@ function Field({ label, children }) {
   const id = useId();
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label
         htmlFor={id}
         className="text-sm font-bold leading-[normal] text-primary lg:leading-[1.45]"

@@ -89,9 +89,10 @@ export default function RecentOrdersTable({ title, orders = [], onViewOrder }) {
                 type="button"
                 onClick={() => onViewOrder?.(order.id)}
                 aria-label={`Lihat detail pesanan ${order.mobile.id}`}
-                className="shrink-0 cursor-pointer text-xs font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                Lihat detail&nbsp;&nbsp;›
+                <span>Lihat detail</span>
+                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
               </button>
             </div>
           </li>

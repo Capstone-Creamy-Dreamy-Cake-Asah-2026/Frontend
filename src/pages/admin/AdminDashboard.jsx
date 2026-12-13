@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import arrowCta from "../../assets/admin/arrow-cta.svg";
 import AdminLayout from "../../components/admin/AdminLayout";
 import FavoriteCakesChart from "../../components/admin/FavoriteCakesChart";
@@ -272,12 +273,10 @@ export default function AdminDashboard({
           <button
             type="button"
             onClick={() => onNavigate?.("pesanan")}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#7E2F36] px-[24px] py-[12px] text-[14px] font-semibold leading-[20px] tracking-[0.14px] text-white transition-colors hover:bg-[#9B3842]"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#7E2F36] px-[24px] py-[12px] text-[14px] font-semibold leading-[20px] tracking-[0.14px] text-white transition-colors hover:bg-[#9B3842] lg:w-auto"
           >
-            <span className="lg:flex-1 lg:text-left">Lihat Semua Pesanan</span>
-            <span aria-hidden="true" className="lg:hidden">
-              →
-            </span>
+            <span className="flex-1 text-center">Lihat Semua Pesanan</span>
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0 lg:hidden" />
             <img alt="" src={arrowCta} className="hidden lg:block" />
           </button>
         </div>
@@ -294,7 +293,14 @@ export default function AdminDashboard({
         </section>
 
         <section className="flex flex-col gap-4 lg:mt-5 lg:rounded-2xl lg:bg-primary lg:p-4">
-          <div className="flex min-w-0 gap-2 lg:flex-wrap lg:justify-end lg:gap-4">
+          <div className="flex min-w-0 gap-2 lg:flex-wrap lg:flex-nowrap lg:items-center lg:justify-end lg:gap-4">
+            <a
+              href="#detail-dashboard"
+              className="hidden min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/80 bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:inline-flex lg:mr-auto"
+            >
+              Lihat Analisis Lebih Detail
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+            </a>
             <FilterSelect
               label="Rentang waktu"
               value={range}
@@ -326,6 +332,14 @@ export default function AdminDashboard({
               items={mappedFavoriteCakes}
             />
           </div>
+
+          <a
+            href="#detail-dashboard"
+            className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
+          >
+            Lihat Analisis Lebih Detail
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </a>
 
           <div
             className={`admin-stagger flex flex-col gap-4 transition-opacity lg:flex-row lg:items-start ${

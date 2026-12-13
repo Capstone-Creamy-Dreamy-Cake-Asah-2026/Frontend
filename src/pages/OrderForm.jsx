@@ -45,13 +45,13 @@ function TrashIcon() {
 
 function Field({ label, Tag = 'input', className = '', required = false, optional = false, ...props }) {
   return (
-    <label className={`block ${className}`}>
+    <label className={`block min-w-0 ${className}`}>
       <span className="mb-2 block font-bold">
         {label}
         {optional && <OptionalTag />}
       </span>
       {createElement(Tag, {
-        className: `field disabled:cursor-not-allowed disabled:bg-black/5 ${required ? 'border-red-600 focus:ring-red-600' : ''}`,
+        className: `field min-w-0 max-w-full disabled:cursor-not-allowed disabled:bg-black/5 ${required ? 'border-red-600 focus:ring-red-600' : ''}`,
         required,
         ...props,
       })}
