@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { X } from 'lucide-react'
 import { fileToPureBase64, sendChatToCreemy } from '../services/aiService.js'
 
 const INITIAL_MESSAGES = [
@@ -19,9 +20,9 @@ const QUICK_PROMPTS = [
   'Kue 2 tier karakter kartun warna cerah',
 ]
 
-const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER || '6281234567890').replace(/\D/g, '')
+const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER || '628978660472').replace(/\D/g, '')
 const WHATSAPP_MESSAGE =
-  'Halo Creemy, saya sudah mencoba bantuan chatbot tetapi masih butuh bantuan lebih lanjut.'
+  'Halo Kak, saya sudah mencoba bantuan Creemy AI tetapi masih butuh bantuan lebih lanjut. Saya ingin tahu lebih lanjut mengenai ...'
 
 const VARIANT_PRICE_OVERRIDES = {
   'simple warna gelap': 65000,
@@ -1172,10 +1173,21 @@ export default function ChatWidget() {
   const [attachmentError, setAttachmentError] = useState('')
   const [loading, setLoading] = useState(false)
   const [previewImage, setPreviewImage] = useState(null)
+  const [showLauncherLabel, setShowLauncherLabel] = useState(false)
 
   const listRef = useRef(null)
   const imageInputRef = useRef(null)
   const attachmentRequestRef = useRef(0)
+
+  useEffect(() => {
+    const showFrame = window.requestAnimationFrame(() => setShowLauncherLabel(true))
+    const hideTimer = window.setTimeout(() => setShowLauncherLabel(false), 6000)
+
+    return () => {
+      window.cancelAnimationFrame(showFrame)
+      window.clearTimeout(hideTimer)
+    }
+  }, [])
 
   useEffect(() => {
     const show = (event) => {
@@ -1415,9 +1427,11 @@ export default function ChatWidget() {
         />
         <span
           aria-hidden="true"
-          className="chat-launcher-label pointer-events-none absolute right-[calc(100%+0.75rem)] top-1/2 translate-x-2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-xs font-bold text-white opacity-0 shadow-lg transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+          className={`chat-launcher-label pointer-events-none absolute right-0 bottom-[calc(100%+0.35rem)] rounded-2xl border-2 border-primary bg-soft px-3 py-2 text-center text-[10px] leading-tight font-bold text-primary shadow-lg ${
+            showLauncherLabel ? 'chat-launcher-label-visible' : ''
+          }`}
         >
-          Tanya Creemy
+          Tanya Creemy AI
         </span>
       </button>
     )
@@ -1434,8 +1448,13 @@ export default function ChatWidget() {
           <h2 className="font-display text-2xl">Creemy AI</h2>
           <p className="text-xs">Asisten kue 24/7</p>
         </div>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Tutup chat" className="cursor-pointer text-3xl">
-          ×
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Tutup chat"
+          className="grid size-10 cursor-pointer place-items-center rounded-full transition duration-200 hover:scale-110 hover:bg-white/15 focus-visible:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <X className="size-6" strokeWidth={2.5} />
         </button>
       </header>
 
@@ -1530,8 +1549,14 @@ export default function ChatWidget() {
         )}
 
         {loading && (
-          <div className="w-fit rounded-xl border border-primary bg-soft px-3.5 py-2.5 text-xs font-medium text-accent">
-            Creemy sedang menyiapkan rekomendasi...
+          <div
+            role="status"
+            aria-label="Creemy sedang mengetik"
+            className="chat-typing-indicator w-fit rounded-xl border border-primary bg-soft px-3.5 py-3"
+          >
+            <span className="chat-typing-dot" />
+            <span className="chat-typing-dot" />
+            <span className="chat-typing-dot" />
           </div>
         )}
       </div>
@@ -1547,7 +1572,7 @@ export default function ChatWidget() {
               aria-label="Hapus lampiran foto"
               className="cursor-pointer font-bold text-accent hover:opacity-75"
             >
-              ✕
+              <X className="size-4" strokeWidth={2.5} />
             </button>
           </div>
           {attachmentError && <p className="mt-1 text-[11px] font-semibold text-accent">{attachmentError}</p>}
@@ -1616,9 +1641,9 @@ export default function ChatWidget() {
                 type="button"
                 onClick={() => setPreviewImage(null)}
                 aria-label="Tutup pratinjau"
-                className="absolute right-3 top-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-white/95 text-2xl font-bold text-primary shadow-lg transition hover:bg-primary hover:text-white"
+                className="absolute right-3 top-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full bg-white/95 text-primary shadow-lg transition hover:bg-primary hover:text-white"
               >
-                ×
+                <X className="size-6" strokeWidth={2.5} />
               </button>
               <img
                 src={previewImage.src}
