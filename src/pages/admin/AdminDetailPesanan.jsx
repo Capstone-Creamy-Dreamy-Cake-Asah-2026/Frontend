@@ -65,7 +65,7 @@ function formatTimeIndo(timeStr) {
 function resolveAttachmentUrl(rawUrl) {
   const value = String(rawUrl || "").trim();
   if (!value) return "";
-  const apiBase = import.meta.env.VITE_API_BASE_URL;
+  const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000 ";
   if (value.includes("/orders/attachments/") && apiBase) {
     try {
       const parsed = new URL(value);
@@ -258,8 +258,7 @@ function mapRawOrderToDetail(raw) {
     {
       key: "delivery-method",
       label: "Jenis Penerimaan",
-      value:
-        raw.delivery_method === "self_pickup" ? "Ambil Sendiri" : "Kurir",
+      value: raw.delivery_method === "self_pickup" ? "Ambil Sendiri" : "Kurir",
       amount: shippingFee > 0 ? formatRp(shippingFee) : "0",
     },
     {
@@ -490,9 +489,7 @@ export default function AdminDetailPesanan({
       setActionMsg("Pesanan berhasil dibatalkan.");
     } catch (err) {
       console.error("Gagal membatalkan pesanan:", err);
-      setActionMsg(
-        err.response?.data?.message || "Gagal membatalkan pesanan.",
-      );
+      setActionMsg(err.response?.data?.message || "Gagal membatalkan pesanan.");
     } finally {
       setSaving(false);
     }
