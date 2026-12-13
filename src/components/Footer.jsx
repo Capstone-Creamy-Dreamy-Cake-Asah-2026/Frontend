@@ -16,8 +16,6 @@ function Social({ href, label, children }) {
 }
 
 export default function Footer() {
-  const address =
-    'Komplek Taman Cileunyi Blok bla bla bla No bla bla, Kec. Cileunyi, Kab. Bandung, Jawa Barat'
 
   return (
     <footer className="bg-accent text-white">
