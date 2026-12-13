@@ -1,4 +1,5 @@
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
+import { X } from 'lucide-react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import OrderSteps from '../components/OrderSteps.jsx'
 import PageShell from '../components/PageShell.jsx'
@@ -112,7 +113,7 @@ function ImagePreviewGrid({ files, onRemove }) {
             aria-label={`Hapus gambar ${file.name}`}
             className="absolute top-1.5 right-1.5 grid size-6 cursor-pointer place-items-center rounded-full bg-primary text-xs font-bold text-white shadow transition hover:bg-accent"
           >
-            ✕
+            <X className="size-4" strokeWidth={2.5} />
           </button>
           <p className="truncate px-2 py-1 text-[11px] text-primary">{file.name}</p>
         </div>
