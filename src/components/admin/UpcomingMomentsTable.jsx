@@ -12,21 +12,27 @@ export default function UpcomingMomentsTable({ moments }) {
   return (
     <>
       <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
-        {moments.map(({ id, tone, mobile }) => (
-          <li
-            key={id}
-            className="flex items-center gap-2 rounded-xl bg-white p-3"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word leading-[normal]">
-              <p className="text-sm font-bold text-primary">{mobile.name}</p>
-              <p className="text-xs text-primary">{mobile.email}</p>
-              <p className="text-xs text-accent">
-                Riwayat: {mobile.lastPurchase}
-              </p>
-            </div>
-            <ReminderChip tone={tone} label={mobile.statusLabel} />
+        {moments.length === 0 ? (
+          <li className="rounded-xl bg-white p-4 text-center text-xs font-medium text-primary">
+            Belum ada pengingat momen dalam rentang waktu ini.
           </li>
-        ))}
+        ) : (
+          moments.map(({ id, tone, mobile }) => (
+            <li
+              key={id}
+              className="flex items-center gap-2 rounded-xl bg-white p-3"
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-break-word leading-[normal]">
+                <p className="text-sm font-bold text-primary">{mobile.name}</p>
+                <p className="text-xs text-primary">{mobile.email}</p>
+                <p className="text-xs text-accent">
+                  Riwayat: {mobile.lastPurchase}
+                </p>
+              </div>
+              <ReminderChip tone={tone} label={mobile.statusLabel} />
+            </li>
+          ))
+        )}
       </ul>
 
       <div className="hidden overflow-x-auto rounded-2xl border border-primary bg-white lg:block">
@@ -53,22 +59,33 @@ export default function UpcomingMomentsTable({ moments }) {
             </tr>
           </thead>
           <tbody className="admin-stagger">
-            {moments.map(
-              ({ id, name, email, lastPurchase, tone, statusLabel }) => (
-                <tr key={id}>
-                  <th
-                    scope="row"
-                    className="wrap-break-word p-2.5 text-left font-normal"
-                  >
-                    {name}
-                  </th>
-                  <td className="break-all p-2.5">{email}</td>
-                  <td className="wrap-break-word p-2.5">{lastPurchase}</td>
-                  <td className="whitespace-nowrap p-2.5 text-center">
-                    <ReminderChip tone={tone} label={statusLabel} />
-                  </td>
-                </tr>
-              ),
+            {moments.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="p-6 text-center text-sm font-medium text-primary"
+                >
+                  Belum ada pengingat momen dalam rentang waktu ini.
+                </td>
+              </tr>
+            ) : (
+              moments.map(
+                ({ id, name, email, lastPurchase, tone, statusLabel }) => (
+                  <tr key={id}>
+                    <th
+                      scope="row"
+                      className="wrap-break-word p-2.5 text-left font-normal"
+                    >
+                      {name}
+                    </th>
+                    <td className="break-all p-2.5">{email}</td>
+                    <td className="wrap-break-word p-2.5">{lastPurchase}</td>
+                    <td className="whitespace-nowrap p-2.5 text-center">
+                      <ReminderChip tone={tone} label={statusLabel} />
+                    </td>
+                  </tr>
+                ),
+              )
             )}
           </tbody>
         </table>

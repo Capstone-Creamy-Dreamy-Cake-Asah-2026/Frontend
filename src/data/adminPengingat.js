@@ -25,6 +25,7 @@ export const reminderStats = [
 ];
 
 export const statusOptions = ["Status", "Terkirim", "Terjadwal"];
+export const upcomingRangeOptions = ["7 hari ke depan", "30 hari ke depan"];
 
 // `mobile` = teks kartu di layar kecil (desain mobile memakai data contoh berbeda).
 export const upcomingMoments = [
