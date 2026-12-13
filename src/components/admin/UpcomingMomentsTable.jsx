@@ -7,11 +7,11 @@ const columns = [
   { label: "STATUS", width: "w-40" }, // lebar tetap untuk chip
 ];
 
-// Mobile: daftar kartu kontak. Desktop: tabel.
+// Mobile & tablet: daftar kartu kontak. Desktop (xl ke atas): tabel.
 export default function UpcomingMomentsTable({ moments }) {
   return (
     <>
-      <ul className="admin-stagger flex flex-col gap-2.5 lg:hidden">
+      <ul className="admin-stagger flex flex-col gap-2.5 xl:hidden">
         {moments.length === 0 ? (
           <li className="rounded-xl bg-white p-4 text-center text-xs font-medium text-primary">
             Belum ada pengingat momen dalam rentang waktu ini.
@@ -35,7 +35,7 @@ export default function UpcomingMomentsTable({ moments }) {
         )}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-2xl border border-primary bg-white lg:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-primary bg-white xl:block">
         <table className="w-full min-w-[640px] table-fixed border-separate border-spacing-x-2 border-spacing-y-4 text-sm leading-[1.45] text-primary">
           <caption className="sr-only">
             Daftar momen pelanggan yang akan datang

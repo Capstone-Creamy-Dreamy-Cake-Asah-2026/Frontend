@@ -266,7 +266,7 @@ export default function AdminPengingat({
         const statusLabel = isSent
           ? "Terkirim"
           : item.status_badge || "Terjadwal";
-        const tone = isSent ? "sent" : "scheduled";
+        const tone = isSent ? "terkirim" : "terjadwal";
 
         return {
           id: item.id,
