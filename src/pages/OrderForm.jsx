@@ -484,10 +484,10 @@ export default function OrderForm() {
             <div className="space-y-5">
               <h2 className="title-panel">2. Desain &amp; personalisasi</h2>
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Tema" optional placeholder="Vintage Retro" {...bindActiveItem('theme')} />
+                <Field label="Hari Spesial" optional placeholder="Ulang Tahun/Anniversary/" {...bindActiveItem('theme')} />
                 <fieldset>
                   <legend className="mb-2 font-bold">
-                    Warna
+                    Warna Krim Kue
                   </legend>
                   <div className="grid grid-cols-2 gap-2">
                     {['Cerah', 'Gelap'].map((c, index) => (
