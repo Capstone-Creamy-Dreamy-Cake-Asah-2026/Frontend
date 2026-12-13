@@ -661,14 +661,24 @@ export default function WorkUploadForm({
 
         <Field label="Tanggal pesanan selesai">
           {(id) => (
-            <input
-              id={id}
-              type="date"
-              required
-              value={values.finishedDate}
-              onChange={(event) => setField("finishedDate", event.target.value)}
-              className={inputClass}
-            />
+            <div className="w-full min-w-0 max-w-full overflow-hidden">
+              <input
+                id={id}
+                type="date"
+                required
+                value={values.finishedDate}
+                onChange={(event) =>
+                  setField("finishedDate", event.target.value)
+                }
+                className={`${inputClass} block`}
+                style={{
+                  width: "100%",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  boxSizing: "border-box",
+                }}
+              />
+            </div>
           )}
         </Field>
 
