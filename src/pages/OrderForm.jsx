@@ -484,7 +484,7 @@ export default function OrderForm() {
             <div className="space-y-5">
               <h2 className="title-panel">2. Desain &amp; personalisasi</h2>
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Hari Spesial" optional placeholder="Ulang Tahun/Anniversary/" {...bindActiveItem('theme')} />
+                <Field label="Hari Spesial" optional placeholder="Ulang Tahun/Anniversary/Valentine" {...bindActiveItem('theme')} />
                 <fieldset>
                   <legend className="mb-2 font-bold">
                     Warna Krim Kue
