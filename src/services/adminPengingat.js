@@ -16,13 +16,8 @@ export async function getRetentionSettings() {
 }
 
 export async function updateRetentionSettings(payload) {
-  try {
-    const res = await api.put("/admin/retention/settings", payload);
-    return res.data?.data ?? res.data;
-  } catch (error) {
-    console.log("Payload:", error.config?.data);
-    console.log("Response:", error.response?.data);
-  }
+  const res = await api.put("/admin/retention/settings", payload);
+  return res.data?.data ?? res.data;
 }
 
 export async function updateReminderFollowup(id, status) {

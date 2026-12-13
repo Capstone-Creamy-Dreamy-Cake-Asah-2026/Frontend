@@ -10,7 +10,6 @@ import {
   PAGE_SIZE,
   automationDefaults,
   statusOptions,
-  upcomingRangeOptions,
 } from "../../data/adminPengingat";
 import {
   getRetentionSettings,
@@ -71,7 +70,6 @@ export default function AdminPengingat({
   onLogout,
   animateSidebar,
 }) {
-  const [range, setRange] = useState(upcomingRangeOptions[0]);
   const [status, setStatus] = useState(statusOptions[0]);
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -90,18 +88,13 @@ export default function AdminPengingat({
   const [saving, setSaving] = useState(false);
   const [announcement, setAnnouncement] = useState("");
 
-  const rawRange =
-    typeof range === "object" ? range?.value || range?.label : range;
-  const selectedDays =
-    parseInt(String(rawRange || "").replace(/\D/g, ""), 10) || 7;
-
   // 1a. Load Settings saat mount
   useEffect(() => {
     let isMounted = true;
 
     async function loadSettings() {
       try {
-        const settingsRes = await getRetentionSettings().catch(() => null);
+        const settingsRes = await getRetentionSettings();
         if (!isMounted || !settingsRes) return;
 
         setSettings((prev) => ({
@@ -136,7 +129,7 @@ export default function AdminPengingat({
 
     async function loadStats() {
       try {
-        const statsRes = await getRetentionStats().catch(() => null);
+        const statsRes = await getRetentionStats();
         if (isMounted && statsRes) {
           setStatsData(statsRes);
         }
@@ -151,7 +144,7 @@ export default function AdminPengingat({
     };
   }, [refreshKey]);
 
-  // 2. Load Daftar Pengingat Momen (berdasarkan page, status, rentang hari, & refreshKey)
+  // 2. Load semua pengingat (berdasarkan page, status, & refreshKey)
   useEffect(() => {
     let isMounted = true;
 
@@ -161,7 +154,6 @@ export default function AdminPengingat({
         const res = await getUpcomingReminders({
           page,
           limit: PAGE_SIZE,
-          days: selectedDays,
           ...(statusParam !== "all" ? { status: statusParam } : {}),
         });
 
@@ -193,7 +185,7 @@ export default function AdminPengingat({
     return () => {
       isMounted = false;
     };
-  }, [page, status, selectedDays, refreshKey]);
+  }, [page, status, refreshKey]);
 
   // 3. Mapping 3 Kartu KPI Atas
   const mappedStats = useMemo(() => {
@@ -223,67 +215,39 @@ export default function AdminPengingat({
     ];
   }, [statsData]);
 
-  // 4. Filter Rentang Waktu & Mapping Tabel sesuai struktur UpcomingMomentsTable
+  // 4. Mapping Tabel sesuai struktur UpcomingMomentsTable
   const mappedMoments = useMemo(() => {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const todayTime = now.getTime();
-    const maxTime =
-      selectedDays > 0 ? todayTime + selectedDays * 24 * 60 * 60 * 1000 : 0;
+    return remindersData.map((item) => {
+      const name = item.customer_name || "Pelanggan";
+      const email = item.customer_email || "-";
+      const occasion = item.occasion_name || "Momen Spesial";
+      const formattedDate = formatScheduledDate(
+        item.last_purchase_date || item.scheduled_date,
+      );
+      const lastPurchase = `${item.last_purchase || "Custom Cake"} (${occasion} • ${formattedDate})`;
 
-    const parseLocalDay = (dateStr) => {
-      if (!dateStr) return NaN;
-      const clean = String(dateStr).slice(0, 10);
-      return new Date(`${clean}T00:00:00`).getTime();
-    };
+      const isSent = item.email_status === "sent";
+      const statusLabel = isSent
+        ? "Terkirim"
+        : item.status_badge || "Terjadwal";
+      const tone = isSent ? "terkirim" : "terjadwal";
 
-    return remindersData
-      .filter((item) => {
-        if (!maxTime) return true;
-        const schedTime = parseLocalDay(item.scheduled_date);
-        const momentTime = parseLocalDay(item.moment_date);
-        const inSchedWindow =
-          !Number.isNaN(schedTime) &&
-          schedTime >= todayTime &&
-          schedTime <= maxTime;
-        const inMomentWindow =
-          !Number.isNaN(momentTime) &&
-          momentTime >= todayTime &&
-          momentTime <= maxTime;
-        if (Number.isNaN(schedTime) && Number.isNaN(momentTime)) return true;
-        return inSchedWindow || inMomentWindow;
-      })
-      .map((item) => {
-        const name = item.customer_name || "Pelanggan";
-        const email = item.customer_email || "-";
-        const occasion = item.occasion_name || "Momen Spesial";
-        const formattedDate = formatScheduledDate(
-          item.last_purchase_date || item.scheduled_date,
-        );
-        const lastPurchase = `${item.last_purchase || "Custom Cake"} (${occasion} • ${formattedDate})`;
-
-        const isSent = item.email_status === "sent";
-        const statusLabel = isSent
-          ? "Terkirim"
-          : item.status_badge || "Terjadwal";
-        const tone = isSent ? "sent" : "scheduled";
-
-        return {
-          id: item.id,
+      return {
+        id: item.id,
+        name,
+        email,
+        lastPurchase,
+        tone,
+        statusLabel,
+        mobile: {
           name,
           email,
           lastPurchase,
-          tone,
           statusLabel,
-          mobile: {
-            name,
-            email,
-            lastPurchase,
-            statusLabel,
-          },
-        };
-      });
-  }, [remindersData, selectedDays]);
+        },
+      };
+    });
+  }, [remindersData]);
 
   // 5. Simpan Pengaturan Otomatisasi (PUT /admin/retention/settings)
   const handleSaveSettings = async () => {
@@ -377,30 +341,17 @@ export default function AdminPengingat({
                 Momen yang akan datang
               </h2>
 
-              <div className="grid grid-cols-2 gap-2 lg:gap-4">
-                <FilterSelect
-                  label="Rentang waktu"
-                  value={range}
-                  options={upcomingRangeOptions}
-                  onChange={(val) => {
-                    setLoading(true);
-                    setRange(val);
-                    setPage(1);
-                  }}
-                  className="w-full"
-                />
-                <FilterSelect
-                  label="Status pengingat"
-                  value={status}
-                  options={statusOptions}
-                  onChange={(val) => {
-                    setLoading(true);
-                    setStatus(val);
-                    setPage(1);
-                  }}
-                  className="w-full"
-                />
-              </div>
+              <FilterSelect
+                label="Status pengingat"
+                value={status}
+                options={statusOptions}
+                onChange={(val) => {
+                  setLoading(true);
+                  setStatus(val);
+                  setPage(1);
+                }}
+                className="w-full"
+              />
 
               <div
                 className={`transition-opacity ${loading ? "opacity-60" : "opacity-100"}`}
