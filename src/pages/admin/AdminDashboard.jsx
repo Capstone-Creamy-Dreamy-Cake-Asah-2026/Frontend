@@ -295,7 +295,7 @@ export default function AdminDashboard({
         <section className="flex flex-col gap-4 lg:mt-5 lg:rounded-2xl lg:bg-primary lg:p-4">
           <div className="flex min-w-0 gap-2 lg:flex-wrap lg:flex-nowrap lg:items-center lg:justify-end lg:gap-4">
             <a
-              href="#detail-dashboard"
+              href="http://creamydreamy-analytics.vercel.app"
               className="hidden min-h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/80 bg-surface px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:inline-flex lg:mr-auto"
             >
               Lihat Analisis Lebih Detail
@@ -334,7 +334,7 @@ export default function AdminDashboard({
           </div>
 
           <a
-            href="#detail-dashboard"
+            href="http://creamydreamy-analytics.vercel.app"
             className="inline-flex min-h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:hidden"
           >
             Lihat Analisis Lebih Detail
